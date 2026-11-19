@@ -253,6 +253,35 @@
 	}
 	html {
 		@apply font-sans;
+		/* An installed app has no grey tap flash; controls show their own `:active` state instead. */
+		-webkit-tap-highlight-color: transparent;
+	}
+	/* The shell is one screen tall and scrolls inside, so the page itself never bounces or pulls to
+	   refresh. Inner scrollers keep their own bounce with `overscroll-contain`. */
+	html,
+	body {
+		overscroll-behavior: none;
+	}
+	/* No double-tap zoom on controls, so a quick second tap is a second tap. A long press doesn't
+	   select a control's label or open the iOS callout; text the user may copy stays selectable. */
+	button,
+	a,
+	label,
+	summary,
+	[role='button'],
+	[role='tab'],
+	[role='radio'],
+	[role='switch'],
+	[role='checkbox'],
+	[role='menuitem'] {
+		touch-action: manipulation;
+	}
+	button,
+	[role='button'],
+	[role='tab'],
+	[role='switch'] {
+		-webkit-touch-callout: none;
+		user-select: none;
 	}
 	/* Numbers that line up are set in the mono face. */
 	/* Descendants too: the `*` rule above would otherwise reset them to the text face. */

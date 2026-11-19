@@ -147,6 +147,7 @@
 							<InputGroup.Input
 								{...props}
 								type="number"
+								inputmode="decimal"
 								step={0.01}
 								value={displayQuantityG}
 								oninput={handleQuantityGChange}

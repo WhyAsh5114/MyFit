@@ -96,6 +96,7 @@
 										<InputGroup.Input
 											{...props}
 											type="number"
+											inputmode="decimal"
 											step={0.01}
 											bind:value={$formData[nutrient.key]}
 										/>
@@ -130,6 +131,7 @@
 									<InputGroup.Input
 										{...props}
 										type="number"
+										inputmode="decimal"
 										bind:value={$formData.servingQuantity}
 									/>
 									<InputGroup.Addon align="inline-end">
@@ -151,6 +153,7 @@
 										<InputGroup.Input
 											{...props}
 											type="number"
+											inputmode="decimal"
 											step={0.01}
 											bind:value={$formData[nutrient.key]}
 										/>

@@ -121,6 +121,7 @@
 											</InputGroup.Addon>
 											<InputGroup.Input
 												type="number"
+												inputmode="decimal"
 												class="border-l"
 												min={0}
 												step={0.1}

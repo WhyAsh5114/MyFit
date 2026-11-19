@@ -55,7 +55,12 @@
 					{#snippet children({ props })}
 						<Form.Label>{m['foodDiary.metrics.bodyweight']()}</Form.Label>
 						<InputGroup.Root>
-							<InputGroup.Input {...props} bind:value={$formData.bodyweight} type="number" />
+							<InputGroup.Input
+								{...props}
+								bind:value={$formData.bodyweight}
+								type="number"
+								inputmode="decimal"
+							/>
 							<InputGroup.Addon align="inline-end">
 								<DropdownMenu.Root>
 									<DropdownMenu.Trigger>
@@ -90,7 +95,12 @@
 					{#snippet children({ props })}
 						<Form.Label>{m['foodDiary.metrics.height']()}</Form.Label>
 						<InputGroup.Root>
-							<InputGroup.Input {...props} bind:value={$formData.height} type="number" />
+							<InputGroup.Input
+								{...props}
+								bind:value={$formData.height}
+								type="number"
+								inputmode="decimal"
+							/>
 							<InputGroup.Addon align="inline-end">
 								<DropdownMenu.Root>
 									<DropdownMenu.Trigger>
@@ -125,7 +135,12 @@
 					{#snippet children({ props })}
 						<Form.Label>{m['foodDiary.metrics.age']()}</Form.Label>
 						<InputGroup.Root>
-							<InputGroup.Input {...props} bind:value={$formData.age} type="number" />
+							<InputGroup.Input
+								{...props}
+								bind:value={$formData.age}
+								type="number"
+								inputmode="numeric"
+							/>
 							<InputGroup.Addon align="inline-end">
 								<InputGroup.Text>{m['foodDiary.metrics.yearsUnit']()}</InputGroup.Text>
 							</InputGroup.Addon>
@@ -139,7 +154,12 @@
 					{#snippet children({ props })}
 						<Form.Label>{m['foodDiary.metrics.bodyFatPercentage']()}</Form.Label>
 						<InputGroup.Root>
-							<InputGroup.Input {...props} bind:value={$formData.bodyFatPercentage} type="number" />
+							<InputGroup.Input
+								{...props}
+								bind:value={$formData.bodyFatPercentage}
+								type="number"
+								inputmode="decimal"
+							/>
 							<InputGroup.Addon align="inline-end">
 								<InputGroup.Text>%</InputGroup.Text>
 							</InputGroup.Addon>

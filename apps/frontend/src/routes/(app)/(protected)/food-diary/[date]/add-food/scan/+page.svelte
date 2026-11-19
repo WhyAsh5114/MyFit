@@ -221,6 +221,7 @@
 				</InputGroup.Addon>
 				<InputGroup.Input
 					type="number"
+					inputmode="numeric"
 					placeholder={m['foodDiary.enterCodeManually']()}
 					required
 					bind:value={manualCode}

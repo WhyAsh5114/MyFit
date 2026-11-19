@@ -49,7 +49,8 @@
 	setApi={(api) => (carousel = api)}
 	aria-label={label}
 >
-	<Carousel.Content>
+	<!-- Vertical scrolling that starts on the summary stays with the page; embla takes only sideways drags. -->
+	<Carousel.Content class="touch-pan-y">
 		{#each pages as item (item.label)}
 			<Carousel.Item class="flex items-center" aria-label={item.label}>
 				{@render item.content()}

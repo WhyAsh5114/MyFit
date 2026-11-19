@@ -140,6 +140,7 @@
 					<InputGroup.Input
 						placeholder={m['foodDiary.activityGoal.staticPlaceholder']()}
 						type="number"
+						inputmode="decimal"
 						bind:value={staticCalories}
 						min={0}
 					/>
