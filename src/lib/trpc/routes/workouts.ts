@@ -79,6 +79,15 @@ export type ActiveMesocycleWithProgressionData = Prisma.MesocycleGetPayload<{
 	include: ReturnType<typeof createActiveMesocycleWithProgressionDataInclude>;
 }>;
 
+const getLastRecordedBodyweight = async (userId: string) => {
+	const lastWorkout = await prisma.workout.findFirst({
+		where: { userId, userBodyweight: { gt: 0 } },
+		orderBy: { startedAt: 'desc' },
+		select: { userBodyweight: true }
+	});
+	return lastWorkout?.userBodyweight ?? null;
+};
+
 const workoutInputDataSchema = z.object({
 	startedAt: z.date().or(z.string().datetime()).optional(),
 	userBodyweight: z.number(),
@@ -296,7 +305,9 @@ export const workouts = t.router({
 			}
 		});
 		const lastBodyweight = data?.workoutsOfMesocycle.map((wm) => wm.workout.userBodyweight)[0];
-		const userBodyweight = lastBodyweight ?? null;
+		// Fall back to the latest bodyweight recorded on any workout when the active
+		// mesocycle has no measurement (or there is no active mesocycle at all).
+		const userBodyweight = lastBodyweight ?? (await getLastRecordedBodyweight(ctx.userId));
 
 		const todaysWorkoutData: TodaysWorkoutData = {
 			workoutExercises: [],
@@ -361,7 +372,9 @@ export const workouts = t.router({
 			}
 		});
 		const lastBodyweight = data?.workoutsOfMesocycle.map((wm) => wm.workout.userBodyweight)[0];
-		const userBodyweight = lastBodyweight ?? null;
+		// Fall back to the latest bodyweight recorded on any workout when the active
+		// mesocycle has no measurement (or there is no active mesocycle at all).
+		const userBodyweight = lastBodyweight ?? (await getLastRecordedBodyweight(ctx.userId));
 
 		const todaysWorkoutData: TodaysWorkoutData = {
 			workoutExercises: [],
@@ -435,6 +448,14 @@ export const workouts = t.router({
 			.toReversed();
 
 		return skippedWorkoutsWithNames;
+	}),
+
+	getBodyweightHistory: t.procedure.query(async ({ ctx }) => {
+		return prisma.workout.findMany({
+			where: { userId: ctx.userId, userBodyweight: { gt: 0 } },
+			select: { id: true, startedAt: true, userBodyweight: true },
+			orderBy: { startedAt: 'asc' }
+		});
 	}),
 
 	getWorkoutExercisesWithPreviousData: t.procedure
