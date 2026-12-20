@@ -16,8 +16,10 @@ export const MICRONUTRIENTS = [
 	{ key: 'calciumMg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
 	{ key: 'ironMg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
 	{ key: 'magnesiumMg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
+	{ key: 'zincMg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
 	{ key: 'vitaminCMg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
 	{ key: 'vitaminDIU_100g', unit: 'µg', limit: 'floor', perStored: 1 / 40 },
+	{ key: 'vitaminB6Mg_100g', unit: 'mg', limit: 'floor', perStored: 1 },
 	{ key: 'vitaminB12Mcg_100g', unit: 'µg', limit: 'floor', perStored: 1 }
 ] as const;
 
@@ -67,8 +69,10 @@ const BY_BAND: Record<
 	calciumMg_100g: { Male: [1300, 1000, 1000, 1000, 1200], Female: [1300, 1000, 1000, 1200, 1200] },
 	ironMg_100g: { Male: [11, 8, 8, 8, 8], Female: [15, 18, 18, 8, 8] },
 	magnesiumMg_100g: { Male: [410, 400, 420, 420, 420], Female: [360, 310, 320, 320, 320] },
+	zincMg_100g: { Male: [11, 11, 11, 11, 11], Female: [9, 8, 8, 8, 8] },
 	vitaminCMg_100g: { Male: [75, 90, 90, 90, 90], Female: [65, 75, 75, 75, 75] },
 	vitaminDIU_100g: { Male: [15, 15, 15, 15, 20], Female: [15, 15, 15, 15, 20] },
+	vitaminB6Mg_100g: { Male: [1.3, 1.3, 1.3, 1.7, 1.7], Female: [1.2, 1.3, 1.3, 1.5, 1.5] },
 	vitaminB12Mcg_100g: { Male: [2.4, 2.4, 2.4, 2.4, 2.4], Female: [2.4, 2.4, 2.4, 2.4, 2.4] }
 };
 
