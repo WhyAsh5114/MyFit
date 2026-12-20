@@ -12,8 +12,9 @@
 	import { CheckIcon, GroupIcon, XIcon } from '@lucide/svelte';
 	import type { MyUIMessage } from '@myfit/api';
 	import FoodCard from '#lib/components/food/food-card.svelte';
-	import { getChatPageContext } from '../chat.svelte';
+	import { getChatPageContext } from '../../chat.svelte';
 	import { parseLocalDateTime, whenLabel } from '#lib/features/assistant/tools/local-time.js';
+	import { formatAmount } from '#lib/format.js';
 
 	type CreateFoodEntryPart = Extract<
 		MyUIMessage['parts'][number],
@@ -96,7 +97,11 @@
 		<Card.Header>
 			<Card.Title>{part.input.name}</Card.Title>
 			<Card.Description>
-				{[part.input.brands, `${part.input.quantityG} g`, eatenAt && whenLabel(eatenAt)]
+				{[
+					part.input.brands,
+					`${formatAmount(part.input.quantityG)} g`,
+					eatenAt && whenLabel(eatenAt)
+				]
 					.filter(Boolean)
 					.join(' · ')}
 				{#if part.state === 'output-available' && part.output.logged && part.output.meal}

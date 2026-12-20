@@ -7,7 +7,7 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { useDeleteFoodEntries } from '#lib/features/food-diary/food-entry/mutations/delete-many.js';
 	import { Trash2Icon, XIcon } from '@lucide/svelte';
-	import { getChatPageContext } from '../chat.svelte';
+	import { getChatPageContext } from '../../../chat.svelte';
 	import {
 		summarize,
 		type findEntriesToDelete

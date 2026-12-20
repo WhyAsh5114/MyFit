@@ -7,12 +7,12 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { useUpdateFoodEntries } from '#lib/features/food-diary/food-entry/mutations/update-many.js';
 	import { PencilIcon, XIcon } from '@lucide/svelte';
-	import { getChatPageContext } from '../chat.svelte';
+	import { getChatPageContext } from '../../../chat.svelte';
 	import {
 		summarizeUpdate,
 		type PlannedUpdate
 	} from '#lib/features/assistant/tools/update-food-entries.js';
-	import { changesOf } from './update-changes.js';
+	import { changesOf } from './changes.js';
 
 	type Props = {
 		toolCallId: string;

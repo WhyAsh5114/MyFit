@@ -6,7 +6,7 @@
 	import * as Questionnaire from '#lib/components/ui/questionnaire/index.js';
 	import { XIcon } from '@lucide/svelte';
 	import type { MyUIMessage } from '@myfit/api';
-	import { getChatPageContext } from '../chat.svelte';
+	import { getChatPageContext } from '../../chat.svelte';
 
 	type RequireClarificationPart = Extract<
 		MyUIMessage['parts'][number],
