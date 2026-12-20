@@ -31,6 +31,14 @@ export function formatNumber(num: number, decimals = 0): string {
 	return num.toLocaleString(getLocale(), { maximumFractionDigits: decimals });
 }
 
+/**
+ * An amount such as grams or milligrams: whole numbers, except below 10, where a rounded value
+ * would misstate it (0.5 g of oil is not 1 g, 2.4 µg of B12 is not 2 µg).
+ */
+export function formatAmount(num: number): string {
+	return formatNumber(num, Math.abs(num) < 10 ? 1 : 0);
+}
+
 /** `num` rounded to `decimals` places, for display. */
 export function round(num: number, decimals = 2): number {
 	const factor = Math.pow(10, decimals);

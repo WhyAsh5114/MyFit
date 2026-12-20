@@ -5,6 +5,7 @@
 	import { cn } from '#lib/utils.js';
 	import { PieChart, Text } from 'layerchart';
 	import { hasCalculationErrors } from '#lib/domain/nutrition/energy-check.js';
+	import { formatNumber } from '#lib/format.js';
 
 	let { carbs, fat, protein, kcal }: { carbs: number; fat: number; protein: number; kcal: number } =
 		$props();
@@ -35,7 +36,7 @@
 	>
 		{#snippet aboveMarks()}
 			<Text
-				value={Math.round(kcal).toString()}
+				value={formatNumber(kcal)}
 				textAnchor="middle"
 				verticalAnchor="end"
 				class="fill-foreground text-lg! font-bold tabular-nums"

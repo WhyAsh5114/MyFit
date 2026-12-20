@@ -2,6 +2,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { macrosFor } from '#lib/domain/nutrition/portion.js';
+	import { formatNumber } from '#lib/format.js';
 	import MacrosPieChart from './macros-pie-chart.svelte';
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 
@@ -32,7 +33,7 @@
 	}
 
 	function formatGrams(value: number) {
-		return value.toFixed() + 'g';
+		return formatNumber(value) + 'g';
 	}
 </script>
 
