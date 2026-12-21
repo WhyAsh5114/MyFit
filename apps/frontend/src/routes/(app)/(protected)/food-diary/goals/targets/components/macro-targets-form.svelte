@@ -14,17 +14,28 @@
 	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { nutrientLabel, REQUIRED_NUTRIENTS } from '#lib/features/food-diary/_common/nutrients.js';
 	import { CALORIES_PER_KILOGRAM } from '#lib/domain/nutrition/constants.js';
+	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Row } from '@myfit/shared/client';
 	import type { Snippet } from 'svelte';
 
 	type Props = {
 		initialData: Partial<MacroTargetsSchema> | null;
+		macroMetrics?: Row<'MacroMetrics'> | null;
+		activityPreferences?: Row<'ActivityPreferences'> | null;
 		formId: string;
 		onSubmit: (data: MacroTargetsSchema) => Promise<unknown>;
 		submit: Snippet<[{ form: SuperForm<MacroTargetsSchema> }]>;
 	};
-	let { initialData, formId, onSubmit, submit }: Props = $props();
+	let {
+		initialData,
+		macroMetrics = null,
+		activityPreferences = null,
+		formId,
+		onSubmit,
+		submit
+	}: Props = $props();
 
 	// Each macro target's form field, beside the nutrient that gives its icon and name.
 	const macroFields = [
@@ -51,6 +62,22 @@
 	);
 
 	const { form: formData, enhance } = form;
+
+	let staticActivity = $derived.by(() => {
+		if (activityPreferences?.adjustmentType !== 'Static' || !activityPreferences.staticCalories) {
+			return null;
+		}
+		return activityPreferences.staticCalories;
+	});
+
+	let previewStats = $derived.by(() => {
+		if (!macroMetrics) return null;
+		return calculateDailyNutritionStats({
+			metrics: macroMetrics,
+			weeklyCaloricChange: $formData.weeklyCaloricChange,
+			activityEntries: staticActivity ? [{ calories: staticActivity }] : []
+		});
+	});
 </script>
 
 <form use:enhance id={formId} class="contents">
@@ -156,6 +183,24 @@
 			</div>
 		</Card.Content>
 	</Card.Root>
+
+	{#if previewStats}
+		<Card.Root>
+			<Card.Header>
+				<Card.Description>
+					{staticActivity
+						? m['foodDiary.targets.calorieGoal']()
+						: m['foodDiary.targets.baseCalorieGoal']()}
+				</Card.Description>
+				<Card.Title class="text-2xl">
+					{formatNumber(previewStats.calorieGoal)}{m['foodDiary.kcalUnit']()}
+				</Card.Title>
+				<Card.Description class="text-xs">
+					{m['foodDiary.targets.tefAddedWhenLogged']()}
+				</Card.Description>
+			</Card.Header>
+		</Card.Root>
+	{/if}
 
 	{@render submit({ form })}
 </form>

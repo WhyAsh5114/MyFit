@@ -24,6 +24,8 @@
 
 <MacroTargetsForm
 	initialData={data.macroTargets}
+	macroMetrics={data.macroMetrics}
+	activityPreferences={data.activityPreferences}
 	formId="macro-targets-form"
 	onSubmit={handleSubmit}
 >

@@ -386,7 +386,7 @@
 	"foodDiary.activityGoal.manualNote": "Your calorie budget stays fixed each day. You can log individual exercises on the diary page if you want to account for them.",
 	"foodDiary.activityGoal.staticPlaceholder": "daily cals",
 	"foodDiary.activityGoal.staticUnit": "kcal / day",
-	"foodDiary.activityGoal.staticNote": "Added to your budget every day regardless of actual activity.",
+	"foodDiary.activityGoal.staticNote": "Added to your budget every day regardless of actual activity. Enter activity only — thermic effect of food is calculated separately.",
 	"foodDiary.activityGoal.healthUnavailable": "Health data is not available on this device.",
 	"foodDiary.activityGoal.healthDenied": "You have not granted permission to access health data.",
 	"foodDiary.activityGoal.healthRequesting": "Requesting permissions",
@@ -497,5 +497,8 @@
 	"foodDiary.goalBreakdown.summaryMaintain": "{burned} TDEE",
 	"foodDiary.goalBreakdown.other": "Other",
 	"foodDiary.goalBreakdown.plusKcal": "+{kcal} kcal",
-	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal"
+	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal",
+	"foodDiary.targets.calorieGoal": "Base calorie goal",
+	"foodDiary.targets.baseCalorieGoal": "Base calorie goal (before activity)",
+	"foodDiary.targets.tefAddedWhenLogged": "Thermic effect (TEF) is added as you log food."
 }

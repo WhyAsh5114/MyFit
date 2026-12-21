@@ -386,7 +386,7 @@
 	"foodDiary.activityGoal.manualNote": "आपका कैलोरी बजट हर दिन एक जैसा रहता है। चाहें तो डायरी पेज पर अलग-अलग एक्सरसाइज़ लॉग कर सकते हैं।",
 	"foodDiary.activityGoal.staticPlaceholder": "रोज़ की कैलोरी",
 	"foodDiary.activityGoal.staticUnit": "kcal / दिन",
-	"foodDiary.activityGoal.staticNote": "असली गतिविधि चाहे जो हो, यह हर दिन आपके बजट में जुड़ती है।",
+	"foodDiary.activityGoal.staticNote": "असली गतिविधि चाहे जो हो, यह हर दिन आपके बजट में जुड़ती है। केवल गतिविधि दर्ज करें — भोजन का थर्मिक प्रभाव अलग से गिना जाता है।",
 	"foodDiary.activityGoal.healthUnavailable": "इस डिवाइस पर हेल्थ डेटा उपलब्ध नहीं है।",
 	"foodDiary.activityGoal.healthDenied": "आपने हेल्थ डेटा तक पहुँचने की अनुमति नहीं दी है।",
 	"foodDiary.activityGoal.healthRequesting": "अनुमतियाँ माँगी जा रही हैं",
@@ -497,5 +497,8 @@
 	"foodDiary.goalBreakdown.summaryMaintain": "{burned} TDEE",
 	"foodDiary.goalBreakdown.other": "अन्य",
 	"foodDiary.goalBreakdown.plusKcal": "+{kcal} kcal",
-	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal"
+	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal",
+	"foodDiary.targets.calorieGoal": "मूल कैलोरी लक्ष्य",
+	"foodDiary.targets.baseCalorieGoal": "मूल कैलोरी लक्ष्य (गतिविधि से पहले)",
+	"foodDiary.targets.tefAddedWhenLogged": "खाना लॉग करने पर थर्मिक प्रभाव (TEF) जुड़ता है।"
 }
