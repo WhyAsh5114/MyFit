@@ -6,21 +6,27 @@ import type { Attachment } from 'svelte/attachments';
  */
 const HOLD_MS = 4000;
 
-/** The record the user just created or changed, so the screen they land on can show it. */
-export const recentChange = $state<{ id: string | null }>({ id: null });
+/**
+ * The records the user just created or changed, so the screen they land on can show them. Usually
+ * one; logging a recipe marks every entry it created.
+ */
+export const recentChange = $state<{ ids: string[] }>({ ids: [] });
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** Mark a record before navigating to the list that shows it. */
-export function markRecentChange(id: string) {
-	recentChange.id = id;
+/** Mark records before navigating to the list that shows them. */
+export function markRecentChange(...ids: string[]) {
+	recentChange.ids = ids;
 	clearTimeout(timer);
-	timer = setTimeout(() => (recentChange.id = null), HOLD_MS);
+	timer = setTimeout(() => (recentChange.ids = []), HOLD_MS);
 }
 
-/** Scrolls the element into view when it is the record that was just changed. */
+/** Whether `id` is one of the records just changed. */
+export const isRecentChange = (id: string) => recentChange.ids.includes(id);
+
+/** Scrolls the element into view when it is the first record that was just changed. */
 export function revealIfRecent(id: string): Attachment<HTMLElement> {
 	return (node) => {
-		if (recentChange.id === id) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		if (recentChange.ids[0] === id) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	};
 }

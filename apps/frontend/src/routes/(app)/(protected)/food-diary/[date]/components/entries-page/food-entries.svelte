@@ -9,7 +9,7 @@
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.js';
 	import {
-		recentChange,
+		isRecentChange,
 		revealIfRecent
 	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
 
@@ -100,7 +100,7 @@
 						class={cn('rounded-none border-0 border-border py-3', {
 							'rounded-b-lg': index === group.entries.length - 1,
 							'border-b': index < group.entries.length - 1,
-							'animate-highlight': recentChange.id === foodEntry.id
+							'animate-highlight': isRecentChange(foodEntry.id)
 						})}
 					>
 						{#snippet child({ props })}

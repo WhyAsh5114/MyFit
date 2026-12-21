@@ -11,7 +11,7 @@
 	} from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
-	import { recentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
+	import { isRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
 
 	const buttonData = [
 		{
@@ -54,7 +54,7 @@
 
 {#each buttonData as entry (entry.title)}
 	<a href={resolve(entry.href)}>
-		<Card.Root class={cn({ 'animate-highlight': recentChange.id === entry.id })}>
+		<Card.Root class={cn({ 'animate-highlight': isRecentChange(entry.id) })}>
 			<Card.Header>
 				<Card.Title class="flex items-center gap-2">
 					<entry.icon class="size-4" />
