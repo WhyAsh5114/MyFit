@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { forQuantity } from '#lib/domain/nutrition/portion.js';
+	import { formatNumber } from '#lib/format.js';
+
+	/** Joins a number to its unit so a line never wraps between them. */
+	const NBSP = '\u00a0';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { useSearchNutritionData } from '#lib/features/food-diary/nutrition-data/queries/search.js';
 	import { InfiniteLoader, LoaderState } from 'svelte-infinite';
@@ -87,12 +91,20 @@
 	<InfiniteLoader {loaderState} triggerLoad={loadMore}>
 		<div class="flex flex-col gap-2">
 			{#each searchNutritionData.data?.pages.flatMap((page) => page) as food (food.id)}
-				{@const brand = food.brands ? `${food.brands} · ` : ''}
+				<!-- Numbers before the brand, as in Your foods: the row clamps the line. -->
+				{@const serving = food.servingSize && food.servingQuantity}
+				{@const kcal = serving
+					? forQuantity(food.energyKcal_100g, food.servingQuantity ?? 0)
+					: food.energyKcal_100g}
 				<FoodRow
 					name={food.productName}
-					detail={food.servingSize && food.servingQuantity
-						? `${brand}${Math.round(forQuantity(food.energyKcal_100g, food.servingQuantity))} kcal · ${food.servingSize}`
-						: `${brand}${Math.round(food.energyKcal_100g)} kcal · 100 g`}
+					detail={[
+						`${formatNumber(kcal)}${NBSP}kcal`,
+						serving ? food.servingSize : `100${NBSP}g`,
+						food.brands
+					]
+						.filter(Boolean)
+						.join(' · ')}
 					href={foodHref(food.id)}
 					action={{ label: m['foodDiary.addFood'](), href: foodHref(food.id) }}
 				/>
