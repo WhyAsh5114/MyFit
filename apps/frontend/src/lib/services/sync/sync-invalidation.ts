@@ -8,6 +8,7 @@ import { foodEntryKeys } from '#lib/features/food-diary/food-entry/keys.js';
 import { macroMetricsKeys } from '#lib/features/food-diary/macro-metrics/keys.js';
 import { macroTargetsKeys } from '#lib/features/food-diary/macro-targets/keys.js';
 import { mealKeys } from '#lib/features/food-diary/meals/keys.js';
+import { recipeKeys } from '#lib/features/food-diary/recipe/keys.js';
 import { chatKeys } from '#lib/features/assistant/chat/keys.js';
 
 type Key = readonly string[];
@@ -32,8 +33,8 @@ const KEYS_BY_MODEL: Record<string, Key[]> = {
 	MacroTargets: [macroTargetsKeys.all],
 	Chat: [chatKeys.all],
 	ChatMessage: [chatKeys.all],
-	Recipe: [],
-	RecipeIngredient: []
+	Recipe: [recipeKeys.all],
+	RecipeIngredient: [recipeKeys.all]
 };
 
 /** The key prefixes a pull changed, or `null` when a changed model has no mapping. */

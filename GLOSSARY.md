@@ -38,6 +38,10 @@ _Avoid_: nutrition data (in UI copy), products
 The foods a user has logged before, ranked by how often and how recently they logged each.
 _Avoid_: history, recents, favourites
 
+**Recipe**:
+A user-named set of foods with their amounts, logged in one step. Logging it adds each food as its own food entry; the diary has no recipe entry, and editing or deleting the recipe never changes entries already logged.
+_Avoid_: combo, template, meal (a meal is a group in the diary)
+
 ## Goals
 
 **Macros**:
