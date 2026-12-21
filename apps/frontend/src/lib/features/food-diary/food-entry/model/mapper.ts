@@ -5,11 +5,16 @@ import {
 import type { NewRow } from '@myfit/shared/client';
 import { momentOnDay } from '../../_common/day-bounds.js';
 
+/**
+ * The row to store for a form's values. `recipeId` names the recipe an entry was logged from; an
+ * edit leaves it out, so the entry keeps where it came from.
+ */
 export function foodEntryFormSchemaToFoodEntry(
 	input: FoodEntryFormSchema,
-	userId: string
+	userId: string,
+	recipeId?: string
 ): NewRow<'FoodEntry'> {
-	return { ...input, recipeId: null, userId };
+	return { ...input, userId, ...(recipeId && { recipeId }) };
 }
 
 /** The form values of a stored entry. It keeps the entry's own `eatenAt`, so an edit never moves it. */
