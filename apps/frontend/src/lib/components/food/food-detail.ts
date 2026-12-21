@@ -1,4 +1,5 @@
 import type { Row } from '@myfit/shared/client';
+import type { NutritionData } from '@myfit/shared/nutrition';
 import { forQuantity } from '#lib/domain/nutrition/portion.js';
 import { formatAmount, formatNumber } from '#lib/format.js';
 
@@ -9,7 +10,7 @@ export type FoodDetailEntry = Pick<
 >;
 
 /** Joins a number to its unit so a line never wraps between them. */
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 /**
  * One line for a food in the user's history: kcal and amount at its last quantity, then the brand.
@@ -23,4 +24,21 @@ export function foodDetail(entry: FoodDetailEntry) {
 			? `${Math.round((quantityG / servingQuantity) * 10) / 10} × ${servingSize}`
 			: `${formatAmount(quantityG)}${NBSP}g`;
 	return [`${kcal}${NBSP}kcal`, amount, brands].filter(Boolean).join(' · ');
+}
+
+/** One line for a food database result: kcal per serving (or per 100 g), the serving, the brand. */
+export function databaseFoodDetail(
+	food: Pick<NutritionData, 'brands' | 'energyKcal_100g' | 'servingQuantity' | 'servingSize'>
+) {
+	const serving = food.servingSize && food.servingQuantity;
+	const kcal = serving
+		? forQuantity(food.energyKcal_100g, food.servingQuantity ?? 0)
+		: food.energyKcal_100g;
+	return [
+		`${formatNumber(kcal)}${NBSP}kcal`,
+		serving ? food.servingSize : `100${NBSP}g`,
+		food.brands
+	]
+		.filter(Boolean)
+		.join(' · ');
 }

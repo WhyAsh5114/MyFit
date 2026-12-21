@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	databaseFoodDetail,
 	foodDetail,
 	type FoodDetailEntry
-} from '#routes/(app)/(protected)/food-diary/[date]/add-food/components/food-detail.js';
+} from '#lib/components/food/food-detail.js';
 
 const entry = (extra: Partial<FoodDetailEntry> = {}): FoodDetailEntry => ({
 	brands: null,
@@ -55,5 +56,19 @@ describe('foodDetail', () => {
 
 	it('falls back to grams when the serving is unknown', () => {
 		expect(foodDetail(entry({ preferredUnit: 'serving' }))).toBe(`100${NBSP}kcal · 50${NBSP}g`);
+	});
+});
+
+describe('databaseFoodDetail', () => {
+	const food = { brands: 'Acme', energyKcal_100g: 588, servingQuantity: 16, servingSize: '1 tbsp' };
+
+	it('gives kcal for one serving when the food has one', () => {
+		expect(databaseFoodDetail(food)).toBe(`94${NBSP}kcal · 1 tbsp · Acme`);
+	});
+
+	it('gives kcal per 100 g when the food has no serving', () => {
+		expect(databaseFoodDetail({ ...food, servingQuantity: null, servingSize: null })).toBe(
+			`588${NBSP}kcal · 100${NBSP}g · Acme`
+		);
 	});
 });
