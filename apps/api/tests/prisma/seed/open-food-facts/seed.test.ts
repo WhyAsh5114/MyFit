@@ -18,14 +18,30 @@ const execute = promisify(execFile);
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl) throw new Error('Set TEST_DATABASE_URL to a migrated test Postgres database.');
 
+const BASE_COLUMNS =
+	'code\tproduct_name\tenergy-kcal_100g\tproteins_100g\tfat_100g\tcarbohydrates_100g\tunique_scans_n\tcompleteness\tsugars_100g';
+
 /** Build a small OFF export, exercising the production mapper, filter and COPY stream. */
-function fixture(rows: string[]): Buffer {
-	return gzipSync(
-		[
-			'code\tproduct_name\tenergy-kcal_100g\tproteins_100g\tfat_100g\tcarbohydrates_100g\tunique_scans_n\tcompleteness\tsugars_100g',
-			...rows,
-			''
-		].join('\n')
+function fixture(rows: string[], columns = BASE_COLUMNS): Buffer {
+	return gzipSync([columns, ...rows, ''].join('\n'));
+}
+
+/** Run the same importer as seed:off against a cached export and an isolated table. */
+function runSeed(databaseUrl: string, directory: string, env: NodeJS.ProcessEnv = {}) {
+	return execute(
+		process.execPath,
+		[fileURLToPath(new URL('../../../../prisma/seed/open-food-facts/main.ts', import.meta.url))],
+		{
+			env: {
+				...process.env,
+				DATABASE_URL: databaseUrl,
+				OFF_DATA_DIR: directory,
+				ROW_LIMIT: '',
+				REFRESH_OFF_DATA: '',
+				SEED_IF_EMPTY: '',
+				...env
+			}
+		}
 	);
 }
 
@@ -35,23 +51,7 @@ test('seed deduplicates, refreshes without changing ids, and keeps zero-energy f
 	const url = new URL(databaseUrl!);
 	url.searchParams.set('options', `-csearch_path=${schema},public`);
 	const client = new Client({ connectionString: url.toString() });
-	/** Run the same importer as seed:off, with a tiny cached export and isolated table. */
-	const seed = (env: NodeJS.ProcessEnv = {}) =>
-		execute(
-			process.execPath,
-			[fileURLToPath(new URL('../../../../prisma/seed/open-food-facts/main.ts', import.meta.url))],
-			{
-				env: {
-					...process.env,
-					DATABASE_URL: url.toString(),
-					OFF_DATA_DIR: directory,
-					ROW_LIMIT: '',
-					REFRESH_OFF_DATA: '',
-					SEED_IF_EMPTY: '',
-					...env
-				}
-			}
-		);
+	const seed = (env: NodeJS.ProcessEnv = {}) => runSeed(url.toString(), directory, env);
 	await client.connect();
 	try {
 		await client.query(`CREATE SCHEMA "${schema}"`);
@@ -115,6 +115,54 @@ test('seed deduplicates, refreshes without changing ids, and keeps zero-energy f
 		assert.deepEqual((await client.query('SELECT code FROM "NutritionData"')).rows, [
 			{ code: 'one' }
 		]);
+	} finally {
+		await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+		await client.end();
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('seed converts gram-based OFF micronutrients to the units each column names', async () => {
+	const directory = await mkdtemp(path.join(tmpdir(), 'nutrition-seed-'));
+	const schema = `nutrition_seed_test_${randomUUID().replaceAll('-', '')}`;
+	const url = new URL(databaseUrl!);
+	url.searchParams.set('options', `-csearch_path=${schema},public`);
+	const client = new Client({ connectionString: url.toString() });
+	await client.connect();
+	try {
+		await client.query(`CREATE SCHEMA "${schema}"`);
+		await client.query('CREATE TABLE "NutritionData" (LIKE public."NutritionData" INCLUDING ALL)');
+		// Whole milk as OFF exports it: every mass nutrient per 100 g is in grams.
+		await writeFile(
+			path.join(directory, 'products.csv.gz'),
+			fixture(
+				[
+					'milk\tMilk\t61\t3.2\t3.3\t4.8\t10\t1\t4.8\t0.11\t0.27\t0.11\t0.0000001\t0.000003\t0.0000013\t0.0000005\t0.14\t0.013'
+				],
+				`${BASE_COLUMNS}\tsodium_100g\tsalt_100g\tcalcium_100g\tvitamin-d_100g\tvitamin-a_100g\tvitamin-b12_100g\tvitamin-b9_100g\tpotassium_100g\tcholesterol_100g`
+			)
+		);
+		await runSeed(url.toString(), directory);
+		assert.deepEqual(
+			(
+				await client.query(
+					'SELECT "sodiumMg_100g", "saltG_100g", "calciumMg_100g", "vitaminDIU_100g", "vitaminAIU_100g", "vitaminB12Mcg_100g", "vitaminB9Mcg_100g", "potassiumMg_100g", "cholesterolMg_100g" FROM "NutritionData"'
+				)
+			).rows,
+			[
+				{
+					sodiumMg_100g: 110,
+					saltG_100g: 0.27,
+					calciumMg_100g: 110,
+					vitaminDIU_100g: 4,
+					vitaminAIU_100g: 9.99,
+					vitaminB12Mcg_100g: 1.3,
+					vitaminB9Mcg_100g: 0.5,
+					potassiumMg_100g: 140,
+					cholesterolMg_100g: 13
+				}
+			]
+		);
 	} finally {
 		await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
 		await client.end();

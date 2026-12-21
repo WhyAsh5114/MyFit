@@ -4,11 +4,18 @@
  */
 
 import type { ProcessedNutritionData, RawNutritionData } from './types.js';
-import { calculateUnsaturatedFat } from './unit-conversion.ts';
+import {
+	calculateUnsaturatedFat,
+	gToMcg,
+	gToMg,
+	vitaminAGToIU,
+	vitaminDGToIU
+} from './unit-conversion.ts';
 
 /**
  * Map raw CSV field names to processed field names and values
- * Only processes 100g data, all values are direct numeric extracts (no unit conversion)
+ * Only processes 100g data. OFF exports mass nutrients in grams, so mg, mcg and IU
+ * columns are converted from grams.
  */
 export function mapRawToProcessed(raw: RawNutritionData): ProcessedNutritionData {
 	/** Keep zero values and reject missing, negative or non-finite nutrients. */
@@ -48,33 +55,33 @@ export function mapRawToProcessed(raw: RawNutritionData): ProcessedNutritionData
 		monounsaturatedFatG_100g: parseValue(raw['monounsaturated-fat_100g']),
 		polyunsaturatedFatG_100g: parseValue(raw['polyunsaturated-fat_100g']),
 		transFatG_100g: parseValue(raw['trans-fat_100g']),
-		cholesterolMg_100g: parseValue(raw.cholesterol_100g),
+		cholesterolMg_100g: gToMg(parseValue(raw.cholesterol_100g)),
 		sugarsG_100g: parseValue(raw.sugars_100g),
 		polyolsG_100g: parseValue(raw.polyols_100g),
 		fiberG_100g: parseValue(raw.fiber_100g),
 		saltG_100g: parseValue(raw.salt_100g),
-		sodiumMg_100g: parseValue(raw.sodium_100g),
+		sodiumMg_100g: gToMg(parseValue(raw.sodium_100g)),
 		alcoholG_100g: parseValue(raw.alcohol_100g),
-		vitaminAIU_100g: parseValue(raw['vitamin-a_100g']),
-		vitaminDIU_100g: parseValue(raw['vitamin-d_100g']),
-		vitaminEMg_100g: parseValue(raw['vitamin-e_100g']),
-		vitaminKMcg_100g: parseValue(raw['vitamin-k_100g']),
-		vitaminCMg_100g: parseValue(raw['vitamin-c_100g']),
-		vitaminB1Mg_100g: parseValue(raw['vitamin-b1_100g']),
-		vitaminB2Mg_100g: parseValue(raw['vitamin-b2_100g']),
-		vitaminB6Mg_100g: parseValue(raw['vitamin-b6_100g']),
-		vitaminB9Mcg_100g: parseValue(raw['vitamin-b9_100g']),
-		folatesMcg_100g: parseValue(raw.folates_100g),
-		vitaminB12Mcg_100g: parseValue(raw['vitamin-b12_100g']),
-		potassiumMg_100g: parseValue(raw.potassium_100g),
-		calciumMg_100g: parseValue(raw.calcium_100g),
-		phosphorusMg_100g: parseValue(raw.phosphorus_100g),
-		ironMg_100g: parseValue(raw.iron_100g),
-		magnesiumMg_100g: parseValue(raw.magnesium_100g),
-		zincMg_100g: parseValue(raw.zinc_100g),
-		copperMg_100g: parseValue(raw.copper_100g),
-		manganeseMg_100g: parseValue(raw.manganese_100g),
-		caffeineMg_100g: parseValue(raw.caffeine_100g)
+		vitaminAIU_100g: vitaminAGToIU(parseValue(raw['vitamin-a_100g'])),
+		vitaminDIU_100g: vitaminDGToIU(parseValue(raw['vitamin-d_100g'])),
+		vitaminEMg_100g: gToMg(parseValue(raw['vitamin-e_100g'])),
+		vitaminKMcg_100g: gToMcg(parseValue(raw['vitamin-k_100g'])),
+		vitaminCMg_100g: gToMg(parseValue(raw['vitamin-c_100g'])),
+		vitaminB1Mg_100g: gToMg(parseValue(raw['vitamin-b1_100g'])),
+		vitaminB2Mg_100g: gToMg(parseValue(raw['vitamin-b2_100g'])),
+		vitaminB6Mg_100g: gToMg(parseValue(raw['vitamin-b6_100g'])),
+		vitaminB9Mcg_100g: gToMcg(parseValue(raw['vitamin-b9_100g'])),
+		folatesMcg_100g: gToMcg(parseValue(raw.folates_100g)),
+		vitaminB12Mcg_100g: gToMcg(parseValue(raw['vitamin-b12_100g'])),
+		potassiumMg_100g: gToMg(parseValue(raw.potassium_100g)),
+		calciumMg_100g: gToMg(parseValue(raw.calcium_100g)),
+		phosphorusMg_100g: gToMg(parseValue(raw.phosphorus_100g)),
+		ironMg_100g: gToMg(parseValue(raw.iron_100g)),
+		magnesiumMg_100g: gToMg(parseValue(raw.magnesium_100g)),
+		zincMg_100g: gToMg(parseValue(raw.zinc_100g)),
+		copperMg_100g: gToMg(parseValue(raw.copper_100g)),
+		manganeseMg_100g: gToMg(parseValue(raw.manganese_100g)),
+		caffeineMg_100g: gToMg(parseValue(raw.caffeine_100g))
 	};
 }
 

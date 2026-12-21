@@ -23,7 +23,7 @@ The fixture covers the labelled search intents: common foods, final-word prefixe
 
 ## Nutrition seeding
 
-`tests/prisma/seed/open-food-facts/seed.test.ts` creates an isolated schema and copies the migrated food table definition. It invokes the real importer with tiny cached exports. It verifies duplicate selection, repeated imports, stable IDs, refreshed nutrient values, zero-energy foods, invalid macros, rollback after a COPY failure, row limits, and skipping an already populated database during deployment. A staging test verifies that rows with null quality metrics are skipped before duplicate selection, while zero values remain valid. Cleanup removes the schema and fixture files. The test never downloads the public export or changes application food rows.
+`tests/prisma/seed/open-food-facts/seed.test.ts` creates an isolated schema and copies the migrated food table definition. It invokes the real importer with tiny cached exports. It verifies duplicate selection, repeated imports, stable IDs, refreshed nutrient values, conversion of the gram-based micronutrients in the export to the mg, mcg and IU columns, zero-energy foods, invalid macros, rollback after a COPY failure, row limits, and skipping an already populated database during deployment. A staging test verifies that rows with null quality metrics are skipped before duplicate selection, while zero values remain valid. Cleanup removes the schema and fixture files. The test never downloads the public export or changes application food rows.
 
 `download.test.ts` in the same directory uses a local HTTP server and needs no database. It verifies cache reuse, redirect handling, replacement after corruption, and preservation of the old cache after HTTP errors or truncated gzip responses.
 
