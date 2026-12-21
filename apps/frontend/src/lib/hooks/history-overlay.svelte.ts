@@ -12,9 +12,10 @@ import { page } from '$app/state';
  * Bind it to the overlay: `bind:open={() => panel.open, (open) => (panel.open = open)}`.
  * Navigating away closes it, since a new page starts with no state. By default the entry stays,
  * so Back from the new page returns to this page with the overlay open again, which suits an
- * overlay the user browses and comes back to. A link from a menu or a one-way action replaces
- * the entry instead (`data-sveltekit-replacestate`, or `replace: true` for `goto`), so Back
- * returns with the overlay closed.
+ * overlay the user browses and comes back to. A link or action from a menu or one-way overlay
+ * uses `followLink` or `closeThen` instead of `data-sveltekit-replacestate` or `goto(..., {
+ * replace: true })`: replacing a shallow entry keeps the underlying page's `navigationIndex` in
+ * SvelteKit, so Back from the new page updates the URL without rendering the previous route.
  */
 export class HistoryOverlay {
 	readonly #id: string;
@@ -49,4 +50,49 @@ export class HistoryOverlay {
 			history.back();
 		}
 	}
+
+	/**
+	 * Step back over this overlay's history entry and then run `action` (such as a `goto`), so the
+	 * next navigation pushes a fresh `navigationIndex` and Back returns here with the overlay closed.
+	 */
+	closeThen(action: () => void) {
+		if (!this.open) {
+			action();
+			return;
+		}
+		window.addEventListener(
+			'popstate',
+			() => {
+				// SvelteKit's startup popstate listener runs before ours and moves its history and
+				// navigation indices back to the base entry beneath this overlay.
+				action();
+			},
+			{ once: true }
+		);
+		this.open = false;
+	}
+
+	/**
+	 * Click handler for an `<a href={...}>` inside this overlay that should close the overlay and
+	 * take its place in history. Leaves modified clicks (new tab/window) to the browser.
+	 */
+	followLink = (event: MouseEvent & { currentTarget: HTMLAnchorElement }) => {
+		if (
+			!this.open ||
+			event.defaultPrevented ||
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey ||
+			event.currentTarget.target
+		) {
+			return;
+		}
+		event.preventDefault();
+		const href = event.currentTarget.href;
+		// `href` comes from a resolved `<a href={resolve(...)}>`.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		this.closeThen(() => void goto(href));
+	};
 }

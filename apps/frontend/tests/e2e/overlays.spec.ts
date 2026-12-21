@@ -85,8 +85,9 @@ test('Back closes the phone sidebar, and a link in it does not leave it in the h
 	await expect(page).toHaveURL('/settings');
 	await expect(sidebar).toBeHidden();
 
-	// Back returns to the page the sidebar was opened on, with the sidebar closed.
+	// Back returns to the page the sidebar was opened on, with the sidebar closed and its content rendered.
 	await back(page);
 	await expect(page).toHaveURL('/dashboard');
 	await expect(sidebar).toBeHidden();
+	await expect(page.getByRole('link', { name: /Food diary/i })).toBeVisible();
 });

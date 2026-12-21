@@ -15,13 +15,10 @@ type AuthSessionData = {
  * a drawer or sheet, pass `replace` so login takes the overlay's history entry and Back
  * doesn't reopen it.
  */
-export async function redirectToLogin(
-	url: { pathname: string; search: string; hash: string },
-	{ replace = false } = {}
-) {
+export async function redirectToLogin(url: { pathname: string; search: string; hash: string }) {
 	const redirect = `${url.pathname}${url.search}${url.hash}`;
 	// eslint-disable-next-line svelte/no-navigation-without-resolve
-	await goto(`/login?redirect=${encodeURIComponent(redirect)}`, { replace });
+	await goto(`/login?redirect=${encodeURIComponent(redirect)}`);
 	return toast.info(m['account.loginToContinue']());
 }
 

@@ -60,6 +60,11 @@ class SidebarState {
 		this.openMobile = value;
 	};
 
+	/** Closes the mobile sidebar's history step before following a link, so Back renders this route. */
+	followLink = (event: MouseEvent & { currentTarget: HTMLAnchorElement }) => {
+		this.#mobile.followLink(event);
+	};
+
 	toggle = () => {
 		return this.#isMobile.current ? (this.openMobile = !this.openMobile) : this.setOpen(!this.open);
 	};

@@ -14,11 +14,6 @@
 
 	const sidebar = useSidebar();
 	let user = $derived(getCurrentUser());
-	// A link in the open phone sidebar takes its history entry's place (see app-sidebar.svelte).
-	const replaceState = $derived.by(() => {
-		if (sidebar.openMobile) return '';
-		return 'false';
-	});
 
 	function getInitials(name: string, email: string) {
 		if (name.length === 0) {
@@ -36,7 +31,7 @@
 		{#if !user}
 			<Sidebar.MenuButton variant="outline" size="lg" aria-label={m['account.login']()}>
 				{#snippet child({ props })}
-					<a href={resolve('login')} {...props} data-sveltekit-replacestate={replaceState}>
+					<a href={resolve('login')} {...props} onclick={sidebar.followLink}>
 						<LogInIcon />{m['account.login']()}
 					</a>
 				{/snippet}
@@ -73,7 +68,7 @@
 				>
 					<DropdownMenu.Item>
 						{#snippet child({ props })}
-							<a href={resolve('account')} {...props} data-sveltekit-replacestate={replaceState}>
+							<a href={resolve('account')} {...props} onclick={sidebar.followLink}>
 								<BadgeCheckIcon />{m['account.title']()}
 							</a>
 						{/snippet}

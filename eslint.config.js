@@ -125,6 +125,11 @@ const copyRules = {
 			{
 				selector: `SvelteAttribute[key.name=/^(aria-label|placeholder|title|alt)$/] > SvelteLiteral[value=${WORD}]`,
 				message: "Put user-visible text in `messages/*.json` and render it with `m['key']()`."
+			},
+			{
+				selector: "SvelteAttribute[key.name='data-sveltekit-replacestate']",
+				message:
+					'Do not use `data-sveltekit-replacestate` on a link inside a `HistoryOverlay`: replacing a shallow entry keeps the underlying `navigationIndex`, so Back updates the URL without rendering the previous page. Use `overlay.followLink` or `overlay.closeThen(...)` instead (docs/reference/frontend.md).'
 			}
 		]
 	}

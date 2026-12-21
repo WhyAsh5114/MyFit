@@ -34,7 +34,7 @@ This file is a map. The rules live in `docs/` (index: [`docs/README.md`](docs/RE
 - **The docs are authoritative.** Code that breaks a rule in `docs/`, `DESIGN.md` or this file is a bug, not a precedent. Fix it when your change touches that code; when the fix is bigger than the task, ask, and name it in your summary. Don't copy it, even when it is listed under `DESIGN.md` → Known gaps. When two docs disagree, or a rule looks wrong for the task, ask before working around it.
 - **Commit only when the user asks.**
 
-ESLint enforces the mechanical rules (readers and query names, IDB access from routes, `bits-ui` imports, pure `lib/domain`, `../../../../` imports, import extensions, `!` assertions, hardcoded text in markup; strings built in scripts and toasts are still on you). Unit tests check that every synced model is in `KEYS_BY_MODEL` and that `messages/hi.json` matches `en.json`. A lint error's message says what to do instead; fix the code rather than disabling the rule.
+ESLint enforces the mechanical rules (readers and query names, IDB access from routes, `bits-ui` imports, pure `lib/domain`, `../../../../` imports, import extensions, `!` assertions, `data-sveltekit-replacestate` in overlays, hardcoded text in markup; strings built in scripts and toasts are still on you). Unit tests check that every synced model is in `KEYS_BY_MODEL` and that `messages/hi.json` matches `en.json`. A lint error's message says what to do instead; fix the code rather than disabling the rule.
 
 ## Before you finish
 

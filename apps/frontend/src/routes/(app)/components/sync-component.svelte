@@ -117,7 +117,7 @@
 			{#if paused === 'signedOut'}
 				<Button
 					variant="secondary"
-					onclick={() => void redirectToLogin(page.url, { replace: true })}
+					onclick={() => panel.closeThen(() => void redirectToLogin(page.url))}
 				>
 					{m['account.logIn']()}
 				</Button>

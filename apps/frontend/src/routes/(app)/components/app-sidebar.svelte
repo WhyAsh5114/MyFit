@@ -11,13 +11,6 @@
 
 	let { ref = $bindable(null), ...restProps }: ComponentProps<typeof Sidebar.Root> = $props();
 	const sidebar = useSidebar();
-	// The open phone sidebar is a history entry. A link in it takes that entry's place, which also
-	// closes the sidebar, so Back from the new page returns here with it closed.
-	// SvelteKit reads `data-sveltekit-replacestate` as "" (on) or "false"; any other value warns.
-	const replaceState = $derived.by(() => {
-		if (sidebar.openMobile) return '';
-		return 'false';
-	});
 </script>
 
 <Sidebar.Root {...restProps} bind:ref>
@@ -28,7 +21,7 @@
 					<a
 						class="flex w-full items-center gap-2 px-2 py-0 text-xl font-semibold"
 						href={resolve('/')}
-						data-sveltekit-replacestate={replaceState}
+						onclick={sidebar.followLink}
 					>
 						<!-- Decorative: the app name follows it in the same link. -->
 						<img src={favicon} alt="" class="h-12 w-12" />
@@ -64,11 +57,7 @@
 											</a>
 											<!-- eslint-enable svelte/no-navigation-without-resolve -->
 										{:else}
-											<a
-												href={resolve(link.url)}
-												{...props}
-												data-sveltekit-replacestate={replaceState}
-											>
+											<a href={resolve(link.url)} {...props} onclick={sidebar.followLink}>
 												<link.icon />
 												<span>{link.title}</span>
 											</a>
