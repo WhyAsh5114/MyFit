@@ -28,6 +28,13 @@ describe('micronutrientReference', () => {
 		expect(micronutrientReference('vitaminCMg_100g', woman(30), 2000)).toBe(75);
 		expect(micronutrientReference('calciumMg_100g', woman(60), 2000)).toBe(1200);
 		expect(micronutrientReference('calciumMg_100g', man(60), 2000)).toBe(1000);
+		expect(micronutrientReference('zincMg_100g', man(30), 2000)).toBe(11);
+		expect(micronutrientReference('zincMg_100g', woman(16), 2000)).toBe(9);
+		expect(micronutrientReference('zincMg_100g', woman(30), 2000)).toBe(8);
+		expect(micronutrientReference('vitaminB6Mg_100g', man(30), 2000)).toBe(1.3);
+		expect(micronutrientReference('vitaminB6Mg_100g', man(51), 2000)).toBe(1.7);
+		expect(micronutrientReference('vitaminB6Mg_100g', woman(16), 2000)).toBe(1.2);
+		expect(micronutrientReference('vitaminB6Mg_100g', woman(51), 2000)).toBe(1.5);
 	});
 
 	it('puts each age at the right band boundary', () => {

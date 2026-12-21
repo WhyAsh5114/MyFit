@@ -3,7 +3,7 @@ import type {
 	EntryState,
 	PlannedUpdate
 } from '#lib/features/assistant/tools/update-food-entries.js';
-import { changesOf } from '#routes/(app)/(protected)/chat/components/parts/update-changes.js';
+import { changesOf } from '#routes/(app)/(protected)/chat/components/parts/tools/update-food-entries/changes.js';
 
 const oats: EntryState = {
 	name: 'Oats',

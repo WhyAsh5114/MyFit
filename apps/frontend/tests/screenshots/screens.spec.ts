@@ -528,13 +528,21 @@ test('capture every screen', async ({ page }, testInfo) => {
 		'Diary with entries',
 		'Today is in progress, so under target stays neutral'
 	);
-	await page.getByRole('button', { name: 'Micronutrients' }).click();
+	await page.getByRole('button', { name: 'Micronutrients, 1 of 2' }).click();
 	await settle(page);
 	await shot(
 		'diary-micronutrients',
 		'Food diary',
 		'Diary, micronutrients page',
 		'Swipe the summary or tap the second dot'
+	);
+	await page.getByRole('button', { name: 'Micronutrients, 2 of 2' }).click();
+	await settle(page);
+	await shot(
+		'diary-micronutrients-2',
+		'Food diary',
+		'Diary, second micronutrients page',
+		'Magnesium, zinc and the vitamins'
 	);
 	await page.getByRole('button', { name: 'Macros' }).click();
 	await settle(page);
