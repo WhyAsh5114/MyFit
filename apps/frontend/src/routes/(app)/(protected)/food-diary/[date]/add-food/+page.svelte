@@ -11,13 +11,14 @@
 	import FoodRow from '#lib/components/food/food-row.svelte';
 	import { databaseFoodDetail } from '#lib/components/food/food-detail.js';
 	import YourFoods from './components/your-foods.svelte';
+	import YourRecipes from './components/your-recipes.svelte';
 	import { goto } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import posthog from 'posthog-js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
-	import { matchesHistorySearch } from '#lib/domain/food-history/rank.js';
+	import { matchesHistorySearch, rankRecipes } from '#lib/domain/food-history/rank.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -36,6 +37,10 @@
 	const HISTORY_ROWS = 50;
 	/** Matches of your foods above the database while typing, so its results stay in view. */
 	const HISTORY_MATCHES = 3;
+	/** Recipes above your foods, most used first. More are reached by searching, as with your foods. */
+	const RECIPE_ROWS = 5;
+	/** Matches of your recipes while typing. */
+	const RECIPE_MATCHES = 3;
 
 	const typed = $derived(search.trim());
 	const urlSearch = $derived(page.url.searchParams.get('search')?.trim() ?? '');
@@ -44,6 +49,15 @@
 		return data.history.foods
 			.filter((food) => matchesHistorySearch(food.latest, typed))
 			.slice(0, HISTORY_MATCHES);
+	});
+
+	/** The recipes the user logs most first, as with your foods; the rest by name. */
+	const rankedRecipes = $derived(rankRecipes(data.recipes, data.history.recipeScores));
+	const recipes = $derived.by(() => {
+		if (typed.length === 0) return rankedRecipes.slice(0, RECIPE_ROWS);
+		return rankedRecipes
+			.filter((recipe) => matchesHistorySearch({ productName: recipe.name }, typed))
+			.slice(0, RECIPE_MATCHES);
 	});
 
 	const foodHref = (id: string) =>
@@ -126,6 +140,17 @@
 </div>
 
 <ScrollArea type="scroll" class="min-h-0 grow basis-0" viewportClass="*:flex *:flex-col *:gap-2">
+	{#if recipes.length > 0}
+		<YourRecipes
+			{recipes}
+			mealTimes={data.history.mealTimes}
+			meals={data.meals}
+			mealFilterId={searchParamMeal?.id ?? null}
+			{params}
+			date={page.params.date}
+			ownerId={data.ownerId}
+		/>
+	{/if}
 	{#if yourFoods.length > 0}
 		<YourFoods
 			foods={yourFoods}
@@ -136,7 +161,7 @@
 			date={page.params.date}
 			ownerId={data.ownerId}
 		/>
-	{:else if typed.length === 0}
+	{:else if typed.length === 0 && recipes.length === 0}
 		<Empty.Root class="grow">
 			<Empty.Header>
 				<Empty.Media variant="icon">
@@ -149,7 +174,7 @@
 	{/if}
 
 	{#if typed.length > 0 && urlSearch.length > 0}
-		{@const compact = yourFoods.length > 0}
+		{@const compact = yourFoods.length + recipes.length > 0}
 		{#if compact}
 			<h2 class="mt-2 text-sm font-medium text-muted-foreground">
 				{m['foodDiary.foodDatabase']()}
