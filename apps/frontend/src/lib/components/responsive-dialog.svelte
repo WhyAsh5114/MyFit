@@ -2,10 +2,12 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Drawer from '#lib/components/ui/drawer/index.js';
 	import type { Snippet } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	let {
 		open = $bindable(true),
+		entered = $bindable(false),
 		title,
 		description,
 		dismissible = true,
@@ -19,6 +21,8 @@
 		 * app raises leaves it out: it is open while it is mounted.
 		 */
 		open?: boolean;
+		/** Becomes `true` once the open animation finishes, so child animations can wait for it. */
+		entered?: boolean;
 		title: string;
 		/** Plain text, or a snippet when the description needs markup such as a shimmer. */
 		description: string | Snippet;
@@ -33,6 +37,32 @@
 	} = $props();
 
 	const isDesktop = new MediaQuery('(min-width: 768px)');
+
+	$effect(() => {
+		if (!open) {
+			entered = false;
+			return;
+		}
+		if (prefersReducedMotion.current) {
+			entered = true;
+			return;
+		}
+		if (entered) return;
+		// Fallback in case the CSS open animation is skipped and `animationend` never fires.
+		const timer = setTimeout(
+			() => {
+				entered = true;
+			},
+			isDesktop.current ? 150 : 340
+		);
+		return () => clearTimeout(timer);
+	});
+
+	function handleAnimationEnd(event: AnimationEvent) {
+		if (event.target === event.currentTarget && open) {
+			entered = true;
+		}
+	}
 
 	function changeOpen(value: boolean) {
 		if (value || !dismissible) return;
@@ -51,7 +81,7 @@
 
 {#if isDesktop.current}
 	<Dialog.Root bind:open={() => open, changeOpen}>
-		<Dialog.Content showCloseButton={dismissible} {closeLabel}>
+		<Dialog.Content showCloseButton={dismissible} {closeLabel} onanimationend={handleAnimationEnd}>
 			<Dialog.Header>
 				<Dialog.Title>{title}</Dialog.Title>
 				<Dialog.Description>{@render text()}</Dialog.Description>
@@ -64,7 +94,7 @@
 	</Dialog.Root>
 {:else}
 	<Drawer.Root bind:open={() => open, changeOpen} {dismissible} autoFocus>
-		<Drawer.Content>
+		<Drawer.Content onanimationend={handleAnimationEnd}>
 			<Drawer.Header class="text-start">
 				<Drawer.Title>{title}</Drawer.Title>
 				<Drawer.Description>{@render text()}</Drawer.Description>

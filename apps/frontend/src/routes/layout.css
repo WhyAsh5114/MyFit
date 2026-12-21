@@ -307,6 +307,20 @@
 	}
 }
 
+/* Vaul's drawer defaults to 500ms both ways; keep it within DESIGN.md's 200–300ms budget with a
+   faster exit. Unlayered so it overrides vaul-svelte's global stylesheet; the reduced-motion rule
+   below still wins via !important. */
+[data-vaul-drawer][data-state='open'],
+[data-vaul-overlay][data-vaul-snap-points='false'][data-state='open'] {
+	animation-duration: 300ms;
+	animation-timing-function: var(--ease-drawer);
+}
+[data-vaul-drawer][data-state='closed'],
+[data-vaul-overlay][data-vaul-snap-points='false'][data-state='closed'] {
+	animation-duration: 220ms;
+	animation-timing-function: var(--ease-drawer);
+}
+
 /* Spinners and pulses show that work is happening, so they keep moving. */
 @media (prefers-reduced-motion: reduce) {
 	*:not(.animate-spin, .animate-pulse),
