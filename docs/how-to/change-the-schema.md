@@ -27,6 +27,8 @@ The planners refuse and list their questions. Run the steps one at a time and pa
 
 ## Write a Postgres data migration by hand
 
+Do this for data changes, and when the planner refuses with a `foreignKeyConflict`: it can't change an existing relation's `onDelete` or `onUpdate`. For that, drop the constraint with `this.dropConstraint({ ..., kind: 'foreignKey' })` and add it back with `this.addForeignKey`, as `20261221T1252_recipe_entries_set_null` does. IndexedDB needs no migration for it: the client reads referential actions from the contract.
+
 Scaffold it from the latest migration's target hash, which is the `storageHash` in `packages/shared/src/generated/postgres-contract.json`. A bare `migration:postgres:new` fails on an unchanged schema, because it needs a starting hash.
 
 ```bash

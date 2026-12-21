@@ -206,7 +206,7 @@ model FoodEntry {
   meal   Meal?   @relation(fields: [mealId], references: [id])
   mealId String?
 
-  recipe   Recipe? @relation(fields: [recipeId], references: [id])
+  recipe   Recipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
   recipeId String?
 
   user   User   @relation(fields: [userId], references: [id])

@@ -1,0 +1,70 @@
+[
+	{
+		"id": "dropConstraint.FoodEntry.FoodEntry_recipeId_fkey",
+		"label": "Drop constraint \"FoodEntry_recipeId_fkey\" on \"FoodEntry\"",
+		"operationClass": "widening",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "foreignKey",
+				"name": "FoodEntry_recipeId_fkey",
+				"table": "FoodEntry"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure constraint \"FoodEntry_recipeId_fkey\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+				"params": ["FoodEntry_recipeId_fkey", "public", "\"public\".\"FoodEntry\""]
+			}
+		],
+		"execute": [
+			{
+				"description": "drop constraint \"FoodEntry_recipeId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"FoodEntry\" DROP CONSTRAINT \"FoodEntry_recipeId_fkey\""
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify constraint \"FoodEntry_recipeId_fkey\" does not exist",
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+				"params": ["FoodEntry_recipeId_fkey", "public", "\"public\".\"FoodEntry\""]
+			}
+		]
+	},
+	{
+		"id": "foreignKey.FoodEntry.FoodEntry_recipeId_fkey",
+		"label": "Add foreign key \"FoodEntry_recipeId_fkey\" on \"FoodEntry\"",
+		"operationClass": "additive",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "foreignKey",
+				"name": "FoodEntry_recipeId_fkey",
+				"table": "FoodEntry"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure FK \"FoodEntry_recipeId_fkey\" does not exist",
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+				"params": ["FoodEntry_recipeId_fkey", "public", "\"public\".\"FoodEntry\""]
+			}
+		],
+		"execute": [
+			{
+				"description": "add FK \"FoodEntry_recipeId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"FoodEntry\"\nADD CONSTRAINT \"FoodEntry_recipeId_fkey\"\nFOREIGN KEY (\"recipeId\")\nREFERENCES \"public\".\"Recipe\" (\"id\")\nON DELETE SET NULL"
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify FK \"FoodEntry_recipeId_fkey\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+				"params": ["FoodEntry_recipeId_fkey", "public", "\"public\".\"FoodEntry\""]
+			}
+		]
+	}
+]
