@@ -4,13 +4,13 @@
 	import FilePart from './parts/file.svelte';
 	import ReasoningPart from './parts/reasoning.svelte';
 	import TextPart from './parts/text.svelte';
-	import CreateFoodEntryPart from './parts/tool-create-food-entry.svelte';
-	import DeleteFoodEntriesPart from './parts/tool-delete-food-entries.svelte';
-	import UpdateFoodEntriesPart from './parts/tool-update-food-entries.svelte';
-	import ReadFoodEntriesPart from './parts/tool-read-food-entries.svelte';
-	import RequireClarificationPart from './parts/tool-require-clarification.svelte';
-	import SearchFoodsPart from './parts/tool-search-foods.svelte';
-	import WebSearchPart from './parts/tool-web-search.svelte';
+	import CreateFoodEntryPart from './parts/tools/create-food-entry.svelte';
+	import DeleteFoodEntriesPart from './parts/tools/delete-food-entries/delete-food-entries.svelte';
+	import UpdateFoodEntriesPart from './parts/tools/update-food-entries/update-food-entries.svelte';
+	import ReadFoodEntriesPart from './parts/tools/read-food-entries.svelte';
+	import RequireClarificationPart from './parts/tools/require-clarification.svelte';
+	import SearchFoodsPart from './parts/tools/search-foods.svelte';
+	import WebSearchPart from './parts/tools/web-search.svelte';
 	import { reuseUnchanged } from '#lib/features/assistant/chat/stable-parts.js';
 
 	let { message, active }: { message: MyUIMessage; active: boolean } = $props();
