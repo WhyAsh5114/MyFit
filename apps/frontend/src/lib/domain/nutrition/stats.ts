@@ -1,15 +1,33 @@
 import type { Row } from '@myfit/shared/client';
 import { calculateBMR } from './bmr.js';
 import { forQuantity } from './portion.js';
+import { calculateTef, type TefBreakdown, type TefFoodEntry } from './tef.js';
+
+type MetricsInput = Pick<
+	Row<'MacroMetrics'>,
+	'bodyweight' | 'bodyweightUnit' | 'height' | 'heightUnit' | 'age' | 'bodyFatPercentage' | 'gender'
+>;
 
 type CalculateDailyNutritionStatsArgs = {
-	metrics: Row<'MacroMetrics'>;
+	metrics: MetricsInput;
 	weeklyCaloricChange: number;
-	foodEntries?: Pick<Row<'FoodEntry'>, 'energyKcal_100g' | 'quantityG'>[];
+	foodEntries?: TefFoodEntry[];
 	activityEntries?: { calories: number }[];
 };
 
-export function calculateDailyNutritionStats(data: CalculateDailyNutritionStatsArgs) {
+export type DailyNutritionStats = {
+	bmr: number;
+	caloriesConsumed: number;
+	caloriesBurned: number;
+	dailyCaloricChange: number;
+	tef: TefBreakdown;
+	calorieGoal: number;
+	caloriesRemaining: number;
+};
+
+export function calculateDailyNutritionStats(
+	data: CalculateDailyNutritionStatsArgs
+): DailyNutritionStats | null {
 	const { metrics, weeklyCaloricChange, foodEntries = [], activityEntries = [] } = data;
 
 	const bmr = calculateBMR(metrics);
@@ -20,15 +38,19 @@ export function calculateDailyNutritionStats(data: CalculateDailyNutritionStatsA
 		0
 	);
 	const caloriesBurned = activityEntries.reduce((sum, entry) => sum + entry.calories, 0);
+	const dailyCaloricChange = weeklyCaloricChange / 7;
+	const tef = calculateTef(foodEntries);
 
-	const targetCalories = bmr + weeklyCaloricChange / 7;
-	const caloriesRemaining = targetCalories - caloriesConsumed + caloriesBurned;
+	const calorieGoal = Math.max(0, bmr + caloriesBurned + tef.total + dailyCaloricChange);
+	const caloriesRemaining = calorieGoal - caloriesConsumed;
 
 	return {
 		bmr,
 		caloriesConsumed,
 		caloriesBurned,
-		targetCalories,
+		dailyCaloricChange,
+		tef,
+		calorieGoal,
 		caloriesRemaining
 	};
 }

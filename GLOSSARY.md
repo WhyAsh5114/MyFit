@@ -49,8 +49,12 @@ Carbs, fat and protein, always in that order (C F P).
 _Avoid_: macronutrients (in UI copy)
 
 **Calorie goal**:
-The calories a user aims to eat in a day, derived from their metrics, activity and weekly change.
+The calories a user aims to eat in a day, derived from their metrics, activity, thermic effect and weekly change.
 _Avoid_: calorie target, budget, limit
+
+**Thermic effect (TEF)**:
+The energy spent digesting and processing food, calculated from the macros of logged food entries and added to the day's calorie goal.
+_Avoid_: digestion calories, DIT (in UI copy)
 
 **Macro targets**:
 The user's daily amounts for carbs, fat and protein, and their weekly weight change, which sets whether they are cutting, maintaining or bulking.
