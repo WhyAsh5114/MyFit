@@ -1,22 +1,17 @@
 <script lang="ts">
-	import {
-		FieldGroup,
-		Field,
-		FieldLabel,
-		FieldDescription
-	} from '#lib/components/ui/field/index.js';
+	import { FieldGroup, Field, FieldLabel } from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { createMutation } from '@tanstack/svelte-query';
 	import { authClient } from '#lib/clients/auth-client.js';
 	import { toast } from 'svelte-sonner';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import * as InputOTP from '#lib/components/ui/input-otp/index.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import * as m from '#lib/paraglide/messages.js';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import OtpCodeForm from './otp-code-form.svelte';
 	import ResponsiveDialog from '#lib/components/responsive-dialog.svelte';
 	import posthog from 'posthog-js';
 	import { settleSession } from '#lib/services/account/logout.js';
@@ -27,7 +22,6 @@
 	} from '#lib/services/account/account-db.js';
 
 	let email = $state('');
-	let otp = $state('');
 	let otpMailSent = $state(false);
 	// The account whose unsynced data this device holds, while a different email waits for approval.
 	let otherAccountEmail = $state<string | null>(null);
@@ -138,6 +132,7 @@
 					id="email"
 					name="email"
 					type="email"
+					autocomplete="email"
 					placeholder={m['login.emailPlaceholder']()}
 					required
 					bind:value={email}
@@ -155,80 +150,15 @@
 		</FieldGroup>
 	</form>
 {:else}
-	<form
-		class="flex flex-col"
-		onsubmit={(event) => {
-			// Without this the browser submits the form as a navigation, which drops the page the visitor asked for.
-			event.preventDefault();
-			verifyOTPMutation.mutate(otp);
-		}}
-	>
-		<FieldGroup>
-			<div class="flex flex-col items-center gap-1 text-center">
-				<h1 class="text-2xl font-bold">{m['login.otpVerifyTitle']()}</h1>
-				<p class="text-sm text-balance text-muted-foreground">
-					{m['login.otpVerifyDescription']({ email })}
-				</p>
-			</div>
-			<Field>
-				<FieldLabel for="otp" class="sr-only">{m['login.otpCodeLabel']()}</FieldLabel>
-				<InputOTP.Root maxlength={6} id="otp" required class="justify-center" bind:value={otp}>
-					{#snippet children({ cells })}
-						<InputOTP.Group
-							class="gap-2 *:data-[slot=input-otp-slot]:rounded-md *:data-[slot=input-otp-slot]:border"
-						>
-							{#each cells.slice(0, 2) as cell (cell)}
-								<InputOTP.Slot {cell} />
-							{/each}
-						</InputOTP.Group>
-						<InputOTP.Separator />
-						<InputOTP.Group
-							class="gap-2 *:data-[slot=input-otp-slot]:rounded-md *:data-[slot=input-otp-slot]:border"
-						>
-							{#each cells.slice(2, 4) as cell (cell)}
-								<InputOTP.Slot {cell} />
-							{/each}
-						</InputOTP.Group>
-						<InputOTP.Separator />
-						<InputOTP.Group
-							class="gap-2 *:data-[slot=input-otp-slot]:rounded-md *:data-[slot=input-otp-slot]:border"
-						>
-							{#each cells.slice(4, 6) as cell (cell)}
-								<InputOTP.Slot {cell} />
-							{/each}
-						</InputOTP.Group>
-					{/snippet}
-				</InputOTP.Root>
-				<FieldDescription class="text-center">
-					{m['login.otpCodeDescription']()}
-				</FieldDescription>
-			</Field>
-			<Button type="submit" disabled={verifyOTPMutation.isPending}>
-				{#if verifyOTPMutation.isPending}
-					<Spinner />
-				{:else}
-					{m['login.verifyButton']()}
-				{/if}
-			</Button>
-			<FieldDescription class="text-center font-normal">
-				{m['login.otpResendPrompt']()}
-				<Button variant="link" size="sm" class="p-0 underline">
-					{m['login.otpResendButton']()}
-				</Button>
-
-				<br />
-				{m['login.otpChangePrompt']()}
-				<Button
-					variant="link"
-					size="sm"
-					class="p-0 underline"
-					onclick={() => (otpMailSent = false)}
-				>
-					{m['login.otpChangeButton']()}
-				</Button>
-			</FieldDescription>
-		</FieldGroup>
-	</form>
+	<OtpCodeForm
+		{email}
+		verifying={verifyOTPMutation.isPending}
+		resending={sendOTPMutation.isPending}
+		onverify={(otp) => verifyOTPMutation.mutate(otp)}
+		onresend={() =>
+			sendOTPMutation.mutate(email, { onSuccess: () => toast.success(m['login.otpResent']()) })}
+		onchangeemail={() => (otpMailSent = false)}
+	/>
 {/if}
 
 {#if otherAccountEmail}
