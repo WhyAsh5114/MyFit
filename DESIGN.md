@@ -83,7 +83,7 @@ Rules:
 - Don't stack overlays. A drawer never opens a dialog over itself except to confirm a destructive action.
 - Drawers and sheets have a visible close control.
 - **Back closes what the user opened.** A drawer, sheet or panel the user opens is a step in the history: Back (the system gesture, the Android button, the browser) closes it and stays on the page. What Back does after a link inside it depends on the overlay. A link from a menu or a one-way action, such as the phone sidebar or the sync panel's Log in, takes the overlay's place, so Back from the next page returns with it closed. A link from an overlay the user browses and comes back to, such as a list they open items from, keeps the overlay's step, so Back returns to it open. A dialog the app raises (the tab lock, another account, a failed load) is not a step, and neither are menus, the picker and tooltips, which close on Escape or a tap outside.
-- A form with more than a few fields that saves on its own is a page. A sub-form that only edits fields of the form beneath it may be a full-height sheet instead (the nutrition editor): it saves nothing itself, and a page would have to carry the parent's unsaved input across a navigation.
+- A form with more than a few fields that saves on its own is a page. A sub-form that only edits fields of the form beneath it may be a full-height sheet instead (the nutrition editor, the recipe's food picker): it saves nothing itself, and a page would have to carry the parent's unsaved input across a navigation. A side sheet is 5/6 of the screen wide (`w-5/6`), so a strip of the page beneath stays in view and the sheet reads as a layer over it; content that needs the full width goes in a bottom drawer instead.
 
 ## Touch targets
 
@@ -93,6 +93,7 @@ Every interactive element has a **hit area of at least 44×44px**. The drawn siz
 - Full-width rows count: the row height is the target height.
 
 - The `tap` utility in `layout.css` grows a control's hit area to 44px without changing how it is drawn. `Button` has it on every size; add it to any other small control.
+- A button on the same row as an input is drawn at the input's height (`class="h-11"`), so the row's edges line up.
 
 ## Color
 
@@ -211,6 +212,7 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 - **Add food leads with Your foods** (decided 2026-11-13): foods from the diary in one list, ranked by frequency and recency together. Each entry counts 1, and its weight halves every 14 days (`lib/domain/food-history/rank.ts`).
 - While the user types, up to 3 matches from Your foods sit above the food database results. They work offline.
 - A row's + logs the food again at its last amount. It goes in the meal filter's meal, or else the meal usually logged at this time of day, and lands on the diary with the entry highlighted. Tapping the row opens it to change the amount first.
+- Recipes are made and edited on a page under Goals. Foods are picked in a full-height sheet over the form (see Surfaces): Your foods first, the food database while typing. + adds a food at its last logged amount, or one serving (else 100 g) from the database, and the sheet stays open so several foods go in quickly; the same button, now a ✓, takes the food out. The form's top card holds the name, the recipe's macro chart (as on a food entry) and Add foods; the foods follow as separate rows. A row shows its kcal and amount beside a small ring that fills clockwise from the top to the food's share of the recipe's calories, in its macro colours on a grey track, and the share as a percentage at the row's end (one food is the whole recipe, so its ring is full and the percentage is left out). The percentage sits outside the ring: inside a ring small enough for a row, it is too small to read. Tapping a row opens it in place (one at a time) to change the amount, in grams or servings, or remove the food. A recipe's foods list heaviest first, by the calories each adds; a changed food moves to its place only when its row closes, so the row being edited never moves. Deleting a recipe shows an Undo toast and leaves the entries logged from it in the diary.
 
 ## Feedback
 

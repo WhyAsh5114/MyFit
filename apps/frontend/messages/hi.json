@@ -475,5 +475,7 @@
 	"foodDiary.recipes.portions": "पोर्शन",
 	"foodDiary.recipes.fewerPortions": "आधा पोर्शन कम",
 	"foodDiary.recipes.morePortions": "आधा पोर्शन ज़्यादा",
-	"common.done": "हो गया"
+	"common.done": "हो गया",
+	"foodDiary.recipes.remove": "हटाएं",
+	"foodDiary.recipes.shareOfCalories": "रेसिपी की कैलोरी का {percent}%"
 }

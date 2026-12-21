@@ -475,5 +475,7 @@
 	"foodDiary.recipes.portions": "Portions",
 	"foodDiary.recipes.fewerPortions": "Half a portion less",
 	"foodDiary.recipes.morePortions": "Half a portion more",
-	"common.done": "Done"
+	"common.done": "Done",
+	"foodDiary.recipes.remove": "Remove",
+	"foodDiary.recipes.shareOfCalories": "{percent}% of the recipe's calories"
 }

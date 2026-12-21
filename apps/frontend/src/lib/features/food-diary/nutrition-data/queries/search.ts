@@ -32,3 +32,8 @@ export const useSearchNutritionData = (getSearch: () => string) =>
 			refetchOnReconnect: false
 		};
 	});
+
+/** One food in a page of search results. */
+export type NutritionSearchResult = NonNullable<
+	ReturnType<typeof useSearchNutritionData>['data']
+>['pages'][number][number];
