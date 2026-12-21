@@ -6,8 +6,9 @@ import { formatAmount, formatNumber } from '#lib/format.js';
 /** The fields of a logged entry that its one-line summary reads. */
 export type FoodDetailEntry = Pick<
 	Row<'FoodEntry'>,
-	'brands' | 'energyKcal_100g' | 'quantityG' | 'preferredUnit' | 'servingQuantity' | 'servingSize'
->;
+	'energyKcal_100g' | 'quantityG' | 'preferredUnit'
+> &
+	Partial<Pick<Row<'FoodEntry'>, 'brands' | 'servingQuantity' | 'servingSize'>>;
 
 /** Joins a number to its unit so a line never wraps between them. */
 const NBSP = '\u00a0';

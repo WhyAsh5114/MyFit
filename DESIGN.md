@@ -174,6 +174,7 @@ Protein is a floor: on target at 95% or more. Carbs and fat are bands: on target
 Re-adding or reinstalling a component with the CLI overwrites these edits, so re-apply them (or add the component with `-o` into a scratch project and merge by hand):
 
 - **44px hit areas:** `button` (base gets `relative tap`), `input` and `input-group` (`h-11`), `input-otp-slot` (`size-11`), `select-trigger` (`h-11`, `tap`), `dropdown-menu-item` and `select-item` (`min-h-11`), `switch` and `radio-group-item` (larger `after:` inset), `toggle` (`h-11`), `sidebar-menu-button` and `sidebar-menu-sub-button` (`h-11`), `breadcrumb-link` (`tap`).
+- **Motion:** `accordion-content` uses the `ease-out` token, opening in 200 ms and closing in 150 ms (shadcn's default is 200 ms both ways on the browser's softer `ease-out`).
 - **`dialog-content` and `sheet-content`:** a `closeLabel` prop for the close button, defaulting to `m['common.close']()`.
 - **`sidebar/context.svelte.ts`:** `openMobile` is a `HistoryOverlay`, so Back closes the phone sidebar.
 - **`empty-media`:** the icon tile is `rounded-xl`.

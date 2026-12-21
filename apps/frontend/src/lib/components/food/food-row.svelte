@@ -13,18 +13,13 @@
 		action: { label: string; href: string } | { label: string; onclick: () => void };
 		pending?: boolean;
 		disabled?: boolean;
-		/** Already added, as in the recipe's food picker: the button shows a check. */
+		/**
+		 * Makes the + a toggle, as in the recipe's food picker: when true the food is added and the
+		 * button shows a check. Left out, the + only adds.
+		 */
 		selected?: boolean;
 	};
-	let {
-		name,
-		detail,
-		href,
-		action,
-		pending = false,
-		disabled = false,
-		selected = false
-	}: Props = $props();
+	let { name, detail, href, action, pending = false, disabled = false, selected }: Props = $props();
 </script>
 
 {#snippet text()}
@@ -32,8 +27,13 @@
 	<Item.Description class="tabular-nums">{detail}</Item.Description>
 {/snippet}
 
-<!-- The link and the button are siblings: a button inside a link would also navigate. -->
-<Item.Root class="flex-nowrap gap-2 bg-card py-1.5 pe-1.5 shadow-sm">
+<!--
+	The link and the button are siblings: a button inside a link would also navigate.
+	A sheet or drawer is the card's colour, so there the row needs a border to stand apart.
+-->
+<Item.Root
+	class="flex-nowrap gap-2 bg-card py-2 ps-3 pe-2 shadow-sm in-data-[slot=drawer-content]:border-border in-data-[slot=sheet-content]:border-border"
+>
 	{#if href}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass a resolved href -->
 		<a {href} class="flex min-h-11 w-px grow flex-col justify-center gap-0.5">{@render text()}</a>
@@ -57,7 +57,7 @@
 				onclick={action.onclick}
 				disabled={disabled || pending}
 				aria-label={action.label}
-				aria-pressed={selected ? true : undefined}
+				aria-pressed={selected}
 				class="rounded-full"
 				variant={selected ? 'default' : 'outline'}
 			>
