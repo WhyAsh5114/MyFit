@@ -42,7 +42,7 @@ const restrict = (paths, patterns = []) => ({
 
 const importRules = [
 	{
-		files: ['apps/{frontend,api}/**/*.{ts,svelte}'],
+		files: ['apps/{frontend,api}/**/*.{ts,tsx,svelte}'],
 		rules: restrict([])
 	},
 	{
@@ -166,7 +166,7 @@ export default defineConfig(
 	{
 		// A `!` hides a value that can be missing; narrow it with a check instead. Tests may use one
 		// right after asserting the value is there.
-		files: ['apps/*/src/**/*.{ts,svelte}', 'apps/api/lib/**/*.ts', 'packages/*/src/**/*.ts'],
+		files: ['apps/*/src/**/*.{ts,tsx,svelte}', 'apps/api/lib/**/*.ts', 'packages/*/src/**/*.ts'],
 		rules: { '@typescript-eslint/no-non-null-assertion': 'error' }
 	},
 	{

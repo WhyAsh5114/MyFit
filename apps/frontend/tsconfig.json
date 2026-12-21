@@ -2,6 +2,8 @@
 	"extends": "$app/tsconfig",
 	"exclude": ["src/lib/components/ui", "src/service-worker"],
 	"compilerOptions": {
+		// `@myfit/api` exports TypeScript sources that include Hono JSX email templates.
+		"jsx": "react-jsx",
 		"rewriteRelativeImportExtensions": true,
 		"sourceMap": true,
 		"strict": true

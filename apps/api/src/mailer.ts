@@ -1,13 +1,16 @@
 import { Resend } from 'resend';
 import { env } from '#lib/env.js';
+import { renderOTPEmail } from './emails/otp-email.js';
 
 const resend = new Resend(env.RESEND_API_KEY);
 
 export function sendOTPEmail(to: string, otp: string) {
+	const { subject, html, text } = renderOTPEmail(otp);
 	return resend.emails.send({
-		from: 'auth@login.myfit.fit',
+		from: 'MyFit <auth@login.myfit.fit>',
 		to,
-		subject: 'Your OTP',
-		html: `<p>Your OTP is: ${otp}</p>`
+		subject,
+		html,
+		text
 	});
 }

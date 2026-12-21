@@ -70,7 +70,7 @@ Foods and food entries store nutrients per 100 g. Scale them with `lib/domain/nu
 | Routes for one area                 | `src/features/{area}/routes.ts`                                             |
 | Logic those routes call             | `src/features/{area}/{concern}.ts` beside them                              |
 | Middleware used by several features | `src/shared/middleware/`                                                    |
-| Sending email                       | `src/mailer.ts`                                                             |
+| Sending email                       | `src/mailer.ts`, Hono JSX templates in `src/emails/`                        |
 | Setup shared by the app and scripts | `lib/` (`env`, `db`, `pool`, `auth`, `storage`), outside `src/`             |
 | Seed scripts                        | `prisma/seed/`                                                              |
 | The schema, contracts, sync server  | `packages/shared` (see [Change the schema](../how-to/change-the-schema.md)) |

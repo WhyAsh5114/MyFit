@@ -13,8 +13,12 @@ createServer(async (req, res) => {
 	if (req.method === 'POST' && url.pathname === '/emails') {
 		let body = '';
 		for await (const chunk of req) body += chunk;
-		const { to, html } = JSON.parse(body) as { to: string | string[]; html: string };
-		const code = /OTP is: (\d+)/.exec(html)?.[1];
+		const { to, text, html } = JSON.parse(body) as {
+			to: string | string[];
+			text?: string;
+			html?: string;
+		};
+		const code = /(?:verification code|OTP) is:?\s*(\d+)/i.exec(text ?? html ?? '')?.[1];
 		if (code) codes.set([to].flat()[0].toLowerCase(), code);
 		return void res.end(JSON.stringify({ id: 'stub' }));
 	}
