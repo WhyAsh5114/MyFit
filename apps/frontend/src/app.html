@@ -6,6 +6,21 @@
 
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
+		<!-- The static fallback has no layout head script. Apply ModeWatcher's preference before paint. -->
+		<script>
+			{
+				let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				try {
+					const saved = localStorage.getItem('mode-watcher-mode');
+					if (saved === 'light' || saved === 'dark') dark = saved === 'dark';
+				} catch {
+					// Keep the system theme when storage is unavailable.
+				}
+				document.documentElement.classList.toggle('dark', dark);
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+			}
+		</script>
+
 		%sveltekit.head%
 	</head>
 
