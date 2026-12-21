@@ -7,7 +7,9 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
-	import FoodInfinite from './components/food-infinite.svelte';
+	import FoodSearchResults from '#lib/components/food/food-search-results.svelte';
+	import FoodRow from '#lib/components/food/food-row.svelte';
+	import { databaseFoodDetail } from '#lib/components/food/food-detail.js';
 	import YourFoods from './components/your-foods.svelte';
 	import { goto } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
@@ -43,6 +45,9 @@
 			.filter((food) => matchesHistorySearch(food.latest, typed))
 			.slice(0, HISTORY_MATCHES);
 	});
+
+	const foodHref = (id: string) =>
+		resolve(`food-diary/${page.params.date}/add-food/${id}?${params.toString()}`);
 
 	// The search the page opened with isn't a new search, so it isn't tracked.
 	let trackedQuery = page.url.searchParams.get('search')?.trim() ?? '';
@@ -144,11 +149,22 @@
 	{/if}
 
 	{#if typed.length > 0 && urlSearch.length > 0}
-		{#if yourFoods.length > 0}
+		{@const compact = yourFoods.length > 0}
+		{#if compact}
 			<h2 class="mt-2 text-sm font-medium text-muted-foreground">
 				{m['foodDiary.foodDatabase']()}
 			</h2>
 		{/if}
-		<FoodInfinite {params} compact={yourFoods.length > 0} />
+		<FoodSearchResults search={urlSearch} {compact}>
+			{#snippet row(food)}
+				<!-- Numbers before the brand, as in Your foods: the row clamps the line. -->
+				<FoodRow
+					name={food.productName}
+					detail={databaseFoodDetail(food)}
+					href={foodHref(food.id)}
+					action={{ label: m['foodDiary.addFood'](), href: foodHref(food.id) }}
+				/>
+			{/snippet}
+		</FoodSearchResults>
 	{/if}
 </ScrollArea>

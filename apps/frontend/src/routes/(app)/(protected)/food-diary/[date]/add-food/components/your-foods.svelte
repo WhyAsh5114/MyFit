@@ -5,14 +5,14 @@
 	import posthog from 'posthog-js';
 	import { toast } from 'svelte-sonner';
 	import { m } from '#lib/paraglide/messages.js';
-	import { foodDetail } from './food-detail.js';
+	import { foodDetail } from '#lib/components/food/food-detail.js';
 	import { mealForTime, usualMealAt } from '#lib/domain/food-history/rank.js';
 	import { momentOnDay } from '#lib/features/food-diary/_common/day-bounds.js';
 	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import { useCreateFoodEntry } from '#lib/features/food-diary/food-entry/mutations/create.js';
 	import { foodEntryToRepeatFormData } from '#lib/features/food-diary/food-entry/model/mapper.js';
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
-	import FoodRow from './food-row.svelte';
+	import FoodRow from '#lib/components/food/food-row.svelte';
 	import type { PageData } from '../$types';
 
 	type History = PageData['history'];
