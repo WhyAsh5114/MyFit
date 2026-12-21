@@ -68,7 +68,6 @@
 	"login.otpChangeButton": "Change",
 	"login.otpSendError": "An error occurred while sending the OTP",
 	"login.otpVerifyError": "An error occurred while verifying the OTP",
-	"login.alreadyLoggedIn": "You're already logged in",
 	"account.title": "Account",
 	"account.login": "Login",
 	"account.logout": "Logout",

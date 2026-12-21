@@ -68,7 +68,6 @@
 	"login.otpChangeButton": "बदलें",
 	"login.otpSendError": "OTP भेजते समय त्रुटि हुई",
 	"login.otpVerifyError": "OTP सत्यापित करते समय त्रुटि हुई",
-	"login.alreadyLoggedIn": "आप पहले से लॉग इन हैं",
 	"account.title": "खाता",
 	"account.login": "लॉग इन",
 	"account.logout": "लॉग आउट",

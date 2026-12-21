@@ -26,8 +26,6 @@
 	// The account whose unsynced data this device holds, while a different email waits for approval.
 	let otherAccountEmail = $state<string | null>(null);
 
-	const authData = authClient.useSession();
-
 	/** Where to go after signing in: the page a visitor was sent away from, or the dashboard. */
 	function afterLogin() {
 		const back = page.url.searchParams.get('redirect') ?? page.url.searchParams.get('callbackUrl');
@@ -36,14 +34,8 @@
 
 	onMount(() => {
 		// A protected page sent the visitor here without saying so.
-		if (page.url.searchParams.has('redirect') && !$authData.data?.user) {
+		if (page.url.searchParams.has('redirect')) {
 			toast.info(m['account.loginToContinue']());
-		}
-		if ($authData.isPending) return;
-		if ($authData.data?.user) {
-			toast.warning(m['login.alreadyLoggedIn']());
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			goto(afterLogin());
 		}
 	});
 

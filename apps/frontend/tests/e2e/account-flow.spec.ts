@@ -112,3 +112,34 @@ test('a signed-out visit to a protected page comes back to it after login', asyn
 	await enterCode(page, email);
 	await expect(page).toHaveURL(/\/food-diary\/goals/);
 });
+
+test('a signed-in visit to login redirects without rendering the form or a toast', async ({
+	page
+}) => {
+	await signUp(page);
+
+	await page.goto('/');
+	await page.evaluate(() => {
+		const win = window as unknown as { sawLoginForm: boolean; sawToast: boolean };
+		win.sawLoginForm = false;
+		win.sawToast = false;
+		new MutationObserver(() => {
+			if (document.querySelector('input[name="email"]')) win.sawLoginForm = true;
+			if (document.querySelector('[data-sonner-toast]')) win.sawToast = true;
+		}).observe(document.body, { childList: true, subtree: true });
+	});
+
+	await page.getByRole('link', { name: 'Open app' }).first().click();
+	await expect(page).toHaveURL(/\/dashboard/);
+	expect(
+		await page.evaluate(() => {
+			const win = window as unknown as { sawLoginForm: boolean; sawToast: boolean };
+			return { sawLoginForm: win.sawLoginForm, sawToast: win.sawToast };
+		})
+	).toEqual({ sawLoginForm: false, sawToast: false });
+
+	// Direct navigation with a redirect target also skips the form and goes straight there.
+	await page.goto('/login?redirect=/food-diary/goals');
+	await expect(page).toHaveURL(/\/food-diary\/goals/);
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+});
