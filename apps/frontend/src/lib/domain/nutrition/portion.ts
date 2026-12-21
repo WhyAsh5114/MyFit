@@ -36,3 +36,22 @@ export function totalMacros(
 	}
 	return total;
 }
+
+/**
+ * Several foods as one: their total weight and their macros per 100 g of the mix, so a recipe can
+ * be shown like a single food. An empty or weightless mix has no macros.
+ */
+export function combinedPer100g(
+	entries: (MacrosPer100g & Pick<Row<'FoodEntry'>, 'quantityG'>)[]
+): MacrosPer100g & { quantityG: number } {
+	const quantityG = entries.reduce((sum, entry) => sum + entry.quantityG, 0);
+	const total = totalMacros(entries);
+	const per100g = (value: number) => (quantityG > 0 ? (value / quantityG) * 100 : 0);
+	return {
+		quantityG,
+		energyKcal_100g: per100g(total.kcal),
+		carbohydratesG_100g: per100g(total.carbsG),
+		fatG_100g: per100g(total.fatG),
+		proteinsG_100g: per100g(total.proteinG)
+	};
+}

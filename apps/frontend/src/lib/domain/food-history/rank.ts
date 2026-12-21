@@ -37,6 +37,10 @@ const minuteOfDay = (moment: Date) => moment.getHours() * 60 + moment.getMinutes
  * Group entries into foods by name and brand, and rank them by frequency and recency together:
  * an entry logged today counts 1, one logged a half-life ago 0.5. Ties go to the latest.
  */
+/** Your foods group entries by name and brand, case and accents aside: this is a group's key. */
+export const historyFoodKey = (food: Pick<HistoryEntryLike, 'productName' | 'brands'>) =>
+	`${foldText(food.productName)}\u0000${foldText(food.brands ?? '')}`;
+
 export function rankFoodHistory<T extends HistoryEntryLike>(
 	entries: readonly T[],
 	now: Date
@@ -44,7 +48,7 @@ export function rankFoodHistory<T extends HistoryEntryLike>(
 	const foods = new Map<string, HistoryFood<T>>();
 	const latestFirst = [...entries].sort((a, b) => b.eatenAt.getTime() - a.eatenAt.getTime());
 	for (const entry of latestFirst) {
-		const key = `${foldText(entry.productName)}\u0000${foldText(entry.brands ?? '')}`;
+		const key = historyFoodKey(entry);
 		const ageDays = Math.max(0, now.getTime() - entry.eatenAt.getTime()) / DAY_MS;
 		const weight = 0.5 ** (ageDays / HISTORY_HALF_LIFE_DAYS);
 		const meal = { mealId: entry.mealId ?? null, minute: minuteOfDay(entry.eatenAt) };
@@ -65,8 +69,41 @@ export function rankFoodHistory<T extends HistoryEntryLike>(
 	);
 }
 
+/**
+ * How much the user logs each recipe, by recipe id, weighted like foods: each time it was logged
+ * counts 1, halving every half-life. One log adds several entries at one moment, so entries of a
+ * recipe at the same moment count once.
+ */
+export function recipeUseScores(
+	entries: readonly { recipeId?: string | null; eatenAt: Date }[],
+	now: Date
+): Map<string, number> {
+	const logs = new Set<string>();
+	const scores = new Map<string, number>();
+	for (const { recipeId, eatenAt } of entries) {
+		if (!recipeId) continue;
+		const log = `${recipeId}\u0000${eatenAt.getTime()}`;
+		if (logs.has(log)) continue;
+		logs.add(log);
+		const ageDays = Math.max(0, now.getTime() - eatenAt.getTime()) / DAY_MS;
+		scores.set(recipeId, (scores.get(recipeId) ?? 0) + 0.5 ** (ageDays / HISTORY_HALF_LIFE_DAYS));
+	}
+	return scores;
+}
+
+/** Recipes the user logs most first, then the rest in the order given. */
+export function rankRecipes<T extends { id: string }>(
+	recipes: readonly T[],
+	scores: ReadonlyMap<string, number>
+): T[] {
+	return recipes.toSorted((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0));
+}
+
 /** Whether every word typed starts a word of the food's name or brand. */
-export function matchesHistorySearch(food: HistoryEntryLike, search: string) {
+export function matchesHistorySearch(
+	food: Pick<HistoryEntryLike, 'productName' | 'brands'>,
+	search: string
+) {
 	const typed = words(search);
 	if (typed.length === 0) return false;
 	const own = words(`${food.productName} ${food.brands ?? ''}`);

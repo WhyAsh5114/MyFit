@@ -4,6 +4,8 @@ import {
 	mealForTime,
 	mealTimes,
 	rankFoodHistory,
+	rankRecipes,
+	recipeUseScores,
 	usualMealAt
 } from '#lib/domain/food-history/rank.js';
 
@@ -121,5 +123,51 @@ describe('usualMealAt', () => {
 	});
 	it('is null when nothing was logged near this time', () => {
 		expect(usualMealAt(times, active, at(3))).toBeNull();
+	});
+});
+
+describe('recipeUseScores', () => {
+	it('counts the entries of one log of a recipe once', () => {
+		const at = daysAgo(0);
+		const scores = recipeUseScores(
+			[
+				{ recipeId: 'r1', eatenAt: at },
+				{ recipeId: 'r1', eatenAt: at },
+				{ recipeId: 'r1', eatenAt: at }
+			],
+			now
+		);
+
+		expect(scores.get('r1')).toBe(1);
+	});
+
+	it('halves the weight of a log every half-life', () => {
+		const scores = recipeUseScores(
+			[
+				{ recipeId: 'r1', eatenAt: daysAgo(0) },
+				{ recipeId: 'r1', eatenAt: daysAgo(14) }
+			],
+			now
+		);
+
+		expect(scores.get('r1')).toBe(1.5);
+	});
+
+	it('ignores entries that were not logged from a recipe', () => {
+		const scores = recipeUseScores([{ recipeId: null, eatenAt: daysAgo(0) }], now);
+
+		expect(scores.size).toBe(0);
+	});
+});
+
+describe('rankRecipes', () => {
+	it('puts the most used recipes first and keeps the given order for the rest', () => {
+		const recipes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+		const scores = new Map([
+			['c', 2],
+			['b', 0.5]
+		]);
+
+		expect(rankRecipes(recipes, scores).map((recipe) => recipe.id)).toEqual(['c', 'b', 'a', 'd']);
 	});
 });

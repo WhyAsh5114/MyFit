@@ -61,7 +61,7 @@ A helper that belongs to one resource but isn't a reader or a mutation sits in t
 
 `lib/domain/` holds pure functions: typed plain objects in, plain values out. They import nothing from `#lib/clients`, `#lib/features`, `#lib/services`, `svelte` or SvelteKit (ESLint enforces this), so they are easy to test exhaustively.
 
-Foods and food entries store nutrients per 100 g. Scale them with `lib/domain/nutrition/portion.ts` (`forQuantity`, `macrosFor`, `totalMacros`) rather than writing the arithmetic again.
+Foods and food entries store nutrients per 100 g. Scale them with `lib/domain/nutrition/portion.ts` (`forQuantity`, `macrosFor`, `totalMacros`, and `combinedPer100g` to show several foods as one) rather than writing the arithmetic again.
 
 ### API (`apps/api/src`)
 
