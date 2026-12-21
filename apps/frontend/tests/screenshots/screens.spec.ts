@@ -384,9 +384,7 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await go('/food-diary/goals/meals');
 	await shot('meals', 'Goals', 'Meals', 'Drag the handle to reorder');
 	await go('/food-diary/goals/recipes');
-	await shot('recipes', 'Goals', 'Recipes', 'Not built yet');
-	await go('/food-diary/goals/recipes/new');
-	await shot('recipes-new', 'Goals', 'New recipe', 'Not built yet');
+	await shot('recipes-empty', 'Recipes', 'Recipes, none yet', '/food-diary/goals/recipes');
 	await go(diary);
 	await shot('diary-goal', 'Food diary', 'Diary, goal set, nothing logged');
 
@@ -431,6 +429,64 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await page.waitForURL(/add-food\/history\//);
 	await settle(page);
 	await shot('add-food-history-detail', 'Add food', 'A food from your history', 'Its last amount');
+
+	// ---- recipes, made from the foods just logged
+	await go('/food-diary/goals/recipes/new');
+	await shot('recipes-new', 'Recipes', 'New recipe', '/food-diary/goals/recipes/new');
+	await page.getByRole('button', { name: 'Add foods' }).click();
+	await page.getByRole('button', { name: 'Add Greek yogurt to the recipe' }).click();
+	await page.getByRole('button', { name: 'Add Rolled oats to the recipe' }).click();
+	await settle(page);
+	await shot(
+		'recipes-add-foods',
+		'Recipes',
+		'Add foods',
+		'A sheet over the recipe; + adds, ✓ removes'
+	);
+	await page.getByRole('button', { name: 'Done' }).click();
+	await page.getByLabel('Name').fill('Overnight oats');
+	await settle(page);
+	await shot(
+		'recipes-new-filled',
+		'Recipes',
+		'New recipe, filled',
+		'Heaviest first; each ring fills to the food’s share of the calories'
+	);
+	await page.getByRole('button', { name: /^Rolled oats/ }).click();
+	await settle(page);
+	await shot('recipes-food-open', 'Recipes', 'A food, opened', 'Change the amount or remove it');
+	await page.getByRole('button', { name: 'Done' }).click();
+	await page.getByRole('button', { name: 'Save recipe' }).click();
+	await page.waitForURL(/goals\/recipes$/);
+	await settle(page);
+	await shot('recipes', 'Recipes', 'Recipes', 'The saved recipe highlights');
+	await page.getByRole('link', { name: /^Overnight oats/ }).click();
+	await page.waitForURL(/goals\/recipes\/[^/]+$/);
+	await settle(page);
+	await shot('recipes-edit', 'Recipes', 'Edit recipe', 'Delete shows an Undo toast');
+	// Logged on yesterday's diary, so the diary shots below keep one of each food.
+	const yesterday = new Date();
+	yesterday.setDate(yesterday.getDate() - 1);
+	const recipeDiary = `/food-diary/${yesterday.toLocaleDateString('en-CA')}`;
+	await go(`${recipeDiary}/add-food`);
+	// A full load shows the page only once the account is ready, after `settle` may have returned.
+	await page.getByRole('heading', { name: 'Recipes' }).waitFor();
+	await settle(page);
+	await shot('add-food-recipes', 'Recipes', 'Recipes on Add food', '+ logs every food at once');
+	await page.getByRole('link', { name: /^Overnight oats/ }).click();
+	await page.waitForURL(/add-food\/recipes\//);
+	await settle(page);
+	await shot('recipes-log', 'Recipes', 'Log a recipe', 'Portions scale every food');
+	await page.getByRole('button', { name: 'Half a portion more' }).click();
+	await page.getByRole('button', { name: 'Log foods' }).click();
+	await page.waitForURL(new RegExp(`${recipeDiary}$`));
+	await settle(page);
+	await shot(
+		'recipes-logged',
+		'Recipes',
+		'Diary after logging a recipe',
+		'Each food is its own entry'
+	);
 	await go('/chat');
 	await shot('chat-empty', 'Chat', 'Chat, empty', '/chat');
 	await send('What did I eat today?');
