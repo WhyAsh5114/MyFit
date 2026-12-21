@@ -12,7 +12,9 @@
 	} from '#lib/domain/nutrition/status.js';
 	import { totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { micronutrientSummary } from '#lib/domain/nutrition/micronutrients.js';
+	import { HistoryOverlay } from '#lib/hooks/history-overlay.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import CalorieGoalBreakdown from './calorie-goal-breakdown.svelte';
 	import MacroSummary from './macro-summary.svelte';
 	import MicronutrientSummary from './micronutrient-summary.svelte';
 	import SummaryPages from './summary-pages.svelte';
@@ -27,6 +29,8 @@
 	let { foodEntries, activityEntries, selectedDay, macroMetrics, macroTargets }: Props = $props();
 
 	let weeklyCaloricChange = $derived(macroTargets?.weeklyCaloricChange ?? 0);
+
+	const breakdown = new HistoryOverlay('calorie-goal-breakdown');
 
 	// A day is finished once it is in the past; today is still in progress.
 	let finished = $derived(selectedDay.compare(today(getLocalTimeZone())) < 0);
@@ -43,11 +47,7 @@
 	});
 
 	let eaten = $derived(totalMacros(foodEntries ?? []));
-	// The remaining calories already include what was burned, so this is the day's allowance.
-	let target = $derived.by(() => {
-		if (!stats) return null;
-		return stats.caloriesConsumed + stats.caloriesRemaining;
-	});
+	let target = $derived(stats?.calorieGoal ?? null);
 
 	let status = $derived.by((): NutritionStatus => {
 		if (target === null) return { kind: 'neutral' };
@@ -63,7 +63,13 @@
 </script>
 
 {#snippet macros()}
-	<MacroSummary {eaten} {target} {status} {macroTargets} />
+	<MacroSummary
+		{eaten}
+		{target}
+		{status}
+		{macroTargets}
+		onOpenBreakdown={stats ? () => (breakdown.open = true) : undefined}
+	/>
 {/snippet}
 <!-- Three rows of two per page keeps a micronutrient page no taller than the gauge. -->
 {#snippet microsFirst()}
@@ -99,3 +105,10 @@
 		</Button>
 	</div>
 </div>
+
+{#if stats}
+	<CalorieGoalBreakdown
+		bind:open={() => breakdown.open, (open) => (breakdown.open = open)}
+		{stats}
+	/>
+{/if}

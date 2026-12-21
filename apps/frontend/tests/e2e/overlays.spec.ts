@@ -91,3 +91,44 @@ test('Back closes the phone sidebar, and a link in it does not leave it in the h
 	await expect(sidebar).toBeHidden();
 	await expect(page.getByRole('link', { name: /Food diary/i })).toBeVisible();
 });
+
+test('Back reopens the calorie goal breakdown after following a link from it', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await signUp(page);
+
+	// Set body metrics so the diary has a calorie goal and shows the Breakdown button.
+	await page.goto('/food-diary/goals/metrics');
+	await page.getByLabel('Bodyweight').fill('80');
+	await page.getByLabel('Height').fill('180');
+	await page.getByLabel('Age').fill('30');
+	await page.getByLabel('Body fat').fill('18');
+	await page.getByText('Male', { exact: true }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.waitForURL(/\/food-diary\/goals$/);
+
+	const diary = `/food-diary/${today()}`;
+	await page.goto(diary);
+	await page.getByRole('button', { name: 'Calorie goal breakdown' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Calorie goal' });
+	await expect(dialog).toBeVisible();
+
+	await dialog.getByRole('link', { name: /BMR/ }).click();
+	await expect(page).toHaveURL('/food-diary/goals/metrics');
+	await expect(page.getByLabel('Bodyweight')).toBeVisible();
+
+	// Back returns to the diary with the breakdown still open so the user can check another item.
+	await back(page);
+	await expect(page).toHaveURL(diary);
+	await expect(dialog).toBeVisible();
+
+	// Following another link and pressing Back twice reopens the breakdown, then closes it on the diary.
+	await dialog.getByRole('link', { name: /Activity/ }).click();
+	await expect(page).toHaveURL('/food-diary/goals/activity');
+	await back(page);
+	await expect(page).toHaveURL(diary);
+	await expect(dialog).toBeVisible();
+	await back(page);
+	await expect(page).toHaveURL(diary);
+	await expect(dialog).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Calorie goal breakdown' })).toBeVisible();
+});

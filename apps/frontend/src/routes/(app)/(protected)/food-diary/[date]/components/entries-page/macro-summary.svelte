@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import { InfoIcon } from '@lucide/svelte';
 	import type { Row } from '@myfit/shared/client';
 	import type { NutritionStatus } from '#lib/domain/nutrition/status.js';
 	import type { Macros } from '#lib/domain/nutrition/portion.js';
@@ -15,8 +17,9 @@
 		target: number | null;
 		status: NutritionStatus;
 		macroTargets: Row<'MacroTargets'> | null;
+		onOpenBreakdown?: () => void;
 	};
-	let { eaten, target, status, macroTargets }: Props = $props();
+	let { eaten, target, status, macroTargets, onOpenBreakdown }: Props = $props();
 
 	// Every row shows, goal or not, so the summary keeps its height; a row without a target has an
 	// empty bar.
@@ -64,7 +67,25 @@
 
 <!-- With large text the bars can't fit beside the gauge, so they wrap under it instead of shrinking. -->
 <div class="flex w-full flex-wrap items-center justify-center gap-4">
-	<CalorieGauge consumed={eaten.kcal} {target} {eaten} {status} />
+	<!-- Keep the breakdown slot's height even without a goal, so the gauge never shifts. -->
+	<div class="flex shrink-0 flex-col items-center pb-2.5">
+		<CalorieGauge consumed={eaten.kcal} {target} {eaten} {status} />
+		{#if onOpenBreakdown}
+			<!-- Sits below the arc; pb-2.5 above keeps the 44px tap area inside the carousel slide. -->
+			<Button
+				variant="outline"
+				size="xs"
+				onclick={onOpenBreakdown}
+				aria-label={m['foodDiary.goalBreakdown.open']()}
+				class="-mt-2 rounded-full text-muted-foreground"
+			>
+				<InfoIcon />
+				{m['foodDiary.goalBreakdown.button']()}
+			</Button>
+		{:else}
+			<div class="-mt-2 h-6" aria-hidden="true"></div>
+		{/if}
+	</div>
 	<div class="flex min-w-32 flex-1 flex-col gap-2.5">
 		{#each rows as row (row.key)}
 			<div class="flex flex-col gap-1">

@@ -584,6 +584,16 @@ test('capture every screen', async ({ page }, testInfo) => {
 		'Diary with entries',
 		'Today is in progress, so under target stays neutral'
 	);
+	await page.getByRole('button', { name: 'Calorie goal breakdown' }).click();
+	await settle(page);
+	await shot(
+		'diary-goal-breakdown',
+		'Food diary',
+		'Calorie goal breakdown',
+		'Tap the gauge to see BMR, activity and thermic effect'
+	);
+	await page.keyboard.press('Escape');
+	await settle(page);
 	await page.getByRole('button', { name: 'Micronutrients, 1 of 2' }).click();
 	await settle(page);
 	await shot(
