@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-import { EMAIL_COLORS, EMAIL_FONT_MONO, EmailLayout } from './layout.js';
+import { EMAIL_COLORS, EMAIL_FONT_MONO, EMAIL_LOGO_ATTACHMENT, EmailLayout } from './layout.js';
 
 const OTP_EXPIRY_MINUTES = 5;
 
@@ -66,5 +66,5 @@ export function renderOTPEmail(otp: string) {
 		'https://myfit.fit'
 	].join('\n');
 
-	return { subject, html, text };
+	return { subject, html, text, attachments: [EMAIL_LOGO_ATTACHMENT] };
 }

@@ -1,9 +1,17 @@
 /** @jsxImportSource hono/jsx */
+import { readFileSync } from 'node:fs';
 import { raw } from 'hono/html';
 import type { Child } from 'hono/jsx';
 
-const LOGO_URL = 'https://myfit.fit/icon.png';
 const APP_URL = 'https://myfit.fit';
+
+export const EMAIL_LOGO_CID = 'myfit-logo';
+export const EMAIL_LOGO_ATTACHMENT = {
+	filename: 'icon.png',
+	content: readFileSync(new URL('./icon.png', import.meta.url)).toString('base64'),
+	contentType: 'image/png',
+	contentId: EMAIL_LOGO_CID
+};
 
 export const EMAIL_FONT_SANS =
 	"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -115,7 +123,7 @@ export function EmailLayout({ title, preheader, footerNote, children }: EmailLay
 											<tr>
 												<td style="width:36px;height:36px;vertical-align:middle;">
 													<img
-														src={LOGO_URL}
+														src={`cid:${EMAIL_LOGO_CID}`}
 														width="36"
 														height="36"
 														alt=""
