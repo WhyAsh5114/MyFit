@@ -227,7 +227,8 @@
 							{...props}
 						>
 							<Select.Trigger class="w-full">
-								{meals.find((meal) => meal.id === $formData.mealId)?.name ?? 'None'}
+								{meals.find((meal) => meal.id === $formData.mealId)?.name ??
+									m['foodDiary.noMealFilter']()}
 							</Select.Trigger>
 							<Select.Content>
 								<Select.Group>
