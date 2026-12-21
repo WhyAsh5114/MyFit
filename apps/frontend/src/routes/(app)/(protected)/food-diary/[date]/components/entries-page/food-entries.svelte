@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { round } from '#lib/format.js';
+	import { formatAmount, formatNumber, round } from '#lib/format.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { PlusIcon } from '@lucide/svelte';
 	import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
@@ -24,10 +25,11 @@
 			}));
 
 		// An account without meals still needs somewhere to add food from.
-		if (groups.length === 0) groups.push({ meal: null, mealLabel: 'No meal', entries: [] });
+		const noMeal = m['foodDiary.noMealFilter']();
+		if (groups.length === 0) groups.push({ meal: null, mealLabel: noMeal, entries: [] });
 
 		for (const entry of foodEntries ?? []) {
-			const mealLabel = entry.meal?.name ?? 'No meal';
+			const mealLabel = entry.meal?.name ?? noMeal;
 			const existingGroup = groups.find((g) => g.mealLabel === mealLabel);
 
 			if (existingGroup) {
@@ -73,18 +75,18 @@
 								>
 									<p class="flex gap-1">
 										<span class="text-chart-carbs">C</span>
-										{groupSummary.carbsG.toFixed()}g
+										{formatNumber(groupSummary.carbsG)}g
 									</p>
 									<p class="flex gap-1">
 										<span class="text-chart-fat">F</span>
-										{groupSummary.fatG.toFixed()}g
+										{formatNumber(groupSummary.fatG)}g
 									</p>
 									<p class="flex gap-1">
 										<span class="text-chart-protein">P</span>
-										{groupSummary.proteinG.toFixed()}g
+										{formatNumber(groupSummary.proteinG)}g
 									</p>
-									<p class="ml-auto">
-										{round(groupSummary.kcal, 0)} kcal
+									<p class="ml-auto whitespace-nowrap">
+										{formatNumber(groupSummary.kcal)} kcal
 									</p>
 								</Item.Description>
 							{/if}
@@ -114,7 +116,7 @@
 											class="ml-auto font-normal whitespace-nowrap text-muted-foreground tabular-nums"
 										>
 											<!-- The meal's total carries the unit. -->
-											{round(forQuantity(foodEntry.energyKcal_100g, foodEntry.quantityG), 0)}
+											{formatNumber(forQuantity(foodEntry.energyKcal_100g, foodEntry.quantityG))}
 										</p>
 									</Item.Title>
 									<Item.Description class="flex w-full text-xs tabular-nums">
@@ -128,7 +130,7 @@
 											{/if}
 											{foodEntry.servingSize}
 										{:else}
-											{round(foodEntry.quantityG)} g
+											{formatAmount(foodEntry.quantityG)} g
 										{/if}
 									</Item.Description>
 								</Item.Content>

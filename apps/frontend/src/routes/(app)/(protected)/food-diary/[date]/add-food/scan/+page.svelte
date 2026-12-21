@@ -4,12 +4,13 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { SearchIcon, ZapIcon, ZapOffIcon } from '@lucide/svelte';
-	import * as InputGroup from '#lib/components/ui/input-group/index.js';
+	import { ZapIcon, ZapOffIcon } from '@lucide/svelte';
 	import Skeleton from '#lib/components/ui/skeleton/skeleton.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { pickBestCamera } from './components/pick-camera.js';
+	import ManualCodeForm from './components/manual-code-form.svelte';
+	import ScanViewfinder from './components/scan-viewfinder.svelte';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -27,7 +28,6 @@
 	let torch = $state(false);
 	let torchSupported = $state<boolean>();
 
-	let manualCode = $state<number>();
 	let codeToSearch = $state('');
 
 	const nutritionDataByCode = useNutritionDataByCode(() => codeToSearch);
@@ -73,11 +73,9 @@
 		codeToSearch = detectedCode;
 	}
 
-	function handleManualCodeSubmit(e: Event) {
-		e.preventDefault();
-		if (!manualCode) return;
+	function searchManualCode(code: string) {
 		posthog.capture('barcode_scanned', { method: 'manual' });
-		codeToSearch = manualCode.toString();
+		codeToSearch = code;
 	}
 
 	// Retries have run out by the time `isError` is set, so this toasts once per failed code.
@@ -118,7 +116,8 @@
 		</Empty.Header>
 	</Empty.Root>
 {:else}
-	<div class="relative -mx-4 h-full w-screen grow">
+	<!-- Edge to edge across the page's gutters; `w-screen` would run past the content column on a wide screen. -->
+	<div class="relative -mx-4 h-full w-[calc(100%+2rem)] grow">
 		<BarqodeStream
 			{onDetect}
 			{onCameraOn}
@@ -142,54 +141,7 @@
 			{/if}
 		</Button>
 
-		<svg
-			class="pointer-events-none absolute top-[calc(50%+36px)] left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2"
-			viewBox="0 0 200 200"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<style>
-				@keyframes scan {
-					0% {
-						transform: translateY(-80px);
-						opacity: 0;
-					}
-					50% {
-						opacity: 1;
-					}
-					100% {
-						transform: translateY(80px);
-						opacity: 0;
-					}
-				}
-				.scan-line {
-					animation: scan 2s infinite;
-				}
-			</style>
-
-			<!-- Corner brackets -->
-			<g stroke="currentColor" stroke-width="2" fill="none" class="text-foreground">
-				<!-- Top-left corner -->
-				<path d="M 20 40 L 20 60 M 20 40 L 45 40"></path>
-				<!-- Top-right corner -->
-				<path d="M 180 40 L 180 60 M 180 40 L 155 40"></path>
-				<!-- Bottom-left corner -->
-				<path d="M 20 160 L 20 140 M 20 160 L 45 160"></path>
-				<!-- Bottom-right corner -->
-				<path d="M 180 160 L 180 140 M 180 160 L 155 160"></path>
-			</g>
-
-			<!-- Scanning line -->
-			<line
-				x1="20"
-				y1="100"
-				x2="180"
-				y2="100"
-				stroke="currentColor"
-				stroke-width="2"
-				class="scan-line text-primary"
-				opacity="0.6"
-			/>
-		</svg>
+		<ScanViewfinder />
 	</div>
 {/if}
 
@@ -214,35 +166,6 @@
 			</Select.Root>
 		{/if}
 		<Separator class="my-4" />
-		<form class="contents" onsubmit={handleManualCodeSubmit}>
-			<InputGroup.Root>
-				<InputGroup.Addon>
-					<SearchIcon />
-				</InputGroup.Addon>
-				<InputGroup.Input
-					type="number"
-					inputmode="numeric"
-					placeholder={m['foodDiary.enterCodeManually']()}
-					required
-					bind:value={manualCode}
-					disabled={nutritionDataByCode.isFetching}
-				/>
-				<InputGroup.Addon align="inline-end">
-					<InputGroup.Button
-						variant="secondary"
-						size="sm"
-						type="submit"
-						aria-label={m['foodDiary.submitManualCode']()}
-						disabled={nutritionDataByCode.isFetching}
-					>
-						{#if nutritionDataByCode.isFetching}
-							<Spinner />
-						{:else}
-							{m['foodDiary.search']()}
-						{/if}
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
-		</form>
+		<ManualCodeForm searching={nutritionDataByCode.isFetching} onsearch={searchManualCode} />
 	</Card.Content>
 </Card.Root>

@@ -68,7 +68,7 @@
 			onclick={() => showPage(index)}
 		>
 			<span
-				class="h-1.5 w-1.5 rounded-full bg-input transition-[width] duration-150 ease-out group-aria-current:w-5 group-aria-current:bg-foreground motion-reduce:transition-none"
+				class="h-1.5 w-1.5 rounded-full bg-input transition-colors duration-150 ease-out group-aria-current:w-5 group-aria-current:bg-foreground"
 			></span>
 		</button>
 	{/each}

@@ -62,9 +62,10 @@
 	}
 </script>
 
-<div class="flex w-full items-center gap-4">
+<!-- With large text the bars can't fit beside the gauge, so they wrap under it instead of shrinking. -->
+<div class="flex w-full flex-wrap items-center justify-center gap-4">
 	<CalorieGauge consumed={eaten.kcal} {target} {eaten} {status} />
-	<div class="flex min-w-0 grow flex-col gap-2.5">
+	<div class="flex min-w-32 flex-1 flex-col gap-2.5">
 		{#each rows as row (row.key)}
 			<div class="flex flex-col gap-1">
 				<div class="flex flex-wrap items-baseline justify-between gap-x-2 text-xs">

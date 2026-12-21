@@ -12,6 +12,33 @@
 		href?: string;
 	};
 
+	/** Each route segment's name in the app's language. */
+	const SEGMENT_LABELS: Record<string, () => string> = {
+		dashboard: m['nav.dashboard'],
+		chat: m['nav.chat'],
+		settings: m['nav.settings'],
+		docs: m['nav.docs'],
+		'food-diary': m['nav.foodDiary'],
+		goals: m['breadcrumb.goals'],
+		targets: m['breadcrumb.targets'],
+		activity: m['breadcrumb.activity'],
+		meals: m['breadcrumb.meals'],
+		metrics: m['breadcrumb.metrics'],
+		recipes: m['breadcrumb.recipes'],
+		new: m['breadcrumb.new'],
+		'add-food': m['breadcrumb.addFood'],
+		manual: m['breadcrumb.manual'],
+		scan: m['breadcrumb.scan'],
+		history: m['breadcrumb.history'],
+		'edit-food': m['breadcrumb.editFood'],
+		'add-activity': m['breadcrumb.addActivity'],
+		account: m['breadcrumb.account'],
+		onboarding: m['breadcrumb.onboarding'],
+		'setup-account': m['breadcrumb.setupAccount'],
+		'privacy-policy': m['breadcrumb.privacyPolicy'],
+		'terms-of-service': m['breadcrumb.termsOfService']
+	};
+
 	function pathnameToItems(pathname: string): Item[] {
 		const parts = pathname.split('/').filter((part) => part !== '');
 
@@ -21,7 +48,8 @@
 				.filter((part, index) => !(parts[0] === 'chat' && index > 0))
 				.map((part, index) => {
 					const fullPath = `/${parts.slice(0, index + 1).join('/')}`;
-					let label;
+					const named = SEGMENT_LABELS[part];
+					if (named) return { label: named(), href: fullPath };
 
 					try {
 						const date = parseDate(part);
@@ -43,7 +71,8 @@
 						// Not a UUID, continue processing
 					}
 
-					label = part
+					// A segment without a name yet. Add it to SEGMENT_LABELS so it is translated.
+					const label = part
 						.split('-')
 						.map((word, idx) => (idx === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
 						.join(' ');
@@ -56,9 +85,10 @@
 	let items = $derived(pathnameToItems(page.url.pathname));
 </script>
 
-<!-- The current page is the last crumb, so keep the end of a long trail in view. -->
+<!-- The current page is the last crumb, so keep the end of a long trail in view. The right padding
+     keeps the last crumb's 44px hit area inside the scroller, clear of the sync button. -->
 <div
-	class="-ml-2 no-scrollbar min-w-0 flex-1 scroll-fade-x overflow-x-auto py-3 pl-2"
+	class="-ml-2 no-scrollbar min-w-0 flex-1 scroll-fade-x overflow-x-auto py-3 pr-1.5 pl-2"
 	{@attach (node) => {
 		void page.url.pathname;
 		const toEnd = () => (node.scrollLeft = node.scrollWidth);

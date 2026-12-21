@@ -13,6 +13,7 @@
 	import { ChevronDownIcon } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { calculateBMR } from '#lib/domain/nutrition/bmr.js';
+	import { formatNumber } from '#lib/format.js';
 	import type { Snippet } from 'svelte';
 
 	type Props = {
@@ -70,7 +71,7 @@
 												variant="ghost"
 												aria-label={m['foodDiary.metrics.unit']()}
 											>
-												{$formData.bodyweightUnit ?? 'Pick one'}
+												{$formData.bodyweightUnit ?? m['foodDiary.metrics.pickUnit']()}
 												<ChevronDownIcon />
 											</InputGroup.Button>
 										{/snippet}
@@ -110,7 +111,7 @@
 												variant="ghost"
 												aria-label={m['foodDiary.metrics.unit']()}
 											>
-												{$formData.heightUnit ?? 'Pick one'}
+												{$formData.heightUnit ?? m['foodDiary.metrics.pickUnit']()}
 												<ChevronDownIcon />
 											</InputGroup.Button>
 										{/snippet}
@@ -213,7 +214,7 @@
 			<Card.Description>{m['foodDiary.metrics.bmr']()}</Card.Description>
 			<Card.Title class="text-2xl">
 				{@const bmr = calculateBMR($formData)}
-				{bmr ? `${bmr.toFixed()} kcal` : 'Fill in metrics to calculate'}
+				{bmr ? `${formatNumber(bmr)} kcal` : m['foodDiary.metrics.bmrPending']()}
 			</Card.Title>
 		</Card.Header>
 	</Card.Root>

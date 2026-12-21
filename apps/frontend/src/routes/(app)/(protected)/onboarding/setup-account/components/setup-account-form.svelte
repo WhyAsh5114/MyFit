@@ -45,7 +45,7 @@
 		<Form.Control>
 			{#snippet children({ props })}
 				<Form.Label>{m['onboarding.nameLabel']()}</Form.Label>
-				<Input {...props} bind:value={$formData.name} />
+				<Input {...props} autocomplete="name" bind:value={$formData.name} />
 			{/snippet}
 		</Form.Control>
 		<Form.FieldErrors />

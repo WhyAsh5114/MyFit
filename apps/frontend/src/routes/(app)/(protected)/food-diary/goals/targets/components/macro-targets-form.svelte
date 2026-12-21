@@ -14,6 +14,7 @@
 	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { nutrientLabel, REQUIRED_NUTRIENTS } from '#lib/features/food-diary/_common/nutrients.js';
 	import { CALORIES_PER_KILOGRAM } from '#lib/domain/nutrition/constants.js';
+	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
 
@@ -76,10 +77,12 @@
 								{...props}
 							/>
 							<p class="w-fit place-self-end text-right">
-								{$formData.weeklyCaloricChange / CALORIES_PER_KILOGRAM} kg
+								{formatNumber($formData.weeklyCaloricChange / CALORIES_PER_KILOGRAM, 2)}&nbsp;kg
 								<br />
 								<span class="text-sm">
-									{m['foodDiary.targets.weeklyBalance']({ kcal: $formData.weeklyCaloricChange })}
+									{m['foodDiary.targets.weeklyBalance']({
+										kcal: formatNumber($formData.weeklyCaloricChange)
+									})}
 								</span>
 							</p>
 						</div>

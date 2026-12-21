@@ -87,7 +87,8 @@
 	{:else if syncStatus === 'idle' || syncStatus === 'pulling'}
 		<CloudCheckIcon class="size-5" strokeWidth={1.5} />
 	{:else if syncStatus === 'pushing'}
-		<CloudSyncIcon class="size-5 animate-pulse" strokeWidth={1.5} />
+		<!-- A push follows every write, so this stays still: sync shouldn't draw the eye. -->
+		<CloudSyncIcon class="size-5" strokeWidth={1.5} />
 	{:else if syncStatus === 'stopped' || syncStatus === 'error'}
 		<CloudAlertIcon class="size-5" strokeWidth={1.5} />
 	{/if}

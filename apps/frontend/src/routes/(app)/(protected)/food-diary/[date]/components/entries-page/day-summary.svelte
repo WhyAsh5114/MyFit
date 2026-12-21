@@ -65,8 +65,12 @@
 {#snippet macros()}
 	<MacroSummary {eaten} {target} {status} {macroTargets} />
 {/snippet}
-{#snippet micros()}
-	<MicronutrientSummary rows={micronutrients} />
+<!-- Three rows of two per page keeps a micronutrient page no taller than the gauge. -->
+{#snippet microsFirst()}
+	<MicronutrientSummary rows={micronutrients.slice(0, 6)} />
+{/snippet}
+{#snippet microsSecond()}
+	<MicronutrientSummary rows={micronutrients.slice(6)} />
 {/snippet}
 
 <div class="flex flex-col gap-4">
@@ -74,7 +78,14 @@
 		label={m['foodDiary.summaryPages']()}
 		pages={[
 			{ label: m['foodDiary.summaryMacros'](), content: macros },
-			{ label: m['foodDiary.summaryMicronutrients'](), content: micros }
+			{
+				label: m['foodDiary.summaryMicronutrientsPage']({ page: 1, pages: 2 }),
+				content: microsFirst
+			},
+			{
+				label: m['foodDiary.summaryMicronutrientsPage']({ page: 2, pages: 2 }),
+				content: microsSecond
+			}
 		]}
 	/>
 

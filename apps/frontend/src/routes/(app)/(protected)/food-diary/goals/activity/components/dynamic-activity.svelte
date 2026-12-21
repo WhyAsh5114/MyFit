@@ -7,6 +7,7 @@
 	import { CheckIcon, HeartHandshakeIcon } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { formatAmount, formatNumber } from '#lib/format.js';
 
 	let { data = $bindable() }: { data?: 'unavailable' | 'granted' | 'denied' } = $props();
 
@@ -133,7 +134,7 @@
 					{:else if todaysSteps === undefined}
 						<Spinner />
 					{:else}
-						{todaysSteps}
+						{formatNumber(todaysSteps)}
 					{/if}
 				</p>
 				<p class="text-foreground">{m['foodDiary.activityGoal.todaysWeight']()}</p>
@@ -143,7 +144,7 @@
 					{:else if todaysWeight === undefined}
 						<Spinner />
 					{:else}
-						{todaysWeight} kg
+						{formatNumber(todaysWeight, 1)}&nbsp;kg
 					{/if}
 				</p>
 				<p class="text-foreground">{m['foodDiary.activityGoal.todaysCalories']()}</p>
@@ -153,7 +154,7 @@
 					{:else if todaysCalories === undefined}
 						<Spinner />
 					{:else}
-						{todaysCalories} kcal
+						{formatAmount(todaysCalories)}&nbsp;kcal
 					{/if}
 				</p>
 			</div>
