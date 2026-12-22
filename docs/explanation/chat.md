@@ -10,6 +10,11 @@ The user's diary lives on the device (see [Local-first data](local-first.md)), s
 - `createFoodEntry` waits for the user to confirm its card and pick the meal. The entry is logged at `eatenAt` (the model's local time) or now.
 - `deleteFoodEntries` shows the entries it names, read from the device, for one confirm.
 - `updateFoodEntries` shows each entry with its old and new values, for one confirm.
+- `readRecipes` reads the user's saved recipes (with ingredient ids and scaled macros) from `onToolCall`.
+- `logRecipe` shows the saved recipe with its scaled foods, a half-portion stepper and the meal picker; confirming logs each ingredient as its own food entry with `recipeId` set.
+- `createRecipe` shows the proposed recipe's macro chart and ingredients (heaviest first) for one confirm, flagging duplicate names before saving.
+- `updateRecipe` shows the calorie and macro delta plus only the name and ingredient changes (added, edited, removed) for one confirm.
+- `deleteRecipes` shows the recipes it names, read from the device, for one confirm; entries already logged from them stay in the diary.
 
 ## Tools over public data run on the server
 

@@ -8,6 +8,10 @@
 	import DeleteFoodEntriesPart from './parts/tools/delete-food-entries/delete-food-entries.svelte';
 	import UpdateFoodEntriesPart from './parts/tools/update-food-entries/update-food-entries.svelte';
 	import ReadFoodEntriesPart from './parts/tools/read-food-entries.svelte';
+	import ReadRecipesPart from './parts/tools/read-recipes.svelte';
+	import CreateRecipePart from './parts/tools/create-recipe.svelte';
+	import UpdateRecipePart from './parts/tools/update-recipe/update-recipe.svelte';
+	import DeleteRecipesPart from './parts/tools/delete-recipes/delete-recipes.svelte';
 	import RequireClarificationPart from './parts/tools/require-clarification.svelte';
 	import SearchFoodsPart from './parts/tools/search-foods.svelte';
 	import WebSearchPart from './parts/tools/web-search.svelte';
@@ -42,6 +46,14 @@
 				<DeleteFoodEntriesPart {part} {active} />
 			{:else if part.type === 'tool-updateFoodEntries'}
 				<UpdateFoodEntriesPart {part} {active} />
+			{:else if part.type === 'tool-readRecipes'}
+				<ReadRecipesPart {part} />
+			{:else if part.type === 'tool-createRecipe'}
+				<CreateRecipePart {part} {active} />
+			{:else if part.type === 'tool-updateRecipe'}
+				<UpdateRecipePart {part} {active} />
+			{:else if part.type === 'tool-deleteRecipes'}
+				<DeleteRecipesPart {part} {active} />
 			{:else if part.type === 'tool-searchFoods'}
 				<SearchFoodsPart {part} />
 			{:else if part.type === 'tool-webSearch'}

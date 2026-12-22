@@ -11,6 +11,9 @@ import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js'
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
 import { findEntriesToDelete } from '#lib/features/assistant/tools/delete-food-entries.js';
 import { readFoodEntries } from '#lib/features/assistant/tools/read-food-entries.js';
+import { readRecipes } from '#lib/features/assistant/tools/read-recipes.js';
+import { findRecipeToLog } from '#lib/features/assistant/tools/log-recipe.js';
+import { findRecipesToDelete } from '#lib/features/assistant/tools/delete-recipes.js';
 
 /** The tools the app answers; the server answers the rest. */
 type AppTool =
@@ -18,7 +21,12 @@ type AppTool =
 	| 'createFoodEntry'
 	| 'readFoodEntries'
 	| 'deleteFoodEntries'
-	| 'updateFoodEntries';
+	| 'updateFoodEntries'
+	| 'readRecipes'
+	| 'logRecipe'
+	| 'createRecipe'
+	| 'updateRecipe'
+	| 'deleteRecipes';
 
 type ToolOutput = {
 	[K in AppTool]: { tool: K; toolCallId: string; output: MyUITools[K]['output'] };
@@ -91,6 +99,13 @@ export class ChatSession {
 						toolCall.toolCallId,
 						toolCall.input.edits.map((edit) => edit.id)
 					);
+				if (toolCall.toolName === 'readRecipes') void this.#answerReadRecipes(toolCall);
+				if (toolCall.toolName === 'logRecipe')
+					void this.#answerMissingRecipe('logRecipe', toolCall.toolCallId, toolCall.input.recipeId);
+				if (toolCall.toolName === 'updateRecipe')
+					void this.#answerMissingRecipe('updateRecipe', toolCall.toolCallId, toolCall.input.id);
+				if (toolCall.toolName === 'deleteRecipes')
+					void this.#answerMissingRecipes(toolCall.toolCallId, toolCall.input.ids);
 			},
 			onFinish: () => this.persist()
 		});
@@ -207,6 +222,81 @@ export class ChatSession {
 				errorText: error instanceof Error ? error.message : 'The entries could not be read.'
 			});
 			this.persist();
+		}
+	}
+
+	async #answerReadRecipes({
+		toolCallId,
+		input
+	}: {
+		toolCallId: string;
+		input: Parameters<typeof readRecipes>[1];
+	}) {
+		try {
+			const output = await readRecipes(this.userId, input);
+			await this.answer({ tool: 'readRecipes', toolCallId, output });
+		} catch (error) {
+			console.error('Could not read recipes for the chat', error);
+			await this.chat.addToolOutput({
+				tool: 'readRecipes',
+				toolCallId,
+				state: 'output-error',
+				errorText: error instanceof Error ? error.message : 'The recipes could not be read.'
+			});
+			this.persist();
+		}
+	}
+
+	/**
+	 * A log or edit whose recipe id matches none of the user's recipes has nothing to confirm, so
+	 * the model hears it at once instead of the user seeing an empty card.
+	 */
+	async #answerMissingRecipe(
+		tool: 'logRecipe' | 'updateRecipe',
+		toolCallId: string,
+		recipeId: string
+	) {
+		try {
+			const recipe = await findRecipeToLog(this.userId, recipeId);
+			if (recipe) return;
+			await this.answer(
+				tool === 'logRecipe'
+					? {
+							tool,
+							toolCallId,
+							output: {
+								logged: false,
+								cancelled: false,
+								notFound: true,
+								recipeName: null,
+								portions: null,
+								meal: null,
+								totals: null,
+								foods: []
+							}
+						}
+					: {
+							tool,
+							toolCallId,
+							output: { updated: false, cancelled: false, notFound: true, recipe: null }
+						}
+			);
+		} catch (error) {
+			console.error('Could not look up recipe', error);
+		}
+	}
+
+	async #answerMissingRecipes(toolCallId: string, ids: string[]) {
+		try {
+			const { recipes, notFound } = await findRecipesToDelete(this.userId, ids);
+			if (recipes.length > 0) return;
+			await this.answer({
+				tool: 'deleteRecipes',
+				toolCallId,
+				output: { deleted: [], cancelled: false, notFound }
+			});
+		} catch (error) {
+			console.error('Could not look up recipes to delete', error);
 		}
 	}
 }
