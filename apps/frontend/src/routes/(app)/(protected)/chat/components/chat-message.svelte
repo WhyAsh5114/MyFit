@@ -9,6 +9,7 @@
 	import UpdateFoodEntriesPart from './parts/tools/update-food-entries/update-food-entries.svelte';
 	import ReadFoodEntriesPart from './parts/tools/read-food-entries.svelte';
 	import ReadRecipesPart from './parts/tools/read-recipes.svelte';
+	import LogRecipePart from './parts/tools/log-recipe/log-recipe.svelte';
 	import CreateRecipePart from './parts/tools/create-recipe.svelte';
 	import UpdateRecipePart from './parts/tools/update-recipe/update-recipe.svelte';
 	import DeleteRecipesPart from './parts/tools/delete-recipes/delete-recipes.svelte';
@@ -48,6 +49,8 @@
 				<UpdateFoodEntriesPart {part} {active} />
 			{:else if part.type === 'tool-readRecipes'}
 				<ReadRecipesPart {part} />
+			{:else if part.type === 'tool-logRecipe'}
+				<LogRecipePart {part} {active} />
 			{:else if part.type === 'tool-createRecipe'}
 				<CreateRecipePart {part} {active} />
 			{:else if part.type === 'tool-updateRecipe'}
