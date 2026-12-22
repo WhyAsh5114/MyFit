@@ -87,6 +87,7 @@
 		"isomorphic-dompurify": "^4.6.0",
 		"marked": "^18.1.2",
 		"mode-watcher": "^1.1.0",
+		"modern-screenshot": "^4.7.0",
 		"posthog-js": "^1.441.2",
 		"runed": "^0.38.0",
 		"svelte-infinite": "^0.6.0",
