@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
-	import { BotMessageSquareIcon, PencilIcon } from '@lucide/svelte';
+	import { BotMessageSquareIcon, PencilIcon, ShareIcon } from '@lucide/svelte';
 	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 	import {
 		calorieStatus,
@@ -96,12 +96,21 @@
 	/>
 
 	<!-- The day's actions sit between its summary and its meals, like Add manually and Scan barcode on Add food. -->
-	<div class="grid grid-cols-2 gap-2">
-		<Button variant="secondary" href={resolve('food-diary/goals')}>
+	<div class="grid grid-cols-[1fr_1fr_auto] gap-2">
+		<Button variant="secondary" href={resolve('food-diary/goals')} class="h-11">
 			<PencilIcon />{stats ? m['foodDiary.editGoal']() : m['foodDiary.setGoal']()}
 		</Button>
-		<Button href={resolve('chat')}>
+		<Button href={resolve('chat')} class="h-11">
 			{m['foodDiary.logWithChat']()}<BotMessageSquareIcon />
+		</Button>
+		<Button
+			variant="outline"
+			size="icon"
+			href={resolve(`food-diary/${selectedDay.toString()}/share`)}
+			aria-label={m['foodDiary.share.open']()}
+			class="size-11"
+		>
+			<ShareIcon />
 		</Button>
 	</div>
 </div>

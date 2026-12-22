@@ -32,6 +32,7 @@
 		history: m['breadcrumb.history'],
 		'edit-food': m['breadcrumb.editFood'],
 		'add-activity': m['breadcrumb.addActivity'],
+		share: m['breadcrumb.share'],
 		account: m['breadcrumb.account'],
 		onboarding: m['breadcrumb.onboarding'],
 		'setup-account': m['breadcrumb.setupAccount'],
