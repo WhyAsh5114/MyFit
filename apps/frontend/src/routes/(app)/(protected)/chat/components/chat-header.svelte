@@ -14,6 +14,7 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { useCreateChat } from '#lib/features/assistant/chat/mutations/create.js';
 	import { useDeleteChat } from '#lib/features/assistant/chat/mutations/delete.js';
+	import { Capacitor } from '@capacitor/core';
 	import {
 		ChevronsUpDownIcon,
 		MessagesSquareIcon,
@@ -33,10 +34,26 @@
 
 	let open = $state(false);
 	let query = $state('');
+	let contentRef = $state<HTMLElement | null>(null);
+	/** How the trigger was activated, so a finger tap opens the list without raising the keyboard. */
+	let triggerInput: string | null = null;
+	// Android WebView shrinks `100dvh` atomically when the keyboard opens, while transiently
+	// double-subtracting the keyboard height from `visualViewport.height` (which backs
+	// `--bits-popover-content-available-height`), causing a 1-frame height collapse flash.
+	const isAndroid = Capacitor.getPlatform() === 'android';
 	const shown = $derived(
 		chats.filter((chat) => chat.title.toLowerCase().includes(query.trim().toLowerCase()))
 	);
 	const currentId = $derived(page.params.id);
+
+	function handleOpenAutoFocus(event: Event) {
+		const isTouch =
+			triggerInput === 'touch' ||
+			(triggerInput === null && window.matchMedia('(pointer: coarse)').matches);
+		if (!isTouch) return;
+		event.preventDefault();
+		contentRef?.focus({ preventScroll: true });
+	}
 
 	const context = getChatPageContext();
 	const deleteChat = useDeleteChat();
@@ -88,8 +105,18 @@
 <!-- One row: the open chat's title picks another chat, beside the new chat button. -->
 <div class="flex items-center gap-2">
 	<!-- A fresh search each time it opens. -->
-	<Popover.Root bind:open onOpenChange={(isOpen) => isOpen && (query = '')}>
-		<Popover.Trigger class="min-w-0 flex-1 justify-between font-medium">
+	<Popover.Root
+		bind:open
+		onOpenChange={(isOpen) => {
+			if (isOpen) query = '';
+			else triggerInput = null;
+		}}
+	>
+		<Popover.Trigger
+			class="min-w-0 flex-1 justify-between font-medium"
+			onpointerdown={(event) => (triggerInput = event.pointerType)}
+			onkeydown={() => (triggerInput = 'keyboard')}
+		>
 			{#snippet child({ props })}
 				<Button variant="outline" aria-label={m['chat.history']()} {...props}>
 					<span class="truncate">{title ?? m['chat.newChatTitle']()}</span>
@@ -97,18 +124,34 @@
 				</Button>
 			{/snippet}
 		</Popover.Trigger>
+		<!-- Always below the top-pinned trigger; flipping above pushes the popover off-screen when a phone keyboard shrinks the viewport. -->
 		<Popover.Content
+			bind:ref={contentRef}
+			side="bottom"
 			align="start"
-			class="w-(--bits-popover-anchor-width) max-w-[calc(100vw-2rem)] gap-2 p-2"
+			avoidCollisions={false}
+			collisionPadding={8}
+			onOpenAutoFocus={handleOpenAutoFocus}
+			class={cn(
+				'w-(--bits-popover-anchor-width) max-w-[calc(100vw-2rem)] gap-2 overflow-hidden p-2 transition-none',
+				isAndroid
+					? 'max-h-[calc(100dvh-env(safe-area-inset-top,0px)-7.5rem)]'
+					: 'max-h-(--bits-popover-content-available-height)'
+			)}
 		>
 			<Input
 				type="search"
+				class="shrink-0"
 				bind:value={query}
 				placeholder={m['chat.searchHistory']()}
 				aria-label={m['chat.searchHistory']()}
 			/>
-			<!-- The height limit goes on the viewport: the root has no height for it to fill. -->
-			<ScrollArea type="scroll" viewportClass="max-h-[50dvh]">
+			<!-- Flex shrinks the list to the popover's available height above the keyboard, capped at 50dvh on tall screens. -->
+			<ScrollArea
+				type="scroll"
+				class="flex min-h-0 flex-col"
+				viewportClass="max-h-[50dvh] min-h-0 scroll-fade-y overscroll-contain"
+			>
 				{#each shown as chat (chat.id)}
 					<Item.Root
 						size="sm"

@@ -153,3 +153,97 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 		days: [{ date: today, entries: [{ name: 'Greek yogurt', kcal: 97.5 }], totals: { kcal: 97.5 } }]
 	});
 });
+
+test('the chat history picker stays below its trigger and avoids raising the keyboard on touch', async ({
+	browser
+}) => {
+	const context = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+		isMobile: true
+	});
+	const page = await context.newPage();
+
+	// Mobile keyboards shrink visualViewport without shrinking dvh or innerHeight.
+	await page.addInitScript(() => {
+		let height = window.innerHeight;
+		const listeners: Array<(event: Event) => void> = [];
+		const fakeViewport = {
+			get width() {
+				return window.innerWidth;
+			},
+			get height() {
+				return height;
+			},
+			get offsetLeft() {
+				return 0;
+			},
+			get offsetTop() {
+				return 0;
+			},
+			get pageLeft() {
+				return 0;
+			},
+			get pageTop() {
+				return 0;
+			},
+			get scale() {
+				return 1;
+			},
+			addEventListener(type: string, listener: (event: Event) => void) {
+				if (type === 'resize') listeners.push(listener);
+			},
+			removeEventListener(type: string, listener: (event: Event) => void) {
+				const index = listeners.indexOf(listener);
+				if (index >= 0) listeners.splice(index, 1);
+			}
+		};
+		Object.defineProperty(window, 'visualViewport', {
+			get: () => fakeViewport,
+			configurable: true
+		});
+		(
+			window as unknown as { __setKeyboardViewportHeight: (next: number) => void }
+		).__setKeyboardViewportHeight = (next) => {
+			height = next;
+			listeners.forEach((listener) => listener(new Event('resize')));
+		};
+	});
+
+	try {
+		await signUp(page);
+		await page.goto('/chat');
+		// Top safe-area inset on phones pushes the header and trigger down.
+		await page.addStyleTag({ content: 'header { padding-top: 58px !important; }' });
+
+		await page.getByRole('button', { name: 'Chat history' }).tap();
+
+		const popover = page.locator('[data-slot="popover-content"]');
+		const search = page.getByRole('searchbox', { name: 'Search chats' });
+		await expect(popover).toBeVisible();
+		await expect(search).not.toBeFocused();
+		await expect(popover).toHaveAttribute('data-side', 'bottom');
+
+		// Focusing search raises the phone keyboard and shrinks the visual viewport.
+		await search.tap();
+		await expect(search).toBeFocused();
+		await page.evaluate(() =>
+			(
+				window as unknown as { __setKeyboardViewportHeight: (next: number) => void }
+			).__setKeyboardViewportHeight(270)
+		);
+
+		await expect(popover).toHaveAttribute('data-side', 'bottom');
+		await expect
+			.poll(async () => Math.round((await popover.boundingBox())?.y ?? 0))
+			.toBeGreaterThanOrEqual(150);
+		await expect
+			.poll(async () => {
+				const box = await popover.boundingBox();
+				return box ? Math.round(box.y + box.height) : Infinity;
+			})
+			.toBeLessThanOrEqual(270);
+	} finally {
+		await context.close();
+	}
+});

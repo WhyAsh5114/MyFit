@@ -245,7 +245,7 @@ How it is built: the mutation's `onSuccess` records the changed id in one small 
 ## Chat
 
 - The chat is the same product, not a skin. It follows every rule above except voice (warmer).
-- The chat has one row under the app header: a picker showing the open chat's title (search and switch chats there) beside the new chat button. The breadcrumb stops at `Chat`.
+- The chat has one row under the app header: a picker showing the open chat's title (search and switch chats there) beside the new chat button. On touch, opening it leaves the search field unfocused so the keyboard doesn't cover the list, and it stays below the trigger, capped to the space above the keyboard. The breadcrumb stops at `Chat`.
 - A tool action needing a decision (confirm a food entry, answer a clarification) is a card inside the conversation, not a modal.
 - A stale pending card becomes `Skipped` when the user moves on.
 - While a card streams in, show a spinner and a short label, not a skeleton.
