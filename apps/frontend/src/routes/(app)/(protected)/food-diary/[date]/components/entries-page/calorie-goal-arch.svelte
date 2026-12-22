@@ -14,8 +14,12 @@
 		stats: DailyNutritionStats;
 		/** Wait for the enclosing drawer/dialog open animation to finish before sweeping the arc. */
 		ready?: boolean;
+		/** Static renders (e.g. share cards) disable the sweep, tooltips, and summary badge. */
+		animated?: boolean;
+		showBadge?: boolean;
+		centerOverride?: { primary: string; secondary: string };
 	};
-	let { stats, ready = true }: Props = $props();
+	let { stats, ready = true, animated = true, showBadge = true, centerOverride }: Props = $props();
 
 	type SegmentKey = 'bmr' | 'activity' | 'tef' | 'surplus' | 'deficit';
 
@@ -56,8 +60,11 @@
 
 	// Sweep sequentially from −135° to +135° once the drawer has settled (layerchart's own Pie
 	// motion starts at 0 rad / 12 o'clock and runs immediately on mount).
-	const progress = new Tween(untrack(() => (ready || prefersReducedMotion.current ? 1 : 0)));
+	const progress = new Tween(
+		untrack(() => (!animated || ready || prefersReducedMotion.current ? 1 : 0))
+	);
 	$effect(() => {
+		if (!animated) return;
 		if (ready) {
 			void progress.set(1, chartTween.current);
 		}
@@ -71,7 +78,7 @@
 	const angleOf = (kcal: number) =>
 		toRadians(RANGE[0] + ((RANGE[1] - RANGE[0]) * Math.max(0, Math.min(scale, kcal))) / scale);
 
-	let revealed = $derived(scale * progress.current);
+	let revealed = $derived(scale * (animated ? progress.current : 1));
 	let sweepEndAngle = $derived(angleOf(revealed));
 
 	type ChartSlice = {
@@ -216,7 +223,7 @@
 	});
 </script>
 
-<div class="flex flex-col items-center pb-2">
+<div class={cn('flex flex-col items-center', showBadge && 'pb-2')}>
 	<div class="relative size-40 shrink-0">
 		<Chart.Container config={chartConfig} class="size-full" aria-hidden="true">
 			<PieChart
@@ -229,6 +236,7 @@
 				innerRadius={-THICKNESS}
 				padAngle={0.02}
 				padding={0}
+				tooltipContext={animated ? undefined : false}
 				props={{ pie: { motion: 'none', sort: null } }}
 			>
 				{#snippet aboveMarks()}
@@ -248,7 +256,7 @@
 							endAngle={deficitRange.end}
 							innerRadius={BAND_INNER - 2}
 							outerRadius={BAND_OUTER + 6}
-							tooltip
+							tooltip={animated}
 							data={{ segment: 'deficit', value: Math.abs(stats.dailyCaloricChange) }}
 							class="fill-transparent"
 						/>
@@ -260,7 +268,7 @@
 							innerRadius={BAND_INNER}
 							outerRadius={BAND_OUTER + 0.5}
 							cornerRadius={1.75}
-							tooltip
+							tooltip={animated}
 							data={{ segment: 'surplus', value: stats.dailyCaloricChange }}
 							class="fill-primary"
 						/>
@@ -276,37 +284,43 @@
 					{/if}
 				{/snippet}
 				{#snippet tooltip()}
-					<Chart.Tooltip hideLabel>
-						{#snippet formatter({ item })}
-							{@const entry = segmentInfo[item.key as SegmentKey]}
-							{#if entry}
-								<span
-									class={cn('size-2 shrink-0 rounded-[2px]', entry.swatchClass)}
-									aria-hidden="true"
-								></span>
-								<div class="flex flex-1 items-center justify-between gap-3 leading-none">
-									<span class="text-muted-foreground">{entry.label}</span>
-									<span class="font-medium text-foreground tabular-nums">{entry.formatted}</span>
-								</div>
-							{/if}
-						{/snippet}
-					</Chart.Tooltip>
+					{#if animated}
+						<Chart.Tooltip hideLabel>
+							{#snippet formatter({ item })}
+								{@const entry = segmentInfo[item.key as SegmentKey]}
+								{#if entry}
+									<span
+										class={cn('size-2 shrink-0 rounded-[2px]', entry.swatchClass)}
+										aria-hidden="true"
+									></span>
+									<div class="flex flex-1 items-center justify-between gap-3 leading-none">
+										<span class="text-muted-foreground">{entry.label}</span>
+										<span class="font-medium text-foreground tabular-nums">{entry.formatted}</span>
+									</div>
+								{/if}
+							{/snippet}
+						</Chart.Tooltip>
+					{/if}
 				{/snippet}
 			</PieChart>
 		</Chart.Container>
 
 		<div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 			<p class="text-3xl leading-none font-semibold tracking-tight tabular-nums">
-				{formatNumber(stats.calorieGoal)}
+				{centerOverride ? centerOverride.primary : formatNumber(stats.calorieGoal)}
 			</p>
-			<p class="mt-1 text-xs text-muted-foreground">{m['foodDiary.goalBreakdown.kcalGoal']()}</p>
+			<p class="mt-1 text-xs text-muted-foreground">
+				{centerOverride ? centerOverride.secondary : m['foodDiary.goalBreakdown.kcalGoal']()}
+			</p>
 		</div>
 	</div>
 
-	<Badge
-		variant="outline"
-		class="-mt-2 bg-muted/50 font-normal whitespace-nowrap text-muted-foreground tabular-nums"
-	>
-		{summaryText}
-	</Badge>
+	{#if showBadge}
+		<Badge
+			variant="outline"
+			class="-mt-2 bg-muted/50 font-normal whitespace-nowrap text-muted-foreground tabular-nums"
+		>
+			{summaryText}
+		</Badge>
+	{/if}
 </div>

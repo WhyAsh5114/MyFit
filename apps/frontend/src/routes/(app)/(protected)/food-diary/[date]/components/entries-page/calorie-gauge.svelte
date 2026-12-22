@@ -19,8 +19,20 @@
 		/** What was eaten, to split the consumed arc by macro. */
 		eaten: Macros;
 		status: NutritionStatus;
+		/** Static renders (e.g. share cards) turn off entrance/tween motion and may hide the goal tick. */
+		animated?: boolean;
+		showTick?: boolean;
+		labelOverride?: { primary: string; secondary: string };
 	};
-	let { consumed, target, eaten, status }: Props = $props();
+	let {
+		consumed,
+		target,
+		eaten,
+		status,
+		animated = true,
+		showTick = true,
+		labelOverride
+	}: Props = $props();
 
 	/** The gauge sweeps 270°, open at the bottom. Angles are in degrees from 12 o'clock. */
 	const RANGE: [number, number] = [-135, 135];
@@ -60,12 +72,13 @@
 	});
 
 	/** Past the goal, the gauge is scaled to what was eaten. */
-	let scale = $derived(Math.max(shown.current.target, shown.current.consumed, 1));
+	let shownValues = $derived(animated ? shown.current : shares);
+	let scale = $derived(Math.max(shownValues.target, shownValues.consumed, 1));
 
 	// Without a goal there is nothing to fill against, so the track stays empty.
 	let chartData = $derived.by(() => {
 		if (target === null) return [{ key: 'remaining', value: 1, color: 'var(--muted)' }];
-		const s = shown.current;
+		const s = shownValues;
 		return [
 			{ key: 'carbs', value: s.carbs, color: 'var(--chart-carbs)' },
 			{ key: 'fat', value: s.fat, color: 'var(--chart-fat)' },
@@ -83,7 +96,7 @@
 	/** Where `kcal` falls on the gauge, in radians. */
 	const angleOf = (kcal: number) => toRadians(RANGE[0] + ((RANGE[1] - RANGE[0]) * kcal) / scale);
 
-	let goalAngle = $derived(angleOf(shown.current.target));
+	let goalAngle = $derived(angleOf(shownValues.target));
 </script>
 
 <!-- The bars beside it say the same, so the chart is decorative. -->
@@ -100,22 +113,22 @@
 			padAngle={0.02}
 			padding={0}
 			tooltipContext={false}
-			props={{ pie: { motion: chartMotion.current, sort: null } }}
+			props={{ pie: { motion: animated ? chartMotion.current : 'none', sort: null } }}
 		>
 			{#snippet aboveMarks()}
 				<!-- Checked against the tweened values too, so the band never runs backwards mid-tween. -->
-				{#if over && flagged && shown.current.consumed > shown.current.target}
+				{#if over && flagged && shownValues.consumed > shownValues.target}
 					<!-- An amber band outside the arc marks how far the day went past the goal. -->
 					<Arc
 						startAngle={goalAngle}
-						endAngle={angleOf(shown.current.consumed)}
+						endAngle={angleOf(shownValues.consumed)}
 						innerRadius={OUTER + 2}
 						outerRadius={OUTER + 5}
 						cornerRadius={1.5}
 						class="fill-warning"
 					/>
 				{/if}
-				{#if target !== null && target > 0}
+				{#if showTick && target !== null && target > 0}
 					<!-- The goal. -->
 					<Arc
 						startAngle={goalAngle - 0.02}
@@ -131,7 +144,9 @@
 
 	<div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 		<p class="text-2xl leading-none font-semibold tracking-tight tabular-nums">
-			{formatNumber(target === null ? consumed : Math.abs(target - consumed))}
+			{labelOverride
+				? labelOverride.primary
+				: formatNumber(target === null ? consumed : Math.abs(target - consumed))}
 		</p>
 		<p
 			class={cn(
@@ -141,20 +156,22 @@
 				status.kind === 'neutral' && 'text-muted-foreground'
 			)}
 		>
-			{#if status.kind === 'on-target'}
+			{#if !labelOverride && status.kind === 'on-target'}
 				<CheckIcon class="size-3" />
-			{:else if status.kind === 'off-target'}
+			{:else if !labelOverride && status.kind === 'off-target'}
 				{#if status.direction === 'over'}
 					<ArrowUpIcon class="size-3" />
 				{:else}
 					<ArrowDownIcon class="size-3" />
 				{/if}
 			{/if}
-			{target === null
-				? m['foodDiary.gaugeEaten']()
-				: over
-					? m['foodDiary.gaugeOver']()
-					: m['foodDiary.gaugeLeft']()}
+			{labelOverride
+				? labelOverride.secondary
+				: target === null
+					? m['foodDiary.gaugeEaten']()
+					: over
+						? m['foodDiary.gaugeOver']()
+						: m['foodDiary.gaugeLeft']()}
 		</p>
 	</div>
 </div>
