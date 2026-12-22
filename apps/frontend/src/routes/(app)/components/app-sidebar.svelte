@@ -14,7 +14,7 @@
 </script>
 
 <Sidebar.Root {...restProps} bind:ref>
-	<Sidebar.Header class="pt-[calc(env(safe-area-inset-top)+0.5rem)]">
+	<Sidebar.Header>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton class="h-fit w-full justify-start bg-card text-start">
@@ -71,7 +71,7 @@
 			</Sidebar.Group>
 		{/each}
 	</Sidebar.Content>
-	<Sidebar.Footer class="pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+	<Sidebar.Footer>
 		<NavUser />
 	</Sidebar.Footer>
 </Sidebar.Root>

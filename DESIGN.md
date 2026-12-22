@@ -177,6 +177,7 @@ Re-adding or reinstalling a component with the CLI overwrites these edits, so re
 - **44px hit areas:** `button` (base gets `relative tap`), `input` and `input-group` (`h-11`), `input-otp-slot` (`size-11`), `select-trigger` (`h-11`, `tap`), `dropdown-menu-item` and `select-item` (`min-h-11`), `switch` and `radio-group-item` (larger `after:` inset), `toggle` (`h-11`), `sidebar-menu-button` and `sidebar-menu-sub-button` (`h-11`), `breadcrumb-link` (`tap`).
 - **Motion:** `accordion-content` uses the `ease-out` token, opening in 200 ms and closing in 150 ms (shadcn's default is 200 ms both ways on the browser's softer `ease-out`).
 - **`dialog-content` and `sheet-content`:** a `closeLabel` prop for the close button, defaulting to `m['common.close']()`.
+- **Safe-area insets:** `sheet-content`, `drawer-content` and desktop `sidebar` pad every screen edge they touch with `env(safe-area-inset-*, 0px)`, and `sheet-content` offsets its close button by the top and right insets on edges that meet the screen. Mobile `sidebar` drops `p-0` so `sheet-content`'s safe-area padding applies without duplicating it on `Sidebar.Header` or `Sidebar.Footer`.
 - **`sidebar/context.svelte.ts`:** `openMobile` is a `HistoryOverlay`, so Back closes the phone sidebar.
 - **`empty-media`:** the icon tile is `rounded-xl`.
 - **Toast buttons:** `layout.css` gives sonner's action buttons the same hit area.
