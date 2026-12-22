@@ -6,7 +6,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { useDeleteFoodEntries } from '#lib/features/food-diary/food-entry/mutations/delete-many.js';
-	import { Trash2Icon, XIcon } from '@lucide/svelte';
+	import { XIcon } from '@lucide/svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 	import {
 		summarize,
@@ -96,14 +96,23 @@
 	</Card.Content>
 	{#if !skipped}
 		<Card.Footer class="grid grid-cols-2 gap-2">
-			<Button variant="outline" disabled={deleteFoodEntries.isPending} onclick={cancel}>
+			<Button
+				variant="outline"
+				class="min-h-11"
+				disabled={deleteFoodEntries.isPending}
+				onclick={cancel}
+			>
 				{m['common.cancel']()}
 			</Button>
-			<Button variant="destructive" disabled={deleteFoodEntries.isPending} onclick={confirm}>
+			<Button
+				variant="destructive"
+				class="min-h-11"
+				disabled={deleteFoodEntries.isPending}
+				onclick={confirm}
+			>
 				{#if deleteFoodEntries.isPending}
 					<Spinner />
 				{:else}
-					<Trash2Icon />
 					{m['chat.deleteEntries']({ count: found.entries.length })}
 				{/if}
 			</Button>

@@ -168,10 +168,15 @@
 				</Card.Content>
 			{/if}
 			<Card.Footer class="grid grid-cols-2 gap-2">
-				<Button variant="outline" disabled={createFoodEntry.isPending} onclick={cancel}>
+				<Button
+					variant="outline"
+					class="min-h-11"
+					disabled={createFoodEntry.isPending}
+					onclick={cancel}
+				>
 					{m['common.cancel']()}
 				</Button>
-				<Button disabled={createFoodEntry.isPending} onclick={log}>
+				<Button class="min-h-11" disabled={createFoodEntry.isPending} onclick={log}>
 					{#if createFoodEntry.isPending}<Spinner />{:else}{m['common.log']()}{/if}
 				</Button>
 			</Card.Footer>

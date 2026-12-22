@@ -6,7 +6,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { useUpdateFoodEntries } from '#lib/features/food-diary/food-entry/mutations/update-many.js';
-	import { PencilIcon, XIcon } from '@lucide/svelte';
+	import { XIcon } from '@lucide/svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 	import {
 		summarizeUpdate,
@@ -103,14 +103,18 @@
 	</Card.Content>
 	{#if !skipped}
 		<Card.Footer class="grid grid-cols-2 gap-2">
-			<Button variant="outline" disabled={updateFoodEntries.isPending} onclick={cancel}>
+			<Button
+				variant="outline"
+				class="min-h-11"
+				disabled={updateFoodEntries.isPending}
+				onclick={cancel}
+			>
 				{m['common.cancel']()}
 			</Button>
-			<Button disabled={updateFoodEntries.isPending} onclick={confirm}>
+			<Button class="min-h-11" disabled={updateFoodEntries.isPending} onclick={confirm}>
 				{#if updateFoodEntries.isPending}
 					<Spinner />
 				{:else}
-					<PencilIcon />
 					{m['chat.updateEntries']({ count: planned.updates.length })}
 				{/if}
 			</Button>

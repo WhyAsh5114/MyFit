@@ -11,7 +11,7 @@
 		type PlannedRecipeUpdate
 	} from '#lib/features/assistant/tools/update-recipe.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { ArrowRightIcon, PencilIcon, TriangleAlertIcon, XIcon } from '@lucide/svelte';
+	import { ArrowRightIcon, TriangleAlertIcon, XIcon } from '@lucide/svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 
 	type Props = {
@@ -294,7 +294,6 @@
 				{#if saveRecipe.isPending}
 					<Spinner />
 				{:else}
-					<PencilIcon />
 					{m['chat.saveChanges']()}
 				{/if}
 			</Button>

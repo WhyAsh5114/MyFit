@@ -11,7 +11,7 @@
 		type findRecipesToDelete
 	} from '#lib/features/assistant/tools/delete-recipes.js';
 	import { formatNumber } from '#lib/format.js';
-	import { Trash2Icon, XIcon } from '@lucide/svelte';
+	import { XIcon } from '@lucide/svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 
 	type Props = {
@@ -110,7 +110,6 @@
 				{#if deleteRecipes.isPending}
 					<Spinner />
 				{:else}
-					<Trash2Icon />
 					{m['chat.deleteRecipes']({ count: found.recipes.length })}
 				{/if}
 			</Button>
