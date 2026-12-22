@@ -158,8 +158,9 @@ Protein is a floor: on target at 95% or more. Carbs and fat are bands: on target
 
 ## Typography and numbers
 
-- Font: Inter (already installed). Don't add display faces.
-- Numbers that line up use `tabular-nums`.
+- Fonts: `Space Grotesk Variable` for UI text and headings, and `JetBrains Mono Variable` for aligned numbers and instrument labels (defined in `apps/frontend/src/routes/layout.css`). Keep headings at `-0.02em` tracking. Don't add other display faces; reuse the installed variable fonts.
+- Numbers that line up use `tabular-nums`, which sets them and their descendants in `JetBrains Mono Variable`.
+- Small uppercase meta lines and field labels use the `label-mono` utility (`0.6875rem`, weight `500`, uppercase, `--muted-foreground`).
 - Secondary text uses `--muted-foreground`; it is for supporting text, never for the main reply or the only place a status appears.
 - Chat assistant replies use normal text color. Reasoning is muted and collapsed.
 
@@ -168,7 +169,8 @@ Protein is a floor: on target at 95% or more. Carbs and fat are bands: on target
 - Page gutter is 16px; content is capped at `max-w-xl` and centered. Use the Tailwind spacing scale with `gap-*`, not per-element margins.
 - Lists and rows are dense but 44px or taller wherever they are tappable.
 - Scroll a page or list with `ScrollArea type="scroll"`. Its scrollbar sits over the content and shows only while scrolling, as on a phone, where a desktop browser's own scrollbar takes width from the content. Style the content wrapper with `viewportClass` (`*:flex *:flex-col`). A scroller that manages its own scrolling, like the chat's message scroller, stays native; a base rule in `layout.css` gives those a thin muted thumb on a clear track.
-- Components come from the shadcn-svelte **vega** style (preset `bIkeymG`: neutral base, Inter, Lucide), with `--radius: 0.5rem` in `layout.css`. Reuse its shapes: use only the radii and shadows (`shadow-xs`, `shadow-sm`, `shadow-lg`) the components in `lib/components/ui/` already use. The brand blue (`--primary`) and the status tokens are ours and stay when the preset is re-applied.
+- Components come from the shadcn-svelte **vega** style (preset `bIkeymG`: neutral base, Lucide), with `--radius: 0.75rem`, `Space Grotesk Variable` and `JetBrains Mono Variable` overriding the preset defaults in `layout.css`. Reuse its shapes: surfaces are flat (borders define edges, and `--shadow-2xs`, `--shadow-xs` and `--shadow-sm` are zeroed out), while overlays keep `shadow-lg`. Don't add new radii or shadows; stick to the tokens in `layout.css` and `lib/components/ui/`. The brand blue (`--primary`), dark-mode navy (`--secondary`) and status tokens are ours and stay when the preset is re-applied.
+- Default Lucide icons (`stroke-width="2"`) render at `1.75` stroke width via `layout.css`; icons given an explicit stroke width keep it.
 
 ### Customised shadcn components
 
@@ -274,7 +276,7 @@ Screens that break a rule above and need design work to fix. They are bugs, not 
 
 ## Open questions
 
-- **Visual identity:** the app still looks like a stock shadcn app. A separate design session will set type, color, shape and one or two signature details, and may reopen the Typography rule (Inter only, no display faces) and the Layout rule (no new radii or shadows). Until then, those rules stand.
+- **Visual identity:** a separate design session may further refine color, shape and signature details, and reopen the Typography rule (`Space Grotesk Variable` and `JetBrains Mono Variable` only) or the Layout rule (no new radii or shadows). Until then, those rules stand.
 - **Haptics:** which actions get one (log, delete, goal met)? Not decided.
 - **Red for far-off finished days:** the mocks used red for "far off" and this file removes it, since you rejected red for going over. If protein far below the floor should read stronger than amber, say so; the default is amber with a stronger word.
 - **Defining "finished":** this file says past days. If a "close the day" action is wanted, it changes that rule.
