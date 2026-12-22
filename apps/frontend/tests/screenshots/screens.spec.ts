@@ -758,6 +758,36 @@ test('capture every screen', async ({ page }, testInfo) => {
 	);
 	await page.getByRole('button', { name: 'Macros' }).click();
 	await settle(page);
+	await page.getByRole('link', { name: 'Share day' }).click();
+	await page.waitForURL(new RegExp(`${today}/share$`));
+	await settle(page);
+	await shot('diary-share', 'Food diary', 'Share day', '/food-diary/:date/share');
+	await page.getByRole('button', { name: 'Micros' }).click();
+	await page.getByRole('button', { name: 'Privacy' }).click();
+	await settle(page);
+	await shot(
+		'diary-share-options',
+		'Food diary',
+		'Share day, micros and privacy',
+		'Swipe the carousel or tap a dot; privacy switches hide fields'
+	);
+	await page.getByRole('button', { name: 'Done' }).click();
+	await settle(page);
+	await page.getByRole('button', { name: 'Activity' }).click();
+	await settle(page);
+	await shot('diary-share-activity', 'Food diary', 'Share day, activity', 'Gym backdrop');
+	await page.getByRole('button', { name: 'Meals' }).click();
+	await settle(page);
+	await shot('diary-share-meals', 'Food diary', 'Share day, meals', 'Meal prep bowls backdrop');
+	await page.setViewportSize({ width: 900, height: 844 });
+	await settle(page);
+	await page.screenshot({
+		path: join(OUT_DIR, theme, `diary-share-desktop.${EXT}`),
+		type: FORMAT === 'png' ? 'png' : 'jpeg',
+		quality: FORMAT === 'png' ? undefined : 85
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await go(diary);
 	await page.getByRole('button', { name: 'Data sync' }).click();
 	await settle(page);
 	await shot('sync-drawer', 'Food diary', 'Sync drawer', 'Tap the cloud in the header');
