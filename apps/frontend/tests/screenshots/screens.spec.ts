@@ -124,6 +124,113 @@ async function mockChat(page: Page) {
 				toolName: 'readFoodEntries',
 				input: { from: new Date().toLocaleDateString('en-CA') }
 			});
+		const readRecipesOutput = last.parts.find((part) => part.type === 'tool-readRecipes')
+			?.output as
+			| { recipes: { id: string; name: string; ingredients: { id: string; name: string }[] }[] }
+			| undefined;
+		const recipeOf = (name: RegExp) =>
+			readRecipesOutput?.recipes.find((recipe) => name.test(recipe.name));
+		const readRecipesCall = (id: string) =>
+			turn({
+				type: 'tool-input-available',
+				toolCallId: id,
+				toolName: 'readRecipes',
+				input: {}
+			});
+
+		if (/Save my protein shake recipe/.test(userText)) {
+			if (/"output":\{"saved":true/.test(json))
+				return route.fulfill(turn(...text('tcr', 'Saved Protein shake to your recipes.')));
+			return route.fulfill(
+				turn(...text('tcr0', 'Here is your Protein shake recipe:'), {
+					type: 'tool-input-available',
+					toolCallId: 'create-r1',
+					toolName: 'createRecipe',
+					input: {
+						name: 'Protein shake',
+						ingredients: [
+							{
+								name: 'Whole milk',
+								quantityG: 300,
+								energyKcal_100g: 60,
+								carbohydratesG_100g: 5,
+								fatG_100g: 3.3,
+								proteinsG_100g: 3.2
+							},
+							{
+								name: 'Whey protein isolate',
+								quantityG: 30,
+								energyKcal_100g: 386,
+								carbohydratesG_100g: 6.7,
+								fatG_100g: 2,
+								proteinsG_100g: 85
+							}
+						]
+					}
+				})
+			);
+		}
+		if (/Log my overnight oats/.test(userText)) {
+			if (/"tool-logRecipe"/.test(json) && /"logged":true/.test(json))
+				return route.fulfill(turn(...text('tlr', 'Logged 1.5 portions of Overnight oats.')));
+			const recipe = recipeOf(/overnight oats/i);
+			if (!recipe) return route.fulfill(readRecipesCall('read-lr'));
+			// Log on yesterday's diary so today's diary shots below keep one of each food.
+			const yesterday = new Date();
+			yesterday.setDate(yesterday.getDate() - 1);
+			const eatenAt = `${yesterday.toLocaleDateString('en-CA')}T08:30`;
+			return route.fulfill(
+				turn({
+					type: 'tool-input-available',
+					toolCallId: 'log-r1',
+					toolName: 'logRecipe',
+					input: { recipeId: recipe.id, portions: 1.5, meal: 'Breakfast', eatenAt }
+				})
+			);
+		}
+		if (/Update my protein shake/.test(userText)) {
+			if (/"tool-updateRecipe"/.test(json) && /"updated":true/.test(json))
+				return route.fulfill(turn(...text('tur', 'Updated to Post-workout shake.')));
+			const recipe = recipeOf(/protein shake/i);
+			if (!recipe) return route.fulfill(readRecipesCall('read-ur'));
+			const milk = recipe.ingredients.find((i) => /milk/i.test(i.name));
+			return route.fulfill(
+				turn(...text('tur0', 'Here are the changes to Protein shake:'), {
+					type: 'tool-input-available',
+					toolCallId: 'upd-r1',
+					toolName: 'updateRecipe',
+					input: {
+						id: recipe.id,
+						name: 'Post-workout shake',
+						...(milk && { update: [{ id: milk.id, quantityG: 250 }] }),
+						add: [
+							{
+								name: 'Banana',
+								quantityG: 100,
+								energyKcal_100g: 89,
+								carbohydratesG_100g: 23,
+								fatG_100g: 0.3,
+								proteinsG_100g: 1.1
+							}
+						]
+					}
+				})
+			);
+		}
+		if (/Delete my post-workout shake/.test(userText)) {
+			if (/"tool-deleteRecipes"/.test(json) && /"deleted"/.test(json))
+				return route.fulfill(turn(...text('tdr', 'Removed Post-workout shake from your recipes.')));
+			const recipe = recipeOf(/post-workout shake/i);
+			if (!recipe) return route.fulfill(readRecipesCall('read-dr'));
+			return route.fulfill(
+				turn({
+					type: 'tool-input-available',
+					toolCallId: 'del-r1',
+					toolName: 'deleteRecipes',
+					input: { ids: [recipe.id] }
+				})
+			);
+		}
 
 		if (/Big Mac/.test(userText) && last.role === 'user') {
 			return route.fulfill(
@@ -559,6 +666,45 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await page.getByText('Done, I removed').waitFor();
 	await settle(page);
 	await shot('chat-delete-done', 'Chat', 'Entries deleted', 'The card lists what was removed');
+	await newChat();
+	await send('Save my protein shake recipe');
+	await page.getByRole('button', { name: 'Save recipe' }).waitFor();
+	await settle(page);
+	await shot('chat-recipe-create', 'Chat', 'Create a recipe', 'Macro chart and share rings');
+	await page.getByRole('button', { name: 'Save recipe' }).click();
+	await page.getByText('Saved Protein shake').waitFor();
+	await newChat();
+	await send('Log my overnight oats');
+	await page.getByRole('button', { name: 'Log', exact: true }).waitFor();
+	await settle(page);
+	await shot('chat-recipe-log', 'Chat', 'Log a recipe', 'Adjust portions and meal, then confirm');
+	await page.getByRole('button', { name: 'Log', exact: true }).click();
+	await page.getByText('Logged 1.5 portions').waitFor();
+	await settle(page);
+	await shot('chat-recipe-log-done', 'Chat', 'Recipe logged', 'The card shows Logged');
+	await newChat();
+	await send('Update my protein shake');
+	await page.getByRole('button', { name: 'Save changes' }).waitFor();
+	await settle(page);
+	await shot('chat-recipe-update', 'Chat', 'Update a recipe', 'Macro delta and ingredient diff');
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	await page.getByText('Updated to Post-workout shake').waitFor();
+	await settle(page);
+	await shot('chat-recipe-update-done', 'Chat', 'Recipe updated', 'The card shows Updated');
+	await newChat();
+	await send('Delete my post-workout shake');
+	await page.getByRole('button', { name: /^Delete 1/ }).waitFor();
+	await settle(page);
+	await shot('chat-recipe-delete', 'Chat', 'Delete a recipe', 'Past diary entries stay intact');
+	await page.getByRole('button', { name: /^Delete 1/ }).click();
+	await page.getByText('Removed Post-workout shake').waitFor();
+	await settle(page);
+	await shot(
+		'chat-recipe-delete-done',
+		'Chat',
+		'Recipe deleted',
+		'The card lists what was removed'
+	);
 	await page.unroute(`${API}/api/chat`);
 	await page.route(`${API}/api/chat`, (route) =>
 		route.request().method() === 'OPTIONS'
