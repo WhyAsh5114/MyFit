@@ -60,7 +60,7 @@
 				</div>
 			{/each}
 		{:else}
-			<p class="py-4 text-center text-xs text-muted-foreground">
+			<p class="py-4 text-center text-xs whitespace-normal text-muted-foreground">
 				{m['foodDiary.share.noMeals']()}
 			</p>
 		{/if}

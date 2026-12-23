@@ -112,10 +112,15 @@
 	)}
 	{@attach trackScale}
 >
+	<!--
+		Text is single-line by default: the export locks each box to its on-screen width, and Android
+		WebView can lay the same text out slightly wider there, which would wrap it. Sentences that
+		should wrap opt back in with `whitespace-normal`.
+	-->
 	<!-- Scoped `dark` keeps MyFit theme tokens crisp over both card backdrops (same pattern as `+page.svelte`). -->
 	<article
 		bind:this={element}
-		class="share-card dark absolute top-0 left-0 flex flex-col overflow-hidden bg-background p-5 text-foreground"
+		class="share-card dark absolute top-0 left-0 flex flex-col overflow-hidden bg-background p-5 whitespace-nowrap text-foreground"
 		data-theme={theme}
 		style:width={`${CARD_WIDTH}px`}
 		style:height={`${posterHeight}px`}

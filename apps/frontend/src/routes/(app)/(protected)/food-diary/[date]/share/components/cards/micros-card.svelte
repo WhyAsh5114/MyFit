@@ -28,7 +28,7 @@
 				})}
 			</p>
 		{:else}
-			<p class="mt-0.5 text-xs text-muted-foreground">
+			<p class="mt-0.5 text-xs whitespace-normal text-muted-foreground">
 				{m['foodDiary.share.floorsHint']()}
 			</p>
 		{/if}
@@ -81,7 +81,7 @@
 		</div>
 	</Card.Root>
 
-	<p class="text-[9.5px] leading-tight text-muted-foreground">
+	<p class="text-[9.5px] leading-tight whitespace-normal text-muted-foreground">
 		{m['foodDiary.micronutrientNote']()}
 	</p>
 </div>

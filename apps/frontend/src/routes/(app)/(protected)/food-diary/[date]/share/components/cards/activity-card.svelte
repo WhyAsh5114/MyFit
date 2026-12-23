@@ -90,7 +90,7 @@
 			{/each}
 		</div>
 	{:else}
-		<p class="py-1 text-center text-xs text-muted-foreground">
+		<p class="py-1 text-center text-xs whitespace-normal text-muted-foreground">
 			{m['foodDiary.share.noActivity']()}
 		</p>
 	{/if}
