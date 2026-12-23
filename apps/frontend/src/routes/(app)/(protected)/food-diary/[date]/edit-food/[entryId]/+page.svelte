@@ -42,10 +42,7 @@
 			id: page.params.entryId,
 			userId: data.ownerId
 		});
-		posthog.capture('food_entry_updated', {
-			product_name: form.productName,
-			quantity_g: form.quantityG
-		});
+		posthog.capture('food_entry_updated');
 		markRecentChange(page.params.entryId);
 		await goto(resolve(`food-diary/${page.params.date}`));
 	}

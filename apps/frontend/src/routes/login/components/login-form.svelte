@@ -14,6 +14,7 @@
 	import OtpCodeForm from './otp-code-form.svelte';
 	import ResponsiveDialog from '#lib/components/responsive-dialog.svelte';
 	import posthog from 'posthog-js';
+	import { identifyAccount } from '#lib/services/analytics.js';
 	import { settleSession } from '#lib/services/account/logout.js';
 	import { localRedirect } from '#lib/services/account/redirect.js';
 	import {
@@ -88,10 +89,9 @@
 			// Let the session store catch up, so the pages after the redirect see the new account.
 			await settleSession();
 
-			posthog.identify(data.user.id, { email: data.user.email, name: data.user.name });
-			posthog.capture(data.user.name.trim() === '' ? 'user_signed_up' : 'user_logged_in', {
-				email: data.user.email
-			});
+			// The account root identifies it too, but maybe only after this event.
+			identifyAccount(data.user.id);
+			posthog.capture(data.user.name.trim() === '' ? 'user_signed_up' : 'user_logged_in');
 
 			if (data.user.name.trim() === '') {
 				goto(resolve('onboarding/setup-account'));

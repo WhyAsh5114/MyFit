@@ -20,6 +20,7 @@ This file is a map. The rules live in `docs/` (index: [`docs/README.md`](docs/RE
 | Touching accounts, login, logout or the tab lock         | [`docs/explanation/accounts.md`](docs/explanation/accounts.md)                                                                            |
 | Touching sync, OTA, the service worker or versions       | [`docs/explanation/updates.md`](docs/explanation/updates.md)                                                                              |
 | Touching the chat or its tools                           | [`docs/explanation/chat.md`](docs/explanation/chat.md)                                                                                    |
+| Adding an analytics event or changing PostHog            | [`docs/explanation/analytics.md`](docs/explanation/analytics.md)                                                                          |
 | Writing any doc, README, skill or comment                | [`docs/reference/writing.md`](docs/reference/writing.md)                                                                                  |
 | Naming a product concept                                 | [`GLOSSARY.md`](GLOSSARY.md)                                                                                                              |
 

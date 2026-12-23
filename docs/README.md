@@ -17,6 +17,7 @@ There are no tutorials yet. Add one when someone new needs a guided first change
 - [Accounts and sessions](explanation/accounts.md): how the app decides whose data is on screen.
 - [Updates and version drift](explanation/updates.md): web, OTA and store updates, and the sync contract.
 - [Chat](explanation/chat.md): where each chat tool runs, and how chats are saved.
+- [Analytics](explanation/analytics.md): what PostHog may see, and how people are counted without their email.
 
 ## Reference
 

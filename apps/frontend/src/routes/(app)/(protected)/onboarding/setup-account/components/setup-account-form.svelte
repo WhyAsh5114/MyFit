@@ -32,7 +32,6 @@
 			});
 			await createDefaultMeals.mutateAsync({ userId: data.id });
 			posthog.capture('onboarding_completed');
-			posthog.identify(data.id, { name: form.data.name });
 			await goto(resolve('dashboard'));
 		}
 	});

@@ -66,11 +66,7 @@
 		loggingKey = food.key;
 		try {
 			const created = await createFoodEntry.mutateAsync({ data: form, userId: ownerId });
-			posthog.capture('food_entry_created', {
-				source: 'history',
-				product_name: form.productName,
-				quantity_g: form.quantityG
-			});
+			posthog.capture('food_entry_created', { source: 'history' });
 			markRecentChange(created.id);
 			await goto(resolve(`food-diary/${date}`));
 		} catch {

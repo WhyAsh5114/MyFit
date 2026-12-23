@@ -3,6 +3,7 @@
 	import { authClient } from '#lib/clients/auth-client.js';
 	import { getDb, resetDb } from '#lib/clients/idb-client.js';
 	import { queryClient } from '#lib/clients/query-client.js';
+	import { identifyAccount } from '#lib/services/analytics.js';
 	import { accountSession, publishOwner } from '#lib/services/account/account-session.svelte.js';
 	import {
 		createUserForCurrentSession,
@@ -123,7 +124,12 @@
 				if (sessionData && !user) await createUserForCurrentSession(db, sessionData);
 				if (cancelled) return;
 				// Without a session (offline), the stored user keeps working.
-				becomeReady(owner ?? user?.id ?? null);
+				const accountId = owner ?? user?.id ?? null;
+				// On every start, not only at login, so an account whose analytics storage was cleared
+				// doesn't count as a new person. Here rather than in an effect on `ready`, which is
+				// briefly true for the old account right after a logout.
+				if (accountId) identifyAccount(accountId);
+				becomeReady(accountId);
 				// Only a signed-in account syncs; an expired session keeps editing locally.
 				if (owner) syncWorkerState.start(db);
 			})

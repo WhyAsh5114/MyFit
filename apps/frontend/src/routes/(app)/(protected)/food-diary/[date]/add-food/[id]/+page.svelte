@@ -34,11 +34,7 @@
 			data: form,
 			userId: data.ownerId
 		});
-		posthog.capture('food_entry_created', {
-			source: 'search',
-			product_name: form.productName,
-			quantity_g: form.quantityG
-		});
+		posthog.capture('food_entry_created', { source: 'search' });
 		markRecentChange(created.id);
 		await goto(resolve(`food-diary/${page.params.date}`));
 	}
