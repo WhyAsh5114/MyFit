@@ -49,6 +49,8 @@
 		<true />
 		<key>NSCameraUsageDescription</key>
 		<string>This app needs camera access to scan food barcodes</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>This app needs permission to save shared summary images to your photo library.</string>
 		<key>NSHealthShareUsageDescription</key>
 		<string>This app reads your health data to personalize your nutrition and fitness experience.</string>
 		<key>NSHealthUpdateUsageDescription</key>

@@ -300,6 +300,12 @@ importers:
       '@capacitor/core':
         specifier: ^8.6.0
         version: 8.6.0
+      '@capacitor/filesystem':
+        specifier: ^8.1.7
+        version: 8.1.7(@capacitor/core@8.6.0)
+      '@capacitor/share':
+        specifier: ^8.0.4
+        version: 8.0.4(@capacitor/core@8.6.0)
       '@capgo/capacitor-health':
         specifier: ^8.11.13
         version: 8.11.13(@capacitor/core@8.6.0)
@@ -848,10 +854,23 @@ packages:
   '@capacitor/core@8.6.0':
     resolution: {integrity: sha512-9F2zzuGYTJu+wqmQSEmqnFBfGrhC/njjMCfmxbvg9mq8xJT4wNh5pxbMFZxvW/yDhYJWPEBFQxeqzfo1gKrvxg==}
 
+  '@capacitor/filesystem@8.1.7':
+    resolution: {integrity: sha512-q4rSNp6Y1SarjMhBbDtbVT+HAeOQgJmBoXoA82E6dOaQ9K60yGp61nUy4UlVWm8PJmLUCcMNrzOZIOPR+ebpNg==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
   '@capacitor/ios@8.6.0':
     resolution: {integrity: sha512-Y2PE4zoBqMrSTWoVMJmX2byBznjn6egmATzoEUJiGVbVubkNpAvkF/tl0SBKDyP67ngyedTx1tQq5IGYIhby1A==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
+
+  '@capacitor/share@8.0.4':
+    resolution: {integrity: sha512-ylDnqKDdCPI/1oOVPDw9kXC513L86GpW14JIx1MZHpM8uQdNWEVL+POSd9CyySgeUuDBPDHO/8tFJVC73rKHDQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@capacitor/synapse@1.0.4':
+    resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
 
   '@capgo/capacitor-health@8.11.13':
     resolution: {integrity: sha512-QTS846g7R7ZRC/tcxd8NEIFRIvwucZYCb5lKhBQMTgtwTzq5HBLQKIc03FkNKnYrDujYtP8ePi2wBMku4Q1umw==}
@@ -6966,9 +6985,20 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@capacitor/filesystem@8.1.7(@capacitor/core@8.6.0)':
+    dependencies:
+      '@capacitor/core': 8.6.0
+      '@capacitor/synapse': 1.0.4
+
   '@capacitor/ios@8.6.0(@capacitor/core@8.6.0)':
     dependencies:
       '@capacitor/core': 8.6.0
+
+  '@capacitor/share@8.0.4(@capacitor/core@8.6.0)':
+    dependencies:
+      '@capacitor/core': 8.6.0
+
+  '@capacitor/synapse@1.0.4': {}
 
   '@capgo/capacitor-health@8.11.13(@capacitor/core@8.6.0)':
     dependencies:

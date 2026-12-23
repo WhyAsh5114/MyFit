@@ -66,6 +66,8 @@
 		"@ai-sdk/svelte": "^5.0.156",
 		"@capacitor/app": "^8.1.2",
 		"@capacitor/core": "^8.6.0",
+		"@capacitor/filesystem": "^8.1.7",
+		"@capacitor/share": "^8.0.4",
 		"@capgo/capacitor-health": "^8.11.13",
 		"@capgo/capacitor-updater": "^8.54.0",
 		"@dnd-kit/helpers": "^0.5.1",
