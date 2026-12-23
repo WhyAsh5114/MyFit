@@ -34,3 +34,5 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@prisma-idb/*'
+  - '@capacitor/filesystem@8.1.7'
+  - '@capacitor/share@8.0.4'
