@@ -9,11 +9,11 @@ import { useSaveChat } from '#lib/features/assistant/chat/mutations/save.js';
 import { storedParts } from '#lib/features/assistant/chat/model.js';
 import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js';
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
-import { findEntriesToDelete } from '#lib/features/assistant/tools/delete-food-entries.js';
-import { readFoodEntries } from '#lib/features/assistant/tools/read-food-entries.js';
-import { readRecipes } from '#lib/features/assistant/tools/read-recipes.js';
-import { findRecipeToLog } from '#lib/features/assistant/tools/log-recipe.js';
-import { findRecipesToDelete } from '#lib/features/assistant/tools/delete-recipes.js';
+import { findEntriesToDelete } from '#lib/features/assistant/tools/food-entry/delete.js';
+import { readFoodEntries } from '#lib/features/assistant/tools/food-entry/read.js';
+import { readRecipes } from '#lib/features/assistant/tools/recipe/read.js';
+import { findRecipeToLog } from '#lib/features/assistant/tools/recipe/log.js';
+import { findRecipesToDelete } from '#lib/features/assistant/tools/recipe/delete.js';
 
 /** The tools the app answers; the server answers the rest. */
 type AppTool =

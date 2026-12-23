@@ -55,7 +55,7 @@ Name files after the operation. One exported reader or hook per file.
 
 A domain with only one resource skips the resource level: `user/`, `ota/` and `capacitor-health/` hold `keys.ts`, `queries/` and `mutations/` directly. Add the level when a second resource arrives.
 
-A helper that belongs to one resource but isn't a reader or a mutation sits in the resource folder, named for what it does: `meals/save-meals.ts` (the upsert the mutation and account setup share), `assistant/chat/model.ts` (titles and stored parts), `assistant/chat/request-title.ts` (a network call). Code for a domain that isn't one resource gets its own folder beside the resources, like `assistant/tools/` (the handlers for the assistant's in-app tools).
+A helper that belongs to one resource but isn't a reader or a mutation sits in the resource folder, named for what it does: `meals/save-meals.ts` (the upsert the mutation and account setup share), `assistant/chat/model.ts` (titles and stored parts), `assistant/chat/request-title.ts` (a network call). Code for a domain that isn't one resource gets its own folder beside the resources, like `assistant/tools/` (the handlers for the assistant's in-app tools, grouped into a subfolder per resource such as `food-entry/` and `recipe/`, with shared helpers in `_common/`, so core features stay independent of the assistant's tool contracts).
 
 ### Domain logic
 

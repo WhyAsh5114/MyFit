@@ -9,7 +9,7 @@ import {
 import z from 'zod';
 import { env } from '#lib/env.js';
 import { model } from './provider.js';
-import { tools } from './tools.js';
+import { tools } from './tools/index.js';
 import { systemPrompt } from './system-prompt.js';
 import { resolveMessages, type MyUIMessage } from './messages.js';
 import { chatImageRoutes, resolveChatImages } from './images.js';

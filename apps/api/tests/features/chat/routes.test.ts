@@ -87,7 +87,7 @@ afterAll(() => new Promise((resolve) => provider.close(resolve)));
 test('the chat route streams a tool call, then continues with the answer', async () => {
 	const { chatRoutes } = await import('#src/features/chat/routes.js');
 	const { systemPrompt } = await import('#src/features/chat/system-prompt.js');
-	const { tools } = await import('#src/features/chat/tools.js');
+	const { tools } = await import('#src/features/chat/tools/index.js');
 
 	const ask = (messages: unknown[]) =>
 		chatRoutes.request('/', {

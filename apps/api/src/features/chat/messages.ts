@@ -1,5 +1,5 @@
 import type { UIDataTypes, UIMessage } from 'ai';
-import type { MyUITools } from './tools.js';
+import type { MyUITools } from './tools/index.js';
 
 export type MyUIMessage = UIMessage<unknown, UIDataTypes, MyUITools>;
 

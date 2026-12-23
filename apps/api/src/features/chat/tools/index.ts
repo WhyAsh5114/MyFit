@@ -1,0 +1,23 @@
+import type { InferUITools } from 'ai';
+import z from 'zod';
+import { foodEntryTools } from './food-entry.js';
+import { recipeTools } from './recipe.js';
+import { searchTools } from './search.js';
+
+export const tools = {
+	requireClarification: {
+		description: 'Ask the user a clarifying question with multiple choice answers.',
+		inputSchema: z.object({
+			message: z.string().describe('The clarifying question to ask the user.'),
+			choices: z
+				.array(z.string())
+				.describe('The multiple choice options for the user to pick from.')
+		}),
+		outputSchema: z.string()
+	},
+	...foodEntryTools,
+	...recipeTools,
+	...searchTools
+};
+
+export type MyUITools = InferUITools<typeof tools>;
