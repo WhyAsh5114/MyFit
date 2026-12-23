@@ -1,13 +1,10 @@
----
-paths:
-  - 'apps/frontend/src/**/*.svelte'
-  - 'apps/frontend/src/routes/layout.css'
-  - 'apps/frontend/messages/*.json'
----
+# Frontend
 
-<!-- Loads when Claude reads or edits UI files. Replaces the old `ui` skill: loading is guaranteed instead of model-judged. Rule text, not @imports: an @import here loads at session start whatever `paths` says (Claude Code 2.1.325). Keep the steps here; keep the rules in DESIGN.md. -->
+Read `docs/reference/frontend.md` for Svelte, forms, translations and Capacitor. Before moving or splitting app code, read `docs/reference/architecture.md`.
 
-# UI work
+For login, account components and the tab lock, read `docs/explanation/accounts.md`. For the service worker, OTA scripts or Capacitor config, read `docs/explanation/updates.md`.
+
+## UI work
 
 Before changing UI, read `DESIGN.md` in full (how the app looks and behaves) and `docs/reference/frontend.md` (Svelte, components, forms, i18n). Then:
 

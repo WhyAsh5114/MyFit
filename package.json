@@ -9,7 +9,9 @@
 	"scripts": {
 		"dev": "turbo run dev",
 		"build": "turbo run build",
-		"lint": "turbo run lint",
+		"agents:sync": "node scripts/sync-agent-files.mjs",
+		"agents:check": "node scripts/sync-agent-files.mjs --check",
+		"lint": "pnpm agents:check && turbo run lint",
 		"format": "turbo run format",
 		"check": "turbo run check",
 		"test": "turbo run test",

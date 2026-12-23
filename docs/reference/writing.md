@@ -1,10 +1,10 @@
 # Writing docs
 
-Rules for every doc in this repo: `CLAUDE.md` (also read as `AGENTS.md`), `DESIGN.md`, `GLOSSARY.md`, `docs/`, READMEs, skills and code comments. They come from [Diátaxis](https://diataxis.fr/) (what kind of page) and [Google's technical writing course](https://developers.google.com/tech-writing) (how to write it). Agents and people read the same docs, so write for a capable reader who is new to this code.
+Rules for every doc in this repo: `AGENTS.md`, `DESIGN.md`, `GLOSSARY.md`, `docs/`, READMEs, skills and code comments. They come from [Diátaxis](https://diataxis.fr/) (what kind of page) and [Google's technical writing course](https://developers.google.com/tech-writing) (how to write it). Agents and people read the same docs, so write for a capable reader who is new to this code.
 
 ## Put the fact in one place
 
-- **Each fact has one home.** Before writing, search for it. If it exists, link to it or move it; never copy it. A skill, `CLAUDE.md` and a README link to docs; they don't restate them.
+- **Each fact has one home.** Before writing, search for it. If it exists, link to it or move it; never copy it. A skill, `AGENTS.md` and a README link to docs; they don't restate them.
 - **Don't restate the environment.** Commands are in `package.json`, versions in lockfiles, layout in the tree. Write what the code can't tell you: the convention, the reason, the gotcha.
 - **Prefer a lint rule to a sentence.** If a rule can be checked mechanically, add it to `eslint.config.js` with a message that explains the reason, and leave the doc to say why.
 
@@ -17,7 +17,7 @@ Rules for every doc in this repo: `CLAUDE.md` (also read as `AGENTS.md`), `DESIG
 | Why something is built the way it is            | Explanation | `docs/explanation/`                    |
 | A hard-to-reverse choice with real alternatives | Decision    | `docs/adr/NNNN-<slug>.md`              |
 | What a product term means                       | Glossary    | `GLOSSARY.md`                          |
-| A rule every agent needs on every task          | Router      | `CLAUDE.md` (keep it under ~120 lines) |
+| A rule every agent needs on every task          | Router      | `AGENTS.md` (keep it under ~120 lines) |
 | Why one piece of code is unusual                | Comment     | next to the code                       |
 
 Keep one type per page. A how-to that stops to explain history becomes hard to follow; link to the explanation instead. When a page starts to hold two types, split it.

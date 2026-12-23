@@ -25,7 +25,7 @@ There are no tutorials yet. Add one when someone new needs a guided first change
 - [Frontend conventions](reference/frontend.md): Svelte 5, forms, components, i18n and Capacitor.
 - [Testing](reference/testing.md): which test to write for which code, and what makes it a good test.
 - [Writing docs](reference/writing.md): how to write and where to put a doc.
-- [Agent setup](reference/agent-setup.md): how agents get these conventions: `CLAUDE.md`, path rules, hooks, lint and skills.
+- [Agent setup](reference/agent-setup.md): how agents get these conventions: `AGENTS.md`, path rules, hooks, lint and skills.
 - [`DESIGN.md`](../DESIGN.md): how the app looks and behaves.
 - [`GLOSSARY.md`](../GLOSSARY.md): the product's terms.
 

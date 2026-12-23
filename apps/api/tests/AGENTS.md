@@ -1,0 +1,1 @@
+../../frontend/tests/AGENTS.md
