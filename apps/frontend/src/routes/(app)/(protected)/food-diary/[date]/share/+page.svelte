@@ -5,7 +5,14 @@
 	import { parseSelectedDay } from '#lib/features/food-diary/_common/selected-day.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
-	import { downloadBlob, exportCardToPng, shareImageBlob } from './components/export-card-image.js';
+	import {
+		canSaveImage,
+		canShareImage,
+		downloadBlob,
+		exportCardToPng,
+		isShareCanceled,
+		shareImageBlob
+	} from './components/export-card-image.js';
 	import ShareCarousel from './components/share-carousel.svelte';
 	import ShareControls from './components/share-controls.svelte';
 	import type {
@@ -42,6 +49,8 @@
 		hideDate: false
 	});
 	let exporting = $state<'share' | 'save' | null>(null);
+	const saveAvailable = canSaveImage();
+	const shareAvailable = canShareImage();
 
 	function filename() {
 		return `myfit-${selectedDay.toString()}-${selectedCard}.png`;
@@ -54,14 +63,14 @@
 	}
 
 	async function handleShare() {
-		if (exporting !== null) return;
+		if (exporting !== null || !shareAvailable) return;
 		exporting = 'share';
 		try {
 			const blob = await exportActiveCard();
 			const result = await shareImageBlob(blob, filename());
 			if (result === 'saved') toast.success(m['foodDiary.share.saved']());
 		} catch (error) {
-			if (error instanceof DOMException && error.name === 'AbortError') return;
+			if (isShareCanceled(error)) return;
 			toast.error(m['foodDiary.share.exportFailed']());
 		} finally {
 			exporting = null;
@@ -69,7 +78,7 @@
 	}
 
 	async function handleSave() {
-		if (exporting !== null) return;
+		if (exporting !== null || !saveAvailable) return;
 		exporting = 'save';
 		try {
 			const blob = await exportActiveCard();
@@ -104,6 +113,8 @@
 		bind:format
 		bind:privacy
 		{exporting}
+		canSave={saveAvailable}
+		canShare={shareAvailable}
 		onShare={handleShare}
 		onSave={handleSave}
 	/>

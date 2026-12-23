@@ -21,6 +21,8 @@
 		format: ShareFormat;
 		privacy: SharePrivacy;
 		exporting: 'share' | 'save' | null;
+		canSave: boolean;
+		canShare: boolean;
 		onShare: () => void;
 		onSave: () => void;
 	};
@@ -30,6 +32,8 @@
 		format = $bindable('4:5'),
 		privacy = $bindable({ hideCalories: false, hideTargets: false, hideDate: false }),
 		exporting,
+		canSave,
+		canShare,
 		onShare,
 		onSave
 	}: Props = $props();
@@ -61,7 +65,12 @@
 </script>
 
 <!-- Single floating dock (Direction C): backdrop cycle, ratio flip, privacy sheet, save, and share. -->
-<div class="mx-auto flex w-full max-w-sm items-center gap-1 rounded-2xl border bg-card p-1.5">
+<div
+	class={cn(
+		'mx-auto flex items-center gap-1 rounded-2xl border bg-card p-1.5',
+		canShare ? 'w-full max-w-sm' : 'w-fit'
+	)}
+>
 	<Button
 		variant="ghost"
 		size="icon"
@@ -104,29 +113,33 @@
 		{/if}
 	</Button>
 
-	<Button
-		variant="ghost"
-		size="icon"
-		class="size-11 rounded-xl"
-		onclick={onSave}
-		disabled={exporting !== null}
-		aria-label={m['foodDiary.share.saveButton']()}
-	>
-		{#if exporting === 'save'}
-			<Spinner />
-		{:else}
-			<DownloadIcon />
-		{/if}
-	</Button>
+	{#if canSave}
+		<Button
+			variant="ghost"
+			size="icon"
+			class="size-11 rounded-xl"
+			onclick={onSave}
+			disabled={exporting !== null}
+			aria-label={m['foodDiary.share.saveButton']()}
+		>
+			{#if exporting === 'save'}
+				<Spinner />
+			{:else}
+				<DownloadIcon />
+			{/if}
+		</Button>
+	{/if}
 
-	<Button onclick={onShare} disabled={exporting !== null} class="h-11 flex-1 rounded-xl px-4">
-		{#if exporting === 'share'}
-			<Spinner />
-		{:else}
-			<ShareIcon />
-		{/if}
-		{m['foodDiary.share.shareButton']()}
-	</Button>
+	{#if canShare}
+		<Button onclick={onShare} disabled={exporting !== null} class="h-11 flex-1 rounded-xl px-4">
+			{#if exporting === 'share'}
+				<Spinner />
+			{:else}
+				<ShareIcon />
+			{/if}
+			{m['foodDiary.share.shareButton']()}
+		</Button>
+	{/if}
 </div>
 
 <ResponsiveDialog
