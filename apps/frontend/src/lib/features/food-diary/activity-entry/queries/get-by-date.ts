@@ -7,7 +7,7 @@ import { activityEntryKeys } from '../keys.js';
 
 type Args = { userId: string; date: CalendarDate };
 
-/** A user's activity entries for one diary day. */
+/** A user's activity entries for one diary day, oldest first. */
 export const getActivityEntriesByDate = defineReader({
 	keys: ({ userId, date }: Args) => [activityEntryKeys.byDate(userId, date.toString())],
 	read: async ({ userId, date }) => {
@@ -16,6 +16,7 @@ export const getActivityEntriesByDate = defineReader({
 		return await orm.activityEntry
 			.where({ userId })
 			.where((a) => and(a.performedAt.gte(start), a.performedAt.lt(end)))
+			.orderBy({ performedAt: 'asc' })
 			.all();
 	}
 });

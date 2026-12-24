@@ -45,9 +45,12 @@ export function unsavedFixedActivity(args: {
 	};
 }
 
-/** The entries with `generated` in place of the day's generated entry, or added if there is none. */
+/**
+ * The entries with `generated` in place of the day's generated entry, or first if there is none:
+ * the start of the day is where a saved one sorts.
+ */
 export function withGeneratedActivity(entries: Entry[], generated: Entry | null): Entry[] {
 	if (!generated) return entries;
 	const at = entries.findIndex((e) => e.systemGenerated);
-	return at === -1 ? [...entries, generated] : entries.with(at, generated);
+	return at === -1 ? [generated, ...entries] : entries.with(at, generated);
 }

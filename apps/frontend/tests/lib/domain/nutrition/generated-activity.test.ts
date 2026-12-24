@@ -67,8 +67,8 @@ describe('withGeneratedActivity', () => {
 	const walk = entry({});
 	const generated = entry({ id: 'g', systemGenerated: true, calories: 400 });
 
-	it('adds the generated entry, or replaces the saved one in place', () => {
-		expect(withGeneratedActivity([walk], generated)).toEqual([walk, generated]);
+	it('puts the generated entry first, or replaces the saved one in place', () => {
+		expect(withGeneratedActivity([walk], generated)).toEqual([generated, walk]);
 		const old = entry({ id: 'g', systemGenerated: true, calories: 300 });
 		expect(withGeneratedActivity([old, walk], generated)).toEqual([generated, walk]);
 	});
