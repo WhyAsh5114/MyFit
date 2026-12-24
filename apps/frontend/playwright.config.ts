@@ -1,8 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API, MAIL, WEB } from './tests/e2e/support/env.js';
 
-const WEB = 'http://localhost:4173';
-const API = 'http://localhost:3000';
-const MAIL = 'http://localhost:4010';
 const DATABASE_URL =
 	process.env.TEST_DATABASE_URL ?? 'postgresql://myfit:password@localhost:5432/myfit';
 
@@ -15,6 +13,7 @@ process.env.TZ = TIMEZONE;
 /**
  * Runs the built app against a real API and Postgres. The API's mail provider points at a stub
  * that records sign-in codes, so tests log in without sending email or changing production code.
+ * It always starts its own servers: a reused one could be a dev API with real mail and data.
  * Apply the migrations first: `DATABASE_URL=<url> pnpm --filter @myfit/shared db:migrate`.
  */
 export default defineConfig({
@@ -30,15 +29,16 @@ export default defineConfig({
 		{
 			command: 'node tests/e2e/support/mail-stub.ts',
 			url: `${MAIL}/health`,
-			reuseExistingServer: !process.env.CI
+			reuseExistingServer: false,
+			env: { PORT: new URL(MAIL).port }
 		},
 		{
 			command: 'bun run src/index.ts',
 			cwd: '../api',
 			url: `${API}/api/health`,
-			reuseExistingServer: !process.env.CI,
+			reuseExistingServer: false,
 			env: {
-				PORT: '3000',
+				PORT: new URL(API).port,
 				DATABASE_URL,
 				TRUSTED_ORIGINS: JSON.stringify([WEB]),
 				BETTER_AUTH_SECRET: 'e2e-secret-e2e-secret-e2e-secret-0123',
@@ -50,9 +50,10 @@ export default defineConfig({
 		{
 			command: 'pnpm exec vite build && node tests/e2e/support/static-server.ts',
 			url: WEB,
-			reuseExistingServer: !process.env.CI,
+			reuseExistingServer: false,
 			timeout: 180_000,
 			env: {
+				PORT: new URL(WEB).port,
 				PUBLIC_API_URL: API,
 				PUBLIC_POSTHOG_KEY: 'e2e',
 				PUBLIC_POSTHOG_HOST: MAIL

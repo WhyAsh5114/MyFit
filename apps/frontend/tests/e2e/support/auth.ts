@@ -1,7 +1,7 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { API, MAIL } from './env.js';
 
-export const API = 'http://localhost:3000';
-const MAIL = 'http://localhost:4010';
+export { API };
 
 /** A fresh account per test, so tests never share server rows. */
 export const newEmail = () => `e2e-${crypto.randomUUID()}@example.test`;

@@ -30,6 +30,8 @@ The Playwright specs in `apps/frontend/tests/e2e` run against the production bui
 
 Set `TEST_DATABASE_URL` to use another database.
 
+The suite uses its own ports (API 3002, mail stub 4011, app 4373), so it can run beside `pnpm dev`. It fails if one is taken instead of using the server it finds there.
+
 ## Screenshots
 
 Two commands: `pnpm screenshots` makes new images, and `pnpm screenshots:serve` shows the ones you have.

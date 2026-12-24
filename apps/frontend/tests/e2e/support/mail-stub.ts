@@ -32,4 +32,4 @@ createServer(async (req, res) => {
 	}
 
 	res.end('{}');
-}).listen(4010);
+}).listen(Number(process.env.PORT ?? 4010));

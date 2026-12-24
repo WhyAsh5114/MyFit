@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { API, clickLogout, newEmail, setUpName, signIn, signUp } from './support/auth.js';
+import { WEB } from './support/env.js';
 
-const WEB = 'http://localhost:4173';
 const CORS = {
 	'access-control-allow-origin': WEB,
 	'access-control-allow-credentials': 'true',

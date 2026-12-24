@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { API, signUp } from './support/auth.js';
+import { WEB } from './support/env.js';
 import { collectAnalytics, type AnalyticsEvent } from './support/posthog.js';
 
 const NAME = 'Zephyrine Quill';
@@ -49,7 +50,7 @@ test('analytics follow a person by id and never see their food, words, photos or
 		route.fulfill({
 			status: 201,
 			headers: {
-				'access-control-allow-origin': 'http://localhost:4173',
+				'access-control-allow-origin': WEB,
 				'access-control-allow-credentials': 'true'
 			},
 			json: { id: crypto.randomUUID() }
