@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { snapshot } from '$app/navigation';
+	import { page } from '$app/state';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
@@ -14,6 +16,24 @@
 	const showing = $derived(
 		accountSession.ownerId !== undefined && data.ownerId === accountSession.ownerId
 	);
+
+	// Pages scroll inside this viewport, which stays mounted between them, so SvelteKit's own scroll
+	// handling (for the window) doesn't reach it: open a new page at the top, and return to the old
+	// position on Back. Opening a drawer also adds a history entry, so only a new path resets.
+	let viewport = $state<HTMLElement | null>(null);
+	let shownPath = page.url.pathname;
+	function scrollTo(top: number) {
+		shownPath = page.url.pathname;
+		if (viewport) viewport.scrollTop = top;
+	}
+	snapshot({
+		id: 'page-scroll',
+		capture: () => viewport?.scrollTop ?? 0,
+		restore: scrollTo,
+		reset: () => {
+			if (page.url.pathname !== shownPath) scrollTo(0);
+		}
+	});
 </script>
 
 {#if showing}
@@ -30,7 +50,12 @@
 					<SyncComponent />
 				{/if}
 			</header>
-			<ScrollArea type="scroll" class="min-h-0 w-full flex-1" viewportClass="*:flex *:flex-col">
+			<ScrollArea
+				bind:viewportRef={viewport}
+				type="scroll"
+				class="min-h-0 w-full flex-1"
+				viewportClass="*:flex *:flex-col"
+			>
 				<main class="flex w-full grow flex-col gap-2 p-4 pt-2">
 					{@render children?.()}
 				</main>
