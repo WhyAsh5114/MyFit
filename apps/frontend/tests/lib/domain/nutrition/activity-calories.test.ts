@@ -5,9 +5,9 @@ const walker = { bodyweight: 70, bodyweightUnit: 'kg', height: 175, heightUnit: 
 
 describe('calculateActivityCalories', () => {
 	it('estimates walking calories from steps, stride and weight', () => {
-		// Stride 175 × 0.43 = 75.25 cm, so 10,000 steps is 7.525 km, 1.505 h at 5 km/h,
-		// and 3.5 MET × 70 kg × 1.505 h = 368.7 kcal.
-		expect(calculateActivityCalories({ ...walker, stepCount: 10_000 })).toBe(369);
+		// Stride 175 × 0.43 = 75.25 cm, so 10,000 steps is 7.525 km,
+		// and 0.57 kcal × 70 kg × 7.525 km = 300.2 kcal on top of resting.
+		expect(calculateActivityCalories({ ...walker, stepCount: 10_000 })).toBe(300);
 	});
 
 	it('is zero without steps', () => {
@@ -28,6 +28,6 @@ describe('calculateActivityCalories', () => {
 			heightUnit: 'in',
 			stepCount: 10_000
 		} as const;
-		expect(calculateActivityCalories(imperial)).toBe(369);
+		expect(calculateActivityCalories(imperial)).toBe(300);
 	});
 });
