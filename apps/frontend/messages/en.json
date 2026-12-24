@@ -582,5 +582,19 @@
 	"foodDiary.share.saveButton": "Save",
 	"foodDiary.share.saved": "Image saved",
 	"foodDiary.share.exportFailed": "Couldn't create image. Try again.",
-	"foodDiary.share.shareText": "MyFit summary"
+	"foodDiary.share.shareText": "MyFit summary",
+	"docs.kind.tutorial": "Start here",
+	"docs.kind.howTo": "How-to guides",
+	"docs.kind.reference": "Reference",
+	"docs.kind.explanation": "Explanation",
+	"docs.title": "Docs",
+	"docs.intro": "How to use MyFit, what its words mean, and how it works out your numbers.",
+	"docs.related": "Read next",
+	"breadcrumb.firstDay": "First day",
+	"breadcrumb.logFood": "Log food",
+	"breadcrumb.setAGoal": "Set a goal",
+	"breadcrumb.features": "Features",
+	"breadcrumb.terms": "Terms",
+	"breadcrumb.calculations": "Calculations",
+	"breadcrumb.aboutYourGoal": "About your goal"
 }

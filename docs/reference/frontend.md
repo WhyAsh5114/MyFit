@@ -107,7 +107,7 @@ const form = superForm(
 <p>{m['foodDiary.noFoodFound']()}</p>
 ```
 
-- **Every user-visible string has a key in `messages/en.json` and `messages/hi.json`.** That includes `aria-label`, `placeholder`, `alt` and toast text.
+- **Every user-visible string has a key in `messages/en.json` and `messages/hi.json`.** That includes `aria-label`, `placeholder`, `alt` and toast text. The user docs at `/docs` are the exception: their text is Markdown, one file per language ([writing.md → User docs](writing.md#user-docs)).
 - Keys are namespaced `feature.camelCase`, such as `foodDiary.addManually`.
 - **Format dates and numbers with `#lib/format.ts`** (`formatDate(date, 'long' | 'short' | 'time')`, `formatNumber`), which use the app's language. Never pass `'en-US'` or call `toLocaleString()` without a locale.
 - **Show an enum value through a message**, not by reformatting its name: `Absolute` is `m['foodDiary.targets.absolute']()`.

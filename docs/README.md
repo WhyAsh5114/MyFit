@@ -1,6 +1,6 @@
 # MyFit documentation
 
-For people and agents working on MyFit. Each page is one [Diátaxis](https://diataxis.fr/) type, so you know what kind of page you are reading and where a new fact belongs.
+For people and agents working on MyFit. Help for people who use the app is at `/docs` in the app ([how to write it](reference/writing.md#user-docs)). Each page is one [Diátaxis](https://diataxis.fr/) type, so you know what kind of page you are reading and where a new fact belongs.
 
 | Type            | Answers                       | Where                                       |
 | --------------- | ----------------------------- | ------------------------------------------- |

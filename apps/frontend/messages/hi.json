@@ -582,5 +582,19 @@
 	"foodDiary.share.saveButton": "सहेजें",
 	"foodDiary.share.saved": "इमेज सहेजी गई",
 	"foodDiary.share.exportFailed": "इमेज नहीं बन सकी। फिर से कोशिश करें।",
-	"foodDiary.share.shareText": "MyFit सारांश"
+	"foodDiary.share.shareText": "MyFit सारांश",
+	"docs.kind.tutorial": "यहाँ से शुरू करें",
+	"docs.kind.howTo": "कैसे करें",
+	"docs.kind.reference": "संदर्भ",
+	"docs.kind.explanation": "समझें",
+	"docs.title": "दस्तावेज़",
+	"docs.intro": "MyFit कैसे इस्तेमाल करें, इसके शब्दों का क्या मतलब है, और यह आपकी संख्याएँ कैसे निकालता है।",
+	"docs.related": "आगे पढ़ें",
+	"breadcrumb.firstDay": "पहला दिन",
+	"breadcrumb.logFood": "खाना लॉग करना",
+	"breadcrumb.setAGoal": "लक्ष्य तय करना",
+	"breadcrumb.features": "फ़ीचर",
+	"breadcrumb.terms": "शब्दावली",
+	"breadcrumb.calculations": "गणनाएँ",
+	"breadcrumb.aboutYourGoal": "लक्ष्य के बारे में"
 }
