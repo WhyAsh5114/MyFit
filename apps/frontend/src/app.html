@@ -6,6 +6,13 @@
 
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
+		<!-- Makes the web app installable. iOS takes its Home Screen icon from apple-touch-icon. -->
+		<link rel="manifest" href="%sveltekit.assets%/manifest.json" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
+
+		<!-- Colors an installed app's status bar. ModeWatcher (account-root.svelte) keeps it current. -->
+		<meta name="theme-color" content="#fcfcfc" />
+
 		<!-- The static fallback has no layout head script. Apply ModeWatcher's preference before paint. -->
 		<script>
 			{
@@ -18,6 +25,7 @@
 				}
 				document.documentElement.classList.toggle('dark', dark);
 				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+				if (dark) document.querySelector('meta[name="theme-color"]').content = '#0a0a0a';
 			}
 		</script>
 

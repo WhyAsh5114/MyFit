@@ -4,7 +4,11 @@
 	import { getDb, resetDb } from '#lib/clients/idb-client.js';
 	import { queryClient } from '#lib/clients/query-client.js';
 	import { identifyAccount } from '#lib/services/analytics.js';
-	import { accountSession, publishOwner } from '#lib/services/account/account-session.svelte.js';
+	import {
+		accountSession,
+		publishOwner,
+		useThisTab
+	} from '#lib/services/account/account-session.svelte.js';
 	import {
 		createUserForCurrentSession,
 		redirectToLogin
@@ -20,6 +24,9 @@
 	import ResponsiveDialog from '#lib/components/responsive-dialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
+
+	/** `--background` in each theme as hex, for the browser's theme color. `app.html` repeats them. */
+	const THEME_COLORS = { light: '#fcfcfc', dark: '#0a0a0a' };
 
 	const session = authClient.useSession();
 	// Derived so an effect that reads them reruns only when they change. Reading `$session` itself
@@ -168,7 +175,7 @@
 
 <!-- Rendered from `init`, outside the router's tree: the first navigation's loads wait for the
 account, and a dialog can't live in a tree that doesn't render until they finish. -->
-<ModeWatcher disableHeadScriptInjection />
+<ModeWatcher disableHeadScriptInjection themeColors={THEME_COLORS} />
 <Toaster />
 
 {#if accountSession.tab === 'blocked'}
@@ -177,7 +184,11 @@ account, and a dialog can't live in a tree that doesn't render until they finish
 		title={m['account.openElsewhereTitle']()}
 		description={m['account.openElsewhere']()}
 		dismissible={false}
-	/>
+	>
+		{#snippet footer()}
+			<Button onclick={useThisTab}>{m['account.useHere']()}</Button>
+		{/snippet}
+	</ResponsiveDialog>
 {:else if accountSession.logout === 'busy'}
 	<StateBackdrop scene="sunset" />
 	<ResponsiveDialog title={m['account.loggingOut']()} dismissible={false}>

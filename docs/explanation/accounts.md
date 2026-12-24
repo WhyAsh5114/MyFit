@@ -16,6 +16,14 @@ SvelteKit renders a page only after its `load`s finish, and every `load` waits f
 6. `/login/+page.ts` waits for the better-auth session store and redirects signed-in visitors before the login page renders. It checks the session store rather than `accountReady` so an expired session (a stored local account with no active cookie) and `logout()` can still open `/login`.
 7. `(app)/+layout.svelte` renders pages only while `data.ownerId` is the account on screen, so a switch never leaves the other account's data in the DOM.
 
+## One tab at a time
+
+All tabs share one login cookie and one local database, so only the tab that holds the Web Lock runs the app. Another tab shows a dialog and waits. It reloads into the app when the active tab closes.
+
+**Use here** moves the app without closing the other tab. The blocked tab reloads and steals the lock as it starts. The tab that lost the lock reloads too, which stops its sync worker, and comes back blocked. Its unsaved form input is lost; saved edits are in the shared database. Stealing also works when the other tab is a background tab that the phone has frozen, where asking it to let go would not.
+
+The new tab must keep the lock once it has it. If it reloaded after taking the lock, the other tab would get the lock back and the two would swap forever.
+
 ## Logging out
 
 `logout()` in `#lib/services/account/logout.ts` saves queued edits, signs out, and then deletes the local database. If a step fails, it keeps the account and offers retry, cancel or discard.

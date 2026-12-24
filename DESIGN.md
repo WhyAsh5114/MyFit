@@ -97,13 +97,13 @@ Every interactive element has a **hit area of at least 44×44px**. The drawn siz
 
 ## Color
 
-The static app shell applies the saved theme before first paint and follows the system if no preference is set. ModeWatcher handles changes after startup.
+The static app shell applies the saved theme before first paint and follows the system if no preference is set. ModeWatcher handles changes after startup. The browser's theme color, which fills the status bar of the installed web app, matches `--background` in the theme on screen. When that token changes, update the hex values in `app.html`, `account-root.svelte` and `static/manifest.json`.
 
 All colors come from the tokens in `apps/frontend/src/routes/layout.css`. Don't introduce literal colors in components.
 
 The landing page has one primary action. Open app leads directly to login. On wide screens, center the headline and action vertically in the hero, independently of the navigation. Group the MyFit logo and name with the headline. The copy and gauge segments appear once on entry. Each example fades in once, about a quarter of the way into the viewport (up to 220px). The text and chat slide up. The breakfast controls stay in place so a tap lands where it started. Keyboard focus reveals it immediately. Skip these entrances for reduced motion. Keep the photo bright in light mode. Shade the area behind the gauge so its labels stay readable in both themes.
 
-The landing page uses two examples in a continuous two-column grid that extends the hero's center divider on wide screens and stacks on phones, followed by a short closing band with the same Open app action before the footer. Visitors can try adding foods to a sample breakfast without changing their diary. The chat example uses a screenshot of the app asking about preparation and portion size before showing an estimate. Capture both themes in each language when the chat changes.
+The landing page uses two examples in a continuous two-column grid that extends the hero's center divider on wide screens and stacks on phones, followed by a short closing band with the same Open app action, then the steps to install the web app on iPhone and Android, just before the footer. The installed app and the store apps hide those steps. Visitors can try adding foods to a sample breakfast without changing their diary. The chat example uses a screenshot of the app asking about preparation and portion size before showing an estimate. Capture both themes in each language when the chat changes.
 
 ### Panels and selection inside a card
 

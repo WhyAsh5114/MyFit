@@ -72,10 +72,21 @@ export function publishOwner(owner: string | null | undefined) {
 const invalidateOwner = () => invalidateKeys(accountKeys.owner);
 
 const LOCK_NAME = 'myfit-active-tab';
+const TAKE_OVER_KEY = 'myfit-take-over';
 let claimed = false;
 
-/** Never settles, so the lock stays held until the tab closes. */
-const hold = () => new Promise<never>(() => {});
+/** Runs the app in this tab, and never settles, so the lock stays held until the tab closes. */
+function holdTab() {
+	accountSession.tab = 'active';
+	return new Promise<never>(() => {});
+}
+
+/** Whether this load comes from `useThisTab`. Reading it clears it, so a later reload doesn't take over. */
+function takeOverRequested() {
+	const requested = sessionStorage.getItem(TAKE_OVER_KEY) !== null;
+	sessionStorage.removeItem(TAKE_OVER_KEY);
+	return requested;
+}
 
 /**
  * Lets one tab at a time use the app, because every tab shares one login cookie and one local
@@ -90,15 +101,33 @@ export function claimTab() {
 	// The layout can remount; a second claim would block this tab on its own lock.
 	if (claimed) return;
 	claimed = true;
-	void navigator.locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
-		if (lock) {
-			accountSession.tab = 'active';
-			return hold();
-		}
+
+	const claim = takeOverRequested()
+		? navigator.locks.request(LOCK_NAME, { steal: true }, holdTab)
+		: navigator.locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
+				if (lock) return holdTab();
+				accountSession.tab = 'blocked';
+				await navigator.locks.request(LOCK_NAME, () => {
+					window.location.reload();
+					// Held until the reload, so no other waiting tab reloads too.
+					return new Promise<never>(() => {});
+				});
+			});
+	claim.catch((error: unknown) => {
+		if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
+		// Another tab took over. Reloading stops everything this tab runs, such as the sync worker,
+		// and it comes back blocked.
 		accountSession.tab = 'blocked';
-		await navigator.locks.request(LOCK_NAME, () => {
-			window.location.reload();
-			return hold();
-		});
+		window.location.reload();
 	});
+}
+
+/**
+ * Moves the app from the active tab to this blocked one. The lock is taken after a reload, not
+ * here: this tab starts from a clean session, and it never lets go of the lock once it has it,
+ * which would hand the app straight back to the other tab.
+ */
+export function useThisTab() {
+	sessionStorage.setItem(TAKE_OVER_KEY, '');
+	window.location.reload();
 }

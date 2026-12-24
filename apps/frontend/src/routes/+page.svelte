@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Capacitor } from '@capacitor/core';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.webp';
@@ -9,6 +10,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import BreakfastDemo from './components/breakfast-demo.svelte';
 	import ChatPreview from './components/chat-preview.svelte';
+	import InstallSteps from './components/install-steps.svelte';
 	import CalorieGaugePreview from './components/calorie-gauge-preview.svelte';
 
 	const SAMPLE_DAY = {
@@ -187,6 +189,21 @@
 				<Button size="lg" href={resolve('login')}>{m['home.openApp']()}</Button>
 			</div>
 		</section>
+
+		<!-- Pointless inside the app, whether it came from a store or the browser. -->
+		{#if !Capacitor.isNativePlatform()}
+			<section id="install" class="border-b [@media(display-mode:standalone)]:hidden">
+				<div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-10 sm:px-8 sm:py-12">
+					<div class="flex flex-col gap-3">
+						<h2 class="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+							{m['home.installTitle']()}
+						</h2>
+						<p class="leading-relaxed text-muted-foreground">{m['home.installBody']()}</p>
+					</div>
+					<InstallSteps />
+				</div>
+			</section>
+		{/if}
 	</main>
 
 	<footer>
