@@ -37,6 +37,8 @@ test('analytics follow a person by id and never see their food, words, photos or
 	page,
 	context
 }) => {
+	// It waits for PostHog's batches at each step, which takes most of the default 30 seconds.
+	test.slow();
 	const events = await collectAnalytics(context);
 	// What is still queued when a page unloads leaves as a beacon, whose body Playwright can't read,
 	// so each step waits for its event before the next full page load.
