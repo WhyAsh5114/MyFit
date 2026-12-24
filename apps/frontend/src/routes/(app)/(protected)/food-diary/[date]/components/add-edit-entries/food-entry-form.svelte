@@ -33,19 +33,31 @@
 		initialData?: FoodEntryFormSchema;
 		/** When `initialData` is absent: the time a new entry starts at. */
 		defaultEatenAt?: Date;
+		/** When `initialData` is absent: the meal a new entry starts in. */
+		defaultMealId?: string | null;
 		formId: string;
 		onSubmit: (data: FoodEntryFormSchema) => Promise<void>;
 		submit: Snippet<[{ form: SuperForm<FoodEntryFormSchema> }]>;
 		allowProductEdit: boolean;
 		meals: Row<'Meal'>[];
 	};
-	let { initialData, defaultEatenAt, onSubmit, submit, allowProductEdit, formId, meals }: Props =
-		$props();
+	let {
+		initialData,
+		defaultEatenAt,
+		defaultMealId,
+		onSubmit,
+		submit,
+		allowProductEdit,
+		formId,
+		meals
+	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	const form = superForm(
 		defaults(
-			initialData ? foodEntryFormSchema.parse(initialData) : { eatenAt: defaultEatenAt },
+			initialData
+				? foodEntryFormSchema.parse(initialData)
+				: { eatenAt: defaultEatenAt, mealId: defaultMealId },
 			zod4(foodEntryFormSchema)
 		),
 		{

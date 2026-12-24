@@ -31,6 +31,7 @@
 <FoodEntryForm
 	allowProductEdit
 	defaultEatenAt={data.eatenAt}
+	defaultMealId={page.url.searchParams.get('meal-id')}
 	formId="create-food-entry-form"
 	onSubmit={handleSubmit}
 	meals={data.meals}
