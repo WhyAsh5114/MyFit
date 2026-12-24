@@ -5,7 +5,7 @@ import { calculateTef, type TefBreakdown, type TefFoodEntry } from './tef.js';
 
 type MetricsInput = Pick<
 	Row<'MacroMetrics'>,
-	'bodyweight' | 'bodyweightUnit' | 'height' | 'heightUnit' | 'age' | 'bodyFatPercentage' | 'gender'
+	'bodyweight' | 'bodyweightUnit' | 'height' | 'heightUnit' | 'age' | 'gender'
 >;
 
 type CalculateDailyNutritionStatsArgs = {

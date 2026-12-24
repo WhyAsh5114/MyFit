@@ -8,13 +8,12 @@ const metrics = {
 	height: 180,
 	heightUnit: 'cm',
 	age: 30,
-	bodyFatPercentage: 15,
 	gender: 'Male'
 } as Row<'MacroMetrics'>;
 
 describe('calculateDailyNutritionStats', () => {
 	it('adds activity calories and realized TEF to the daily calorie goal', () => {
-		// BMR ≈ 1,751.632, activity = 150, daily cut = -500.
+		// BMR ≈ 1,853.632, activity = 150, daily cut = -500.
 		// Logged 150 g: 30 g P (30 kcal TEF) + 22.5 g C (6.75 kcal TEF) + 9 g F (1.215 kcal TEF) = 37.965.
 		const stats = calculateDailyNutritionStats({
 			metrics,

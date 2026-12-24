@@ -4,14 +4,18 @@ type CalculateBMRArgs = {
 	height: number;
 	heightUnit: 'cm' | 'in';
 	age: number;
-	bodyFatPercentage: number;
 	gender: 'Male' | 'Female';
 };
 
+/**
+ * Calories burned at rest in a day: the Harris-Benedict equation as revised by Roza and Shizgal in
+ * 1984 (https://doi.org/10.1093/ajcn/40.1.168). It has no body fat term, because its coefficients
+ * already reflect typical body composition.
+ */
 export function calculateBMR(data: CalculateBMRArgs) {
-	const { bodyweight, bodyweightUnit, height, heightUnit, age, bodyFatPercentage, gender } = data;
+	const { bodyweight, bodyweightUnit, height, heightUnit, age, gender } = data;
 
-	const numericInputs = [bodyweight, height, age, bodyFatPercentage] as const;
+	const numericInputs = [bodyweight, height, age] as const;
 	if (numericInputs.some((input) => typeof input !== 'number' || isNaN(input))) {
 		return null;
 	}
@@ -25,10 +29,8 @@ export function calculateBMR(data: CalculateBMRArgs) {
 		heightInCm = height * 2.54;
 	}
 	if (gender === 'Male') {
-		return (
-			88.362 + 13.397 * weightInKg + 4.799 * heightInCm - 5.677 * age - 6.8 * bodyFatPercentage
-		);
+		return 88.362 + 13.397 * weightInKg + 4.799 * heightInCm - 5.677 * age;
 	} else {
-		return 447.593 + 9.247 * weightInKg + 3.098 * heightInCm - 4.33 * age - 4.7 * bodyFatPercentage;
+		return 447.593 + 9.247 * weightInKg + 3.098 * heightInCm - 4.33 * age;
 	}
 }

@@ -7,20 +7,24 @@ const male = {
 	height: 180,
 	heightUnit: 'cm',
 	age: 30,
-	bodyFatPercentage: 15,
 	gender: 'Male'
 } as const;
 
 describe('calculateBMR', () => {
 	it('uses the male formula', () => {
-		// 88.362 + 13.397×80 + 4.799×180 − 5.677×30 − 6.8×15
-		expect(calculateBMR(male)).toBeCloseTo(1751.632);
+		// 88.362 + 13.397×80 + 4.799×180 − 5.677×30
+		expect(calculateBMR(male)).toBeCloseTo(1853.632);
 	});
 
 	it('uses the female formula', () => {
-		const female = { ...male, bodyweight: 60, height: 165, age: 25, bodyFatPercentage: 25 };
-		// 447.593 + 9.247×60 + 3.098×165 − 4.33×25 − 4.7×25
-		expect(calculateBMR({ ...female, gender: 'Female' })).toBeCloseTo(1287.833);
+		const female = { ...male, bodyweight: 60, height: 165, age: 25 };
+		// 447.593 + 9.247×60 + 3.098×165 − 4.33×25
+		expect(calculateBMR({ ...female, gender: 'Female' })).toBeCloseTo(1405.333);
+	});
+
+	it('ignores body fat, which the Harris-Benedict equation has no term for', () => {
+		const withBodyFat = { ...male, bodyFatPercentage: 40 };
+		expect(calculateBMR(withBodyFat)).toBe(calculateBMR(male));
 	});
 
 	it('gives the same result in pounds and inches', () => {
@@ -36,10 +40,7 @@ describe('calculateBMR', () => {
 		expect(calculateBMR(imperial)).toBeCloseTo(calculateBMR(metric)!);
 	});
 
-	it.each(['bodyweight', 'height', 'age', 'bodyFatPercentage'] as const)(
-		'is null when %s is missing',
-		(field) => {
-			expect(calculateBMR({ ...male, [field]: NaN })).toBeNull();
-		}
-	);
+	it.each(['bodyweight', 'height', 'age'] as const)('is null when %s is missing', (field) => {
+		expect(calculateBMR({ ...male, [field]: NaN })).toBeNull();
+	});
 });

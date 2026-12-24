@@ -61,7 +61,7 @@ The user's daily amounts for carbs, fat and protein, and their weekly weight cha
 _Avoid_: macro goals, plan
 
 **Metrics**:
-The user's bodyweight, height, body fat, age and sex, used to estimate the calories they burn at rest.
+The user's bodyweight, height, body fat, age and sex. All but body fat are used to estimate the calories they burn at rest.
 _Avoid_: body stats, profile
 
 **On target / Off target**:
