@@ -57,6 +57,8 @@ async function logYogurt(page: Page) {
 }
 
 test('a pull from another device updates the open diary without a reload', async ({ browser }) => {
+	// Two sign-ins and a wait for the sync worker take most of the default 30 seconds.
+	test.slow();
 	const email = newEmail();
 	const first = await browser.newContext();
 	const firstPage = await first.newPage();
