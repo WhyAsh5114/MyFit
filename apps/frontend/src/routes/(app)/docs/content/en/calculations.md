@@ -40,7 +40,7 @@ Weight is in kg, height in cm and age in years.
 
 ### {{activity}}
 
-A fixed amount is added as it is. Steps are turned into a distance using your height, then into calories. Only what walking burns on top of resting is added, because your BMR already covers the whole day.
+A fixed amount and the activities you log are added as they are. Steps are turned into a distance using your height, then into calories. Only what walking burns on top of resting is added, because your BMR already covers the whole day.
 
 ```
 km = steps × height in cm × 0.43 ÷ 100,000

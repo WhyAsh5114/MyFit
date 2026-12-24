@@ -19,6 +19,8 @@ Tap {{activity}}, pick one and tap {{save}}.
 - {{static}}: the same number of calories is added every day. Pick this if your days are alike. If you copy the number from a watch or app, use its active calories, not the total.
 - {{dynamic}}: calories come from the steps your phone counts. This needs the phone app and permission to read your health data.
 
+You can also log a single activity, such as a run, with any of these. In the diary, tap {{activity}}, enter a name and the calories burned, then tap {{logActivity}}. It is added on top, so with {{dynamic}} enter only what your steps don't include.
+
 ## Set your weight change and macros
 
 1. Tap {{targets}} and drag the slider to the weight change you want per week. Leave it at 0 to stay the same.

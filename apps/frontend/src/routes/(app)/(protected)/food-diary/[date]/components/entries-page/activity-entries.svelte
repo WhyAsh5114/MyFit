@@ -7,6 +7,10 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { FlameIcon, PlusIcon } from '@lucide/svelte';
 	import type { Row } from '@myfit/shared/client';
+	import {
+		isRecentChange,
+		revealIfRecent
+	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import { activityAmount, activityName } from './activity-labels.js';
 
 	type Props = {
@@ -42,19 +46,43 @@
 		{/snippet}
 	</Item.Root>
 	{#each activityEntries as entry (entry.id)}
-		<Item.Root class="rounded-none border-0 border-t border-border py-3">
-			<Item.Content>
-				<Item.Title class="flex w-full">
-					{activityName(entry)}
-					<p class="ml-auto font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-						<!-- The header's total carries the unit. -->
-						{formatNumber(entry.calories)}
-					</p>
-				</Item.Title>
-				<Item.Description class="flex w-full text-xs tabular-nums">
-					{activityAmount(entry)}
-				</Item.Description>
-			</Item.Content>
-		</Item.Root>
+		{#if entry.systemGenerated}
+			<!-- Comes from the activity preferences, so it is changed in Goals and not here. -->
+			<Item.Root class="rounded-none border-0 border-t border-border py-3">
+				{@render content(entry)}
+			</Item.Root>
+		{:else}
+			<Item.Root
+				class={cn('rounded-none border-0 border-t border-border py-3 last:rounded-b-lg', {
+					'animate-highlight': isRecentChange(entry.id)
+				})}
+			>
+				{#snippet child({ props })}
+					<a
+						href={resolve(`food-diary/${page.params.date}/edit-activity/${entry.id}`)}
+						{...props}
+						{@attach revealIfRecent(entry.id)}
+					>
+						{@render content(entry)}
+					</a>
+				{/snippet}
+			</Item.Root>
+		{/if}
 	{/each}
 </div>
+
+{#snippet content(entry: Row<'ActivityEntry'>)}
+	{@const amount = activityAmount(entry)}
+	<Item.Content>
+		<Item.Title class="flex w-full">
+			<span class="min-w-0 wrap-anywhere">{activityName(entry)}</span>
+			<p class="ml-auto font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+				<!-- The header's total carries the unit. -->
+				{formatNumber(entry.calories)}
+			</p>
+		</Item.Title>
+		{#if amount}
+			<Item.Description class="flex w-full text-xs tabular-nums">{amount}</Item.Description>
+		{/if}
+	</Item.Content>
+{/snippet}

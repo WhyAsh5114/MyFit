@@ -26,6 +26,7 @@ test('every signed-in page opens without an error', async ({ page }) => {
 		`/food-diary/${date}`,
 		`/food-diary/${date}/add-food`,
 		`/food-diary/${date}/add-food/manual`,
+		`/food-diary/${date}/add-activity`,
 		'/food-diary/goals',
 		'/food-diary/goals/activity',
 		'/food-diary/goals/meals',

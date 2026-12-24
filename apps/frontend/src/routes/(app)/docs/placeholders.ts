@@ -70,6 +70,7 @@ export const PLACEHOLDERS = {
 	undo: m['common.undo'],
 	editGoal: m['foodDiary.editGoal'],
 	activity: m['foodDiary.activityTitle'],
+	logActivity: m['foodDiary.logActivity'],
 	manual: m['foodDiary.activityGoal.manual'],
 	static: m['foodDiary.activityGoal.static'],
 	dynamic: m['foodDiary.activityGoal.dynamic'],

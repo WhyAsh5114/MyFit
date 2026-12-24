@@ -29,7 +29,7 @@ summary: What MyFit does, area by area, and what it can't do yet.
 
 - A daily calorie goal from your metrics, activity, food and the weight change you want.
 - Macro targets in grams, or as a share of your calories.
-- Activity calories from a fixed amount, or from steps in Apple Health or Android Health Connect.
+- Activity calories from a fixed amount, or from steps in Apple Health or Android Health Connect. Activities you log yourself, such as a run, are added on top.
 
 ## Offline and sync
 
@@ -44,7 +44,6 @@ summary: What MyFit does, area by area, and what it can't do yet.
 
 ## Not available yet
 
-- You can't add an activity, such as a run, by hand.
 - MyFit reads a single step record a day, so its count can be lower than your health app's.
 - Food amounts are in grams or servings only. Bodyweight and height can be metric or imperial.
 

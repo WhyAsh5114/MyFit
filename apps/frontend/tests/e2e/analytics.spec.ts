@@ -5,6 +5,7 @@ import { collectAnalytics, type AnalyticsEvent } from './support/posthog.js';
 
 const NAME = 'Zephyrine Quill';
 const FOOD = 'Greek yogurt';
+const ACTIVITY = 'Capoeira';
 const SEARCH = 'quinoa';
 const MESSAGE = 'pistachio kulfi';
 
@@ -77,6 +78,13 @@ test('analytics follow a person by id and never see their food, words, photos or
 	await expect(page.getByText(FOOD).first()).toBeVisible();
 	await sent('food_entry_created');
 
+	await page.goto(`/food-diary/${today}/add-activity`);
+	await page.getByLabel('Name').fill(ACTIVITY);
+	await page.getByLabel('Calories burned').fill('240');
+	await page.getByRole('button', { name: 'Log activity' }).click();
+	await expect(page.getByText(ACTIVITY)).toBeVisible();
+	await sent('activity_entry_created');
+
 	await page.goto(`/food-diary/${today}/add-food`);
 	await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill(SEARCH);
 	await expect(page).toHaveURL(new RegExp(`search=${SEARCH}`));
@@ -117,6 +125,6 @@ test('analytics follow a person by id and never see their food, words, photos or
 	expect(named(events, 'food_entry_created')[0].properties.distinct_id).toBe(id);
 
 	// …and nothing private is in it.
-	for (const text of [email, NAME, FOOD, SEARCH, MESSAGE, 'blob:http'])
+	for (const text of [email, NAME, FOOD, ACTIVITY, SEARCH, MESSAGE, 'blob:http'])
 		expect.soft(leaks(events, text), text).toEqual([]);
 });

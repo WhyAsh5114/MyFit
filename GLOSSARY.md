@@ -25,7 +25,7 @@ A food the user ate, with its amount, time and nutrition per 100 g.
 _Avoid_: log, item, food (alone)
 
 **Activity entry**:
-Something the user did that burned calories, with its amount and calories.
+Something that burned calories on a diary day. The user logs one with a name and its calories; the app generates one a day from steps or a fixed amount, as set in Goals. They add up.
 _Avoid_: exercise, workout
 
 ## Foods

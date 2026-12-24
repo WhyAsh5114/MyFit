@@ -515,7 +515,11 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await go(`${diary}/add-food/scan`);
 	await shot('add-scan', 'Add food', 'Scan a barcode', 'The test browser has no camera');
 	await go(`${diary}/add-activity`);
-	await shot('add-activity', 'Add food', 'Add activity', 'Not built yet');
+	await shot('add-activity', 'Add food', 'Add activity', '/food-diary/:date/add-activity');
+	await page.getByLabel('Name').fill('Morning run');
+	await page.getByLabel('Calories burned').fill('320');
+	await settle(page);
+	await shot('add-activity-filled', 'Add food', 'Add activity, filled', 'After moves as you type');
 
 	// ---- chat
 	await mockChat(page);
@@ -820,6 +824,28 @@ test('capture every screen', async ({ page }, testInfo) => {
 		'Diary, over the goal',
 		'Amber arrow and a tick at the goal, never red'
 	);
+	await go(`${diary}/add-activity`);
+	await page.getByLabel('Name').fill('Evening walk with the dog');
+	await page.getByLabel('Calories burned').fill('240');
+	await settle(page);
+	await shot(
+		'add-activity-over',
+		'Add food',
+		'Add activity, over the goal',
+		'Left of the line is over'
+	);
+	await page.getByRole('button', { name: 'Log activity' }).click();
+	await page.waitForURL(new RegExp(`${today}$`));
+	// The diary scrolls to the new entry.
+	await expect(page.getByRole('link', { name: 'Evening walk with the dog' })).toBeInViewport({
+		ratio: 1
+	});
+	await settle(page);
+	await shot('diary-activity', 'Food diary', 'Diary after logging an activity', 'Highlights once');
+	await page.getByRole('link', { name: 'Evening walk with the dog' }).click();
+	await page.getByRole('button', { name: 'Update entry' }).waitFor();
+	await settle(page);
+	await shot('edit-activity', 'Add food', 'Edit activity', 'The first bar is the day without it');
 	await page.clock.setFixedTime(new Date(Date.now() + 3 * 86_400_000));
 	await go(diary);
 	await shot(

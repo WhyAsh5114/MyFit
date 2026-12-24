@@ -74,12 +74,13 @@
 	{#if summary.activities.length > 0}
 		<div class="flex flex-col gap-2">
 			{#each summary.activities.slice(0, 3) as item (item.id)}
+				{@const amount = activityAmount(item)}
 				<div class="flex items-center justify-between gap-2 text-xs">
 					<div class="min-w-0">
 						<p class="truncate font-medium">{activityName(item)}</p>
-						<p class="text-[10px] text-muted-foreground tabular-nums">
-							{activityAmount(item)}
-						</p>
+						{#if amount}
+							<p class="text-[10px] text-muted-foreground tabular-nums">{amount}</p>
+						{/if}
 					</div>
 					{#if !privacy.hideCalories}
 						<span class="shrink-0 font-semibold tabular-nums">

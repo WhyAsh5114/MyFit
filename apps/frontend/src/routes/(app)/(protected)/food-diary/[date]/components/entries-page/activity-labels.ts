@@ -1,4 +1,5 @@
 import { formatNumber } from '#lib/format.js';
+import { LOGGED_ACTIVITY_UNIT } from '#lib/features/food-diary/activity-entry/model/mapper.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { Row } from '@myfit/shared/client';
 
@@ -15,7 +16,9 @@ export function activityName(entry: Entry) {
 	return entry.name;
 }
 
+/** How much was done, or null for an activity the user logged, which has only calories. */
 export function activityAmount(entry: Entry) {
+	if (entry.quantityUnit === LOGGED_ACTIVITY_UNIT) return null;
 	const count = formatNumber(entry.quantity);
 	if (entry.quantityUnit === 'steps') return m['foodDiary.activity.steps']({ count });
 	if (entry.quantityUnit === 'day') return m['foodDiary.activity.days']({ count });

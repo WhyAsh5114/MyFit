@@ -18,7 +18,7 @@ A group in the diary that food sits in, such as Breakfast. You name and order yo
 One food you ate, with its amount, time and nutrition. It keeps its own copy of the nutrition, so changing it affects only that entry.
 
 **Activity entry**\
-Calories burned through activity on a day, from your steps or your fixed amount.
+Calories burned through activity on a day, from your steps, your fixed amount or an activity you logged.
 
 ## Foods
 
