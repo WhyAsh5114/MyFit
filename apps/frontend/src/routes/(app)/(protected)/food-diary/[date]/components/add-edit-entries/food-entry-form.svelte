@@ -24,7 +24,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import type { Snippet } from 'svelte';
-	import { round } from '#lib/format.js';
+	import { amountOf, gramsFor, servingGrams, unitOf } from '#lib/domain/nutrition/serving.js';
+	import { formatAmount, round } from '#lib/format.js';
 	import { isEmptyNumber } from '#lib/features/food-diary/_common/empty-number.js';
 	import { cn } from '#lib/utils.js';
 	import type { Row } from '@myfit/shared/client';
@@ -79,31 +80,18 @@
 	const unitLabel = (unit: 'g' | 'serving') =>
 		unit === 'g' ? m['foodDiary.unitGrams']() : m['foodDiary.unitServing']();
 
-	let hasServingData = $derived(
-		!!$formData.servingSize && !!$formData.servingQuantity && $formData.servingQuantity > 0
-	);
+	const oneServingG = $derived(servingGrams($formData));
+	const unit = $derived(unitOf($formData));
 
 	let displayQuantityG = $derived.by(() => {
 		if (isEmptyNumber($formData.quantityG)) return '';
-		if ($formData.preferredUnit === 'g') return round($formData.quantityG);
-		if ($formData.servingQuantity) return round($formData.quantityG / $formData.servingQuantity);
-		return round($formData.quantityG);
+		return round(amountOf($formData));
 	});
 
 	function handleQuantityGChange(e: Event & { currentTarget: EventTarget & HTMLInputElement }) {
 		const value = e.currentTarget.valueAsNumber;
 		if (!Number.isFinite(value)) return;
-
-		if (value <= 0) {
-			$formData.quantityG = 0;
-			return;
-		}
-
-		if ($formData.preferredUnit === 'g') {
-			$formData.quantityG = value;
-		} else if ($formData.servingQuantity) {
-			$formData.quantityG = value * $formData.servingQuantity;
-		}
+		$formData.quantityG = gramsFor($formData, Math.max(value, 0));
 	}
 </script>
 
@@ -165,7 +153,7 @@
 								oninput={handleQuantityGChange}
 							/>
 							<InputGroup.Addon align="inline-end">
-								{#if hasServingData}
+								{#if oneServingG !== null}
 									<!-- Like the unit pickers in the metrics form. -->
 									<DropdownMenu.Root>
 										<DropdownMenu.Trigger>
@@ -175,7 +163,7 @@
 													variant="ghost"
 													aria-label={m['foodDiary.metrics.unit']()}
 												>
-													{unitLabel($formData.preferredUnit)}
+													{unitLabel(unit)}
 													<ChevronDownIcon />
 												</InputGroup.Button>
 											{/snippet}
@@ -196,17 +184,19 @@
 						</InputGroup.Root>
 					{/snippet}
 				</Form.Control>
-				{#if hasServingData && $formData.servingQuantity}
+				{#if oneServingG !== null}
 					<Form.Description>
-						{#if $formData.preferredUnit === 'g'}
-							{@const servings = round($formData.quantityG / $formData.servingQuantity)}
+						{#if unit === 'g'}
+							{@const servings = round($formData.quantityG / oneServingG)}
 							{servings === 1
 								? m['foodDiary.aboutOneServing']()
 								: m['foodDiary.aboutServings']({ count: servings })}
 							<br />
 						{/if}
-						<p class={cn({ 'text-xs': $formData.preferredUnit === 'g' })}>
-							{m['foodDiary.oneServing']({ size: $formData.servingSize ?? '' })}
+						<p class={cn({ 'text-xs': unit === 'g' })}>
+							{m['foodDiary.oneServing']({
+								size: $formData.servingSize || `${formatAmount(oneServingG)} g`
+							})}
 						</p>
 					</Form.Description>
 				{/if}

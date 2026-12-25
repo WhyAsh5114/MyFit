@@ -7,6 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatNumber, round } from '#lib/format.js';
 	import { macrosFor } from '#lib/domain/nutrition/portion.js';
+	import { amountOf, gramsFor, servingGrams, unitOf } from '#lib/domain/nutrition/serving.js';
 	import MacrosPieChart from '#lib/components/food/macros-pie-chart.svelte';
 	import { foodDetail } from '#lib/components/food/food-detail.js';
 	import type { RecipeIngredientSchema } from '#lib/features/food-diary/recipe/model/schema.js';
@@ -32,21 +33,16 @@
 	const unitLabel = (unit: 'g' | 'serving') =>
 		unit === 'g' ? m['foodDiary.unitGrams']() : m['foodDiary.unitServing']();
 
-	const servingQuantity = $derived(
-		ingredient.servingSize && ingredient.servingQuantity ? ingredient.servingQuantity : null
-	);
-	const unit = $derived(servingQuantity ? ingredient.preferredUnit : 'g');
-	const shown = $derived(
-		unit === 'serving' && servingQuantity
-			? round(ingredient.quantityG / servingQuantity)
-			: round(ingredient.quantityG)
-	);
+	const hasServing = $derived(servingGrams(ingredient) !== null);
+	const shown = $derived(round(amountOf(ingredient)));
 
 	function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
 		const value = e.currentTarget.valueAsNumber;
 		const amount = Number.isFinite(value) && value > 0 ? value : 0;
-		const quantityG = unit === 'serving' && servingQuantity ? amount * servingQuantity : amount;
-		onchange({ quantityG, preferredUnit: ingredient.preferredUnit });
+		onchange({
+			quantityG: gramsFor(ingredient, amount),
+			preferredUnit: ingredient.preferredUnit
+		});
 	}
 </script>
 
@@ -111,7 +107,7 @@
 				}}
 			/>
 			<InputGroup.Addon align="inline-end">
-				{#if servingQuantity}
+				{#if hasServing}
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
@@ -121,7 +117,7 @@
 									class="pe-1.5! text-xs"
 									aria-label={m['foodDiary.metrics.unit']()}
 								>
-									{unitLabel(unit)}
+									{unitLabel(unitOf(ingredient))}
 									<ChevronDownIcon class="size-3" />
 								</InputGroup.Button>
 							{/snippet}

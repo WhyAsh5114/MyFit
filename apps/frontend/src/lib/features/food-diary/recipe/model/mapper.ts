@@ -1,5 +1,6 @@
 import type { NewRow, Row } from '@myfit/shared/client';
 import type { NutritionData } from '@myfit/shared/nutrition';
+import { defaultPortion } from '#lib/domain/nutrition/serving.js';
 import type { FoodEntryFormSchema } from '../../food-entry/model/schema.js';
 import { recipeIngredientSchema, type RecipeIngredientSchema } from './schema.js';
 
@@ -11,15 +12,8 @@ export const foodEntryToIngredient = (entry: Row<'FoodEntry'>): RecipeIngredient
 	recipeIngredientSchema.parse({ ...entry, id: crypto.randomUUID() });
 
 /** A food from the food database as a new ingredient: one serving when it has one, else 100 g. */
-export function nutritionDataToIngredient(food: NutritionData): RecipeIngredientSchema {
-	const serving = food.servingSize && food.servingQuantity !== null;
-	return recipeIngredientSchema.parse({
-		...food,
-		id: crypto.randomUUID(),
-		quantityG: serving ? food.servingQuantity : 100,
-		preferredUnit: serving ? 'serving' : 'g'
-	});
-}
+export const nutritionDataToIngredient = (food: NutritionData): RecipeIngredientSchema =>
+	recipeIngredientSchema.parse({ ...food, ...defaultPortion(food), id: crypto.randomUUID() });
 
 /** A stored ingredient as the row to write under `recipeId`. */
 export const ingredientToRow = (

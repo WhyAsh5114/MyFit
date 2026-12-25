@@ -69,4 +69,11 @@ describe('nutritionDataToIngredient', () => {
 			nutritionDataToIngredient({ ...food, servingSize: null, servingQuantity: null })
 		).toMatchObject({ quantityG: 100, preferredUnit: 'g' });
 	});
+
+	it('starts at 100 g when the serving weighs 0 g', () => {
+		expect(nutritionDataToIngredient({ ...food, servingQuantity: 0 })).toMatchObject({
+			quantityG: 100,
+			preferredUnit: 'g'
+		});
+	});
 });

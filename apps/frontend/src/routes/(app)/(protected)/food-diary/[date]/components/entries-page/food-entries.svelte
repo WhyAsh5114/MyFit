@@ -2,6 +2,8 @@
 	import { formatAmount, formatNumber, round } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
+	import { servingName } from '#lib/components/food/food-detail.js';
+	import { servingGrams } from '#lib/domain/nutrition/serving.js';
 	import { PlusIcon } from '@lucide/svelte';
 	import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
 	import * as Item from '#lib/components/ui/item/index.js';
@@ -120,15 +122,13 @@
 										</p>
 									</Item.Title>
 									<Item.Description class="flex w-full text-xs tabular-nums">
-										{#if foodEntry.servingQuantity && foodEntry.servingSize}
-											{@const calculatedQuantity = round(
-												foodEntry.quantityG / foodEntry.servingQuantity,
-												2
-											)}
+										{@const grams = servingGrams(foodEntry)}
+										{#if grams !== null}
+											{@const calculatedQuantity = round(foodEntry.quantityG / grams)}
 											{#if calculatedQuantity !== 1}
 												{calculatedQuantity} •
 											{/if}
-											{foodEntry.servingSize}
+											{servingName(foodEntry)}
 										{:else}
 											{formatAmount(foodEntry.quantityG)} g
 										{/if}

@@ -1,7 +1,9 @@
 import type { Row } from '@myfit/shared/client';
 import type { NutritionData } from '@myfit/shared/nutrition';
 import { forQuantity } from '#lib/domain/nutrition/portion.js';
-import { formatAmount, formatNumber } from '#lib/format.js';
+import { amountOf, defaultPortion, unitOf } from '#lib/domain/nutrition/serving.js';
+import { formatAmount, formatNumber, round } from '#lib/format.js';
+import { m } from '#lib/paraglide/messages.js';
 
 /** The fields of a logged entry that its one-line summary reads. */
 export type FoodDetailEntry = Pick<
@@ -13,16 +15,20 @@ export type FoodDetailEntry = Pick<
 /** Joins a number to its unit so a line never wraps between them. */
 const NBSP = '\u00a0';
 
+/** What one serving of a food is called: its own name, such as "1 slice", or just "serving". */
+export const servingName = ({ servingSize }: Pick<FoodDetailEntry, 'servingSize'>) =>
+	servingSize || m['foodDiary.unitServing']();
+
 /**
  * One line for a food in the user's history: kcal and amount at its last quantity, then the brand.
  * The numbers come first because the row clamps the line, and a long brand list must not hide them.
  */
 export function foodDetail(entry: FoodDetailEntry) {
-	const { brands, energyKcal_100g, quantityG, preferredUnit, servingQuantity, servingSize } = entry;
+	const { brands, energyKcal_100g, quantityG } = entry;
 	const kcal = formatNumber(forQuantity(energyKcal_100g, quantityG));
 	const amount =
-		preferredUnit === 'serving' && servingQuantity && servingSize
-			? `${Math.round((quantityG / servingQuantity) * 10) / 10} × ${servingSize}`
+		unitOf(entry) === 'serving'
+			? `${round(amountOf(entry), 1)} × ${servingName(entry)}`
 			: `${formatAmount(quantityG)}${NBSP}g`;
 	return [`${kcal}${NBSP}kcal`, amount, brands].filter(Boolean).join(' · ');
 }
@@ -31,13 +37,11 @@ export function foodDetail(entry: FoodDetailEntry) {
 export function databaseFoodDetail(
 	food: Pick<NutritionData, 'brands' | 'energyKcal_100g' | 'servingQuantity' | 'servingSize'>
 ) {
-	const serving = food.servingSize && food.servingQuantity;
-	const kcal = serving
-		? forQuantity(food.energyKcal_100g, food.servingQuantity ?? 0)
-		: food.energyKcal_100g;
+	const { quantityG, preferredUnit } = defaultPortion(food);
+	const kcal = forQuantity(food.energyKcal_100g, quantityG);
 	return [
 		`${formatNumber(kcal)}${NBSP}kcal`,
-		serving ? food.servingSize : `100${NBSP}g`,
+		preferredUnit === 'serving' ? servingName(food) : `${quantityG}${NBSP}g`,
 		food.brands
 	]
 		.filter(Boolean)

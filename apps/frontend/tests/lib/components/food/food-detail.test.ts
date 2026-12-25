@@ -54,6 +54,16 @@ describe('foodDetail', () => {
 		).toBe(`180${NBSP}kcal · 3 × slice`);
 	});
 
+	it('says "serving" when the serving has a weight but no name', () => {
+		const servings = { quantityG: 90, preferredUnit: 'serving', servingQuantity: 30 } as const;
+		expect(foodDetail(entry({ ...servings, servingSize: null }))).toBe(
+			`180${NBSP}kcal · 3 × serving`
+		);
+		expect(foodDetail(entry({ ...servings, servingSize: '' }))).toBe(
+			`180${NBSP}kcal · 3 × serving`
+		);
+	});
+
 	it('falls back to grams when the serving is unknown', () => {
 		expect(foodDetail(entry({ preferredUnit: 'serving' }))).toBe(`100${NBSP}kcal · 50${NBSP}g`);
 	});
@@ -64,6 +74,12 @@ describe('databaseFoodDetail', () => {
 
 	it('gives kcal for one serving when the food has one', () => {
 		expect(databaseFoodDetail(food)).toBe(`94${NBSP}kcal · 1 tbsp · Acme`);
+	});
+
+	it('says "serving" when the serving has a weight but no name', () => {
+		expect(databaseFoodDetail({ ...food, servingSize: null })).toBe(
+			`94${NBSP}kcal · serving · Acme`
+		);
 	});
 
 	it('gives kcal per 100 g when the food has no serving', () => {
