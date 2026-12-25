@@ -11,22 +11,22 @@
 	import { useCreateFoodEntries } from '#lib/features/food-diary/food-entry/mutations/create-many.js';
 	import { recipeToFoodEntries } from '#lib/features/food-diary/recipe/model/mapper.js';
 	import { recipeDetail } from '#lib/features/food-diary/recipe/recipe-detail.js';
-	import type { PageData } from '../$types';
+	import type { MealTime } from '#lib/domain/food-history/rank.js';
+	import type { Row } from '@myfit/shared/client';
 
-	type Recipe = PageData['recipes'][number];
+	type Recipe = Row<'Recipe'> & { ingredients: Row<'RecipeIngredient'>[] };
 
 	type Props = {
 		recipes: Recipe[];
-		mealTimes: PageData['history']['mealTimes'];
-		meals: PageData['meals'];
+		mealTimes: MealTime[];
+		meals: Row<'Meal'>[];
 		/** The meal filter's meal, which wins over the time of day. */
 		mealFilterId: string | null;
-		/** The page's search params, carried to the recipe's page. */
-		params: SvelteURLSearchParams;
-		date: string | undefined;
+		/** The diary day (`YYYY-MM-DD`) a recipe is logged on. */
+		date: string;
 		ownerId: string;
 	};
-	let { recipes, mealTimes, meals, mealFilterId, params, date, ownerId }: Props = $props();
+	let { recipes, mealTimes, meals, mealFilterId, date, ownerId }: Props = $props();
 
 	const activeMealIds = $derived(new Set(meals.map((meal) => meal.id)));
 
@@ -34,9 +34,9 @@
 	const mealId = $derived(mealFilterId ?? usualMealAt(mealTimes, activeMealIds, momentOnDay(date)));
 
 	const recipeHref = (recipe: Recipe) => {
-		const query = new SvelteURLSearchParams(params);
+		const query = new SvelteURLSearchParams({ date });
 		if (mealId) query.set('meal-id', mealId);
-		return resolve(`food-diary/${date}/add-food/recipes/${recipe.id}?${query.toString()}`);
+		return resolve(`food-diary/recipes/${recipe.id}?${query.toString()}`);
 	};
 
 	const createFoodEntries = useCreateFoodEntries();
@@ -71,9 +71,9 @@
 	}
 </script>
 
-<h2 class="text-sm font-medium text-muted-foreground">{m['foodDiary.recipesTitle']()}</h2>
 {#each recipes as recipe (recipe.id)}
 	<FoodRow
+		id={recipe.id}
 		name={recipe.name}
 		detail={recipeDetail(recipe.ingredients)}
 		href={recipeHref(recipe)}

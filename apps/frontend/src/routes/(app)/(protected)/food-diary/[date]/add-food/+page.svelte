@@ -1,7 +1,15 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Label from '#lib/components/ui/label/label.svelte';
-	import { ChevronDownIcon, CirclePlusIcon, ScanBarcodeIcon, SearchIcon } from '@lucide/svelte';
+	import {
+		ChevronDownIcon,
+		ChevronRightIcon,
+		CirclePlusIcon,
+		PlusIcon,
+		SaladIcon,
+		ScanBarcodeIcon,
+		SearchIcon
+	} from '@lucide/svelte';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Debounced } from 'runed';
 	import { resolve } from '$app/paths';
@@ -11,11 +19,12 @@
 	import FoodRow from '#lib/components/food/food-row.svelte';
 	import { databaseFoodDetail } from '#lib/components/food/food-detail.js';
 	import YourFoods from './components/your-foods.svelte';
-	import YourRecipes from './components/your-recipes.svelte';
+	import RecipeRows from '#lib/components/food/recipe-rows.svelte';
 	import { goto } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import posthog from 'posthog-js';
+	import * as Item from '#lib/components/ui/item/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { matchesHistorySearch, rankRecipes } from '#lib/domain/food-history/rank.js';
@@ -37,7 +46,7 @@
 	const HISTORY_ROWS = 50;
 	/** Matches of your foods above the database while typing, so its results stay in view. */
 	const HISTORY_MATCHES = 3;
-	/** Recipes above your foods, most used first. More are reached by searching, as with your foods. */
+	/** Recipes above your foods, most used first. The rest are on All recipes. */
 	const RECIPE_ROWS = 5;
 	/** Matches of your recipes while typing. */
 	const RECIPE_MATCHES = 3;
@@ -62,6 +71,14 @@
 
 	const foodHref = (id: string) =>
 		resolve(`food-diary/${page.params.date}/add-food/${id}?${params.toString()}`);
+
+	/** All recipes, or a page under it, for logging on this day and in this meal. */
+	const recipesHref = (path: '' | '/new' = '') => {
+		const query = new SvelteURLSearchParams({ date: data.date });
+		const mealId = params.get('meal-id');
+		if (mealId) query.set('meal-id', mealId);
+		return resolve(`food-diary/recipes${path}?${query.toString()}`);
+	};
 
 	// The search the page opened with isn't a new search, so it isn't tracked.
 	let trackedQuery = page.url.searchParams.get('search')?.trim() ?? '';
@@ -89,6 +106,14 @@
 		});
 	});
 </script>
+
+{#snippet recipesHeading(href: string, label: string, Icon: typeof PlusIcon)}
+	<div class="flex items-center justify-between">
+		<h2 class="text-sm font-medium text-muted-foreground">{m['foodDiary.recipesTitle']()}</h2>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the callers -->
+		<Button variant="ghost" size="sm" {href}>{label}<Icon /></Button>
+	</div>
+{/snippet}
 
 <div class="grid grid-cols-2 gap-2">
 	<Label class="col-span-2 flex flex-col items-start">
@@ -141,17 +166,24 @@
 
 <ScrollArea type="scroll" class="min-h-0 grow basis-0" viewportClass="*:flex *:flex-col *:gap-2">
 	{#if recipes.length > 0}
-		<YourRecipes
+		{@render recipesHeading(recipesHref(), m['foodDiary.recipes.all'](), ChevronRightIcon)}
+		<RecipeRows
 			{recipes}
 			mealTimes={data.history.mealTimes}
 			meals={data.meals}
 			mealFilterId={searchParamMeal?.id ?? null}
-			{params}
-			date={page.params.date}
+			date={data.date}
 			ownerId={data.ownerId}
 		/>
 	{/if}
 	{#if yourFoods.length > 0}
+		{#if typed.length === 0 && data.recipes.length === 0}
+			{@render recipesHeading(recipesHref('/new'), m['foodDiary.recipes.create'](), PlusIcon)}
+			<Item.Root variant="outline" class="flex-nowrap border-dashed text-muted-foreground">
+				<SaladIcon class="size-4 shrink-0" />
+				{m['foodDiary.recipesDescription']()}
+			</Item.Root>
+		{/if}
 		<YourFoods
 			foods={yourFoods}
 			mealTimes={data.history.mealTimes}

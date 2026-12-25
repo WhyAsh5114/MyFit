@@ -5,7 +5,7 @@ summary: Save foods you eat together and log them in one tap.
 
 ## Save a recipe
 
-1. Open {{diary}}, tap {{editGoal}}, then {{recipes}}, then {{create}}.
+1. In the diary, tap a meal to open {{addFood}}. Beside {{recipes}}, tap {{create}}. If you already have recipes, tap {{allRecipes}} first.
 2. Name the recipe and tap {{addFoods}}. Tap + on each food, then close the sheet.
 3. Tap a food in the list to change its amount.
 4. Tap {{saveRecipe}}.
@@ -18,4 +18,4 @@ If you ate more or less than one portion, tap the recipe's name and set the port
 
 ## Change or delete a recipe
 
-Open {{recipes}} and tap the recipe. What you logged from it earlier stays the same.
+In {{addFood}}, tap {{allRecipes}}, then the recipe, then the pencil. What you logged from it earlier stays the same.

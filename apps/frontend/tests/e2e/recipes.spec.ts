@@ -67,6 +67,22 @@ async function logFood(page: Page, food: typeof yogurt) {
 	await page.getByText('Logged').waitFor();
 }
 
+/** All recipes. Without a day in the link, recipes are logged today. */
+const recipesPath = '/food-diary/recipes';
+const ON_RECIPES = /food-diary\/recipes(\?.*)?$/;
+
+/** A recipe's row, in Add food or on All recipes. It opens the recipe to log it. */
+const recipeRow = (page: Page, name: string) =>
+	page.getByRole('link', { name: new RegExp(`^${name}`) });
+
+/** Opens a recipe's editor from All recipes: its row, then the pencil. */
+async function editRecipe(page: Page, name: string) {
+	await page.goto(recipesPath);
+	await recipeRow(page, name).click();
+	await page.getByRole('link', { name: 'Edit recipe' }).click();
+	await expect(page).toHaveURL(/\/edit(\?.*)?$/);
+}
+
 /**
  * The recipe page's sheet of foods: opens it, runs `pick` with the sheet, and closes it with Done.
  * The recipe behind it names its own buttons the same, so picks look inside the sheet.
@@ -90,10 +106,11 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 	await logFood(page, oats);
 
 	// ---- create
-	await page.goto('/food-diary/goals/recipes');
-	await expect(page.getByText('No recipes')).toBeVisible();
+	// Without recipes, Add food says what they are and offers the first one.
+	await page.goto(`/food-diary/${day()}/add-food`);
+	await expect(page.getByText('Foods you eat together, logged in one tap')).toBeVisible();
 	await page.getByRole('link', { name: 'Create' }).click();
-	await expect(page).toHaveURL(/goals\/recipes\/new$/);
+	await expect(page).toHaveURL(/food-diary\/recipes\/new(\?.*)?$/);
 
 	// An empty recipe can't be saved.
 	await page.getByRole('button', { name: 'Save recipe' }).click();
@@ -143,9 +160,10 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 
 	await page.getByLabel('Name').fill('Overnight oats');
 	await page.getByRole('button', { name: 'Save recipe' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
-	const recipeRow = (name: string) => page.getByRole('link', { name: new RegExp(`^${name}`) });
-	await expect(recipeRow('Overnight oats')).toContainText(/394\skcal · Rolled oats, Greek yogurt/);
+	await expect(page).toHaveURL(ON_RECIPES);
+	await expect(recipeRow(page, 'Overnight oats')).toContainText(
+		/394\skcal · Rolled oats, Greek yogurt/
+	);
 
 	// Names are unique per user.
 	await page.getByRole('link', { name: 'Create' }).click();
@@ -155,19 +173,18 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 	await page.getByLabel('Name').fill('Overnight oats');
 	await page.getByRole('button', { name: 'Save recipe' }).click();
 	await expect(page.getByText('You already have a recipe with this name')).toBeVisible();
-	await expect(page).toHaveURL(/goals\/recipes\/new$/);
+	await expect(page).toHaveURL(/food-diary\/recipes\/new(\?.*)?$/);
 
 	// ---- edit: rename, and 100 g of oats is 370 kcal
-	await page.goto('/food-diary/goals/recipes');
-	await recipeRow('Overnight oats').click();
+	await editRecipe(page, 'Overnight oats');
 	await expect(food('Rolled oats')).toContainText(/80\sg/);
 	await page.getByLabel('Name').fill('Oats bowl');
 	await food('Rolled oats').click();
 	await page.getByLabel('Amount of Rolled oats').fill('100');
 	await page.getByRole('button', { name: 'Save recipe' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
-	await expect(recipeRow('Oats bowl')).toContainText(/468\skcal/);
-	await expect(recipeRow('Overnight oats')).toHaveCount(0);
+	await expect(page).toHaveURL(ON_RECIPES);
+	await expect(recipeRow(page, 'Oats bowl')).toContainText(/468\skcal/);
+	await expect(recipeRow(page, 'Overnight oats')).toHaveCount(0);
 
 	// ---- log in one tap: each food becomes its own entry at its saved amount
 	await page.goto(`/food-diary/${day(1)}/add-food`);
@@ -182,8 +199,8 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 
 	// ---- log with portions: one and a half of everything
 	await page.goto(`/food-diary/${day(2)}/add-food`);
-	await recipeRow('Oats bowl').click();
-	await expect(page).toHaveURL(/add-food\/recipes\//);
+	await recipeRow(page, 'Oats bowl').click();
+	await expect(page).toHaveURL(/food-diary\/recipes\//);
 	await page.getByRole('button', { name: 'Half a portion more' }).click();
 	await expect(page.getByLabel('Portions')).toHaveValue('1.5');
 	await page.getByRole('button', { name: 'Log foods' }).click();
@@ -199,31 +216,29 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 	await expect(page).toHaveURL(new RegExp(`/food-diary/${day(2)}$`));
 	await expect(page.getByText('120 g')).toBeVisible();
 
-	await page.goto('/food-diary/goals/recipes');
-	await recipeRow('Oats bowl').click();
+	await editRecipe(page, 'Oats bowl');
 	await expect(food('Rolled oats')).toContainText(/100\sg/);
 
 	// ...and changing the recipe leaves logged entries alone.
 	await food('Rolled oats').click();
 	await page.getByLabel('Amount of Rolled oats').fill('50');
 	await page.getByRole('button', { name: 'Save recipe' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
+	await expect(page).toHaveURL(ON_RECIPES);
 	await page.goto(`/food-diary/${day(1)}`);
 	await expect(page.getByText('100 g')).toBeVisible();
 
 	// ---- delete, undo, delete again
-	await page.goto('/food-diary/goals/recipes');
-	await recipeRow('Oats bowl').click();
+	await editRecipe(page, 'Oats bowl');
 	await page.getByRole('button', { name: 'Delete' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
+	await expect(page).toHaveURL(ON_RECIPES);
 	await expect(page.getByText('Recipe deleted')).toBeVisible();
-	await expect(recipeRow('Oats bowl')).toHaveCount(0);
+	await expect(recipeRow(page, 'Oats bowl')).toHaveCount(0);
 	await page.getByRole('button', { name: 'Undo' }).click();
-	await expect(recipeRow('Oats bowl')).toBeVisible();
+	await expect(recipeRow(page, 'Oats bowl')).toBeVisible();
 
-	await recipeRow('Oats bowl').click();
+	await editRecipe(page, 'Oats bowl');
 	await page.getByRole('button', { name: 'Delete' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
+	await expect(page).toHaveURL(ON_RECIPES);
 	await expect(page.getByText('No recipes')).toBeVisible();
 
 	// The entries logged from it stay in the diary.
@@ -232,8 +247,41 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 	await expect(page.getByText('Rolled oats')).toBeVisible();
 	await page.goto(`/food-diary/${day(1)}/add-food`);
 	await expect(page.getByText('Your foods')).toBeVisible();
-	await expect(page.getByText('Recipes', { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'All recipes' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Create' })).toBeVisible();
 	expect(errors).toEqual([]);
+});
+
+test('a recipe logged from All recipes goes in the meal that was opened', async ({ page }) => {
+	await signUp(page);
+	await logFood(page, yogurt);
+	await page.goto(`/food-diary/${day(1)}`);
+	await page.getByRole('link', { name: /Dinner/ }).click();
+
+	// The meal is kept through creating the recipe and back to the list.
+	await page.getByRole('link', { name: 'Create' }).click();
+	await pickFoods(page, (sheet) =>
+		sheet.getByRole('button', { name: 'Add Greek yogurt to the recipe' }).click()
+	);
+	await page.getByLabel('Name').fill('Yogurt bowl');
+	await page.getByRole('button', { name: 'Save recipe' }).click();
+	await expect(page).toHaveURL(ON_RECIPES);
+	await page.getByRole('button', { name: 'Log Yogurt bowl' }).click();
+	await expect(page).toHaveURL(new RegExp(`/food-diary/${day(1)}$`));
+	await page.getByRole('link', { name: /^Greek yogurt/ }).click();
+	await expect(page.getByRole('combobox')).toHaveText('Dinner');
+
+	// The link from Add food keeps the day and meal, and so do the breadcrumbs.
+	await page.goto(`/food-diary/${day(1)}`);
+	await page.getByRole('link', { name: /^Dinner/ }).click();
+	await page.getByRole('link', { name: 'All recipes' }).click();
+	await expect(page).toHaveURL(/food-diary\/recipes\?date=.+&meal-id=.+/);
+	await recipeRow(page, 'Yogurt bowl').click();
+	const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+	await expect(trail.getByRole('listitem')).toHaveText([/Food diary/, /Recipes/, /Yogurt bowl/]);
+	await trail.getByRole('link', { name: 'Recipes' }).click();
+	await page.getByRole('button', { name: 'Log Yogurt bowl' }).click();
+	await expect(page).toHaveURL(new RegExp(`/food-diary/${day(1)}$`));
 });
 
 test('a recipe deleted after it was logged reaches another device, and its entries stay', async ({
@@ -244,13 +292,13 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 	const email = await signUp(page);
 	await logFood(page, yogurt);
 
-	await page.goto('/food-diary/goals/recipes/new');
+	await page.goto(`${recipesPath}/new`);
 	await pickFoods(page, (sheet) =>
 		sheet.getByRole('button', { name: 'Add Greek yogurt to the recipe' }).click()
 	);
 	await page.getByLabel('Name').fill('Yogurt bowl');
 	await page.getByRole('button', { name: 'Save recipe' }).click();
-	await expect(page).toHaveURL(/goals\/recipes$/);
+	await expect(page).toHaveURL(ON_RECIPES);
 
 	await page.goto(`/food-diary/${day(1)}/add-food`);
 	await page.getByRole('button', { name: 'Log Yogurt bowl' }).click();
@@ -259,8 +307,7 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 
 	// The server refuses to delete a recipe an entry still points at, so this checks that the
 	// entry is unlinked first.
-	await page.goto('/food-diary/goals/recipes');
-	await page.getByRole('link', { name: /^Yogurt bowl/ }).click();
+	await editRecipe(page, 'Yogurt bowl');
 	await page.getByRole('button', { name: 'Delete' }).click();
 	await expect(page.getByText('No recipes')).toBeVisible();
 
@@ -271,7 +318,7 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 	// The sync worker pushes and pulls every ten seconds.
 	await other.goto(`/food-diary/${day(1)}`);
 	await expect(other.getByText('Greek yogurt')).toBeVisible({ timeout: 60_000 });
-	await other.goto('/food-diary/goals/recipes');
+	await other.goto(recipesPath);
 	await expect(other.getByText('No recipes')).toBeVisible();
 	await first.close();
 	await second.close();

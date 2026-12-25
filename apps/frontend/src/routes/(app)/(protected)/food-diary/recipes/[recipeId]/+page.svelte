@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import * as Empty from '#lib/components/ui/empty/index.js';
@@ -37,7 +36,7 @@
 			portions: form.portions
 		});
 		markRecentChange(...created.map((entry) => entry.id));
-		await goto(resolve(`food-diary/${page.params.date}`));
+		await goto(resolve(`food-diary/${data.date}`));
 	}
 </script>
 
@@ -51,7 +50,7 @@
 			<Empty.Description>{m['foodDiary.recipes.notFoundDescription']()}</Empty.Description>
 		</Empty.Header>
 		<Empty.Content>
-			<Button variant="secondary" href={resolve(`food-diary/${page.params.date}/add-food`)}>
+			<Button variant="secondary" href={resolve(`food-diary/${data.date}/add-food`)}>
 				<SearchIcon />{m['foodDiary.searchForFoods']()}
 			</Button>
 		</Empty.Content>

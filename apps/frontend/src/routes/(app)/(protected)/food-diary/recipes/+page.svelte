@@ -1,18 +1,13 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import * as Item from '#lib/components/ui/item/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
-	import { ChevronRightIcon, CirclePlusIcon, SaladIcon, SearchIcon } from '@lucide/svelte';
+	import { CirclePlusIcon, SaladIcon, SearchIcon } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
-	import { cn } from '#lib/utils.js';
 	import { matchesHistorySearch } from '#lib/domain/food-history/rank.js';
-	import { recipeDetail } from '#lib/features/food-diary/recipe/recipe-detail.js';
-	import {
-		isRecentChange,
-		revealIfRecent
-	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
+	import RecipeRows from '#lib/components/food/recipe-rows.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -37,7 +32,7 @@
 			<SearchIcon />
 		</InputGroup.Addon>
 	</InputGroup.Root>
-	<Button class="h-11" href={resolve('food-diary/goals/recipes/new')}>
+	<Button class="h-11" href={resolve(`food-diary/recipes/new?${page.url.searchParams.toString()}`)}>
 		{m['foodDiary.recipes.create']()}
 		<CirclePlusIcon />
 	</Button>
@@ -59,32 +54,13 @@
 		{m['foodDiary.recipes.noMatches']()}
 	</p>
 {:else}
-	<div class="flex flex-col rounded-lg border shadow-sm">
-		{#each recipes as recipe (recipe.id)}
-			<Item.Root
-				class={cn(
-					'rounded-none border-0 bg-card py-3 not-last:border-b first:rounded-t-lg last:rounded-b-lg',
-					{
-						'animate-highlight': isRecentChange(recipe.id)
-					}
-				)}
-			>
-				{#snippet child({ props })}
-					<a
-						href={resolve(`food-diary/goals/recipes/${recipe.id}`)}
-						{...props}
-						{@attach revealIfRecent(recipe.id)}
-					>
-						<Item.Content class="min-w-0">
-							<Item.Title class="block! w-full! min-w-0 truncate">{recipe.name}</Item.Title>
-							<Item.Description class="truncate tabular-nums">
-								{recipeDetail(recipe.ingredients)}
-							</Item.Description>
-						</Item.Content>
-						<ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" />
-					</a>
-				{/snippet}
-			</Item.Root>
-		{/each}
-	</div>
+	<RecipeRows
+		{recipes}
+		mealTimes={data.history.mealTimes}
+		meals={data.meals}
+		mealFilterId={data.meals.find((meal) => meal.id === page.url.searchParams.get('meal-id'))?.id ??
+			null}
+		date={data.date}
+		ownerId={data.ownerId}
+	/>
 {/if}

@@ -4,12 +4,12 @@ import { getRecipes } from '#lib/features/food-diary/recipe/queries/get.js';
 import type { PageLoad } from './$types';
 
 // The search text is filtered in the page, so typing never reruns this load.
-export const load: PageLoad = async ({ depends, parent }) => {
+export const load: PageLoad = async ({ params, depends, parent }) => {
 	const { ownerId } = await parent();
 	const [meals, history, recipes] = await Promise.all([
 		getMeals(depends, ownerId),
 		getFoodHistory(depends, ownerId),
 		getRecipes(depends, ownerId)
 	]);
-	return { meals, history, recipes };
+	return { date: params.date, meals, history, recipes };
 };

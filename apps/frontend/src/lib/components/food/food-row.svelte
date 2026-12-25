@@ -3,8 +3,15 @@
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { CheckIcon, PlusIcon } from '@lucide/svelte';
+	import { cn } from '#lib/utils.js';
+	import {
+		isRecentChange,
+		revealIfRecent
+	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
 
 	type Props = {
+		/** The row's record, so the row shows itself after that record is created or changed. */
+		id?: string;
 		name: string;
 		detail: string;
 		/** The food's page, to change the amount first. Without it, the + is the row's only action. */
@@ -19,7 +26,16 @@
 		 */
 		selected?: boolean;
 	};
-	let { name, detail, href, action, pending = false, disabled = false, selected }: Props = $props();
+	let {
+		id,
+		name,
+		detail,
+		href,
+		action,
+		pending = false,
+		disabled = false,
+		selected
+	}: Props = $props();
 </script>
 
 {#snippet text()}
@@ -32,7 +48,11 @@
 	A sheet or drawer is the card's colour, so there the row needs a border to stand apart.
 -->
 <Item.Root
-	class="flex-nowrap gap-2 bg-card py-2 ps-3 pe-2 shadow-sm in-data-[slot=drawer-content]:border-border in-data-[slot=sheet-content]:border-border"
+	class={cn(
+		'flex-nowrap gap-2 bg-card py-2 ps-3 pe-2 shadow-sm in-data-[slot=drawer-content]:border-border in-data-[slot=sheet-content]:border-border',
+		{ 'animate-highlight': id && isRecentChange(id) }
+	)}
+	{@attach id ? revealIfRecent(id) : undefined}
 >
 	{#if href}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass a resolved href -->

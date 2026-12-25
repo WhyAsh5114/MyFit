@@ -1,14 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import {
-		RulerIcon,
-		FlameIcon,
-		TargetIcon,
-		ChevronRightIcon,
-		SaladIcon,
-		ClockIcon
-	} from '@lucide/svelte';
+	import { RulerIcon, FlameIcon, TargetIcon, ChevronRightIcon, ClockIcon } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 	import { isRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
@@ -41,13 +34,6 @@
 			href: 'food-diary/goals/meals',
 			id: 'meals',
 			icon: ClockIcon
-		},
-		{
-			title: m['foodDiary.recipesTitle'](),
-			description: m['foodDiary.recipesDescription'](),
-			href: 'food-diary/goals/recipes',
-			id: 'recipes',
-			icon: SaladIcon
 		}
 	] as const;
 </script>

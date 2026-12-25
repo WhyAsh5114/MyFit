@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -20,7 +21,7 @@
 		await saveRecipe.mutateAsync({ recipe, userId: data.ownerId });
 		posthog.capture('recipe_created', { food_count: recipe.ingredients.length });
 		markRecentChange(recipe.id);
-		await goto(resolve('food-diary/goals/recipes'));
+		await goto(resolve(`food-diary/recipes?${page.url.searchParams.toString()}`));
 	}
 </script>
 

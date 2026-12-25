@@ -20,6 +20,7 @@
 	import type { Snippet } from 'svelte';
 	import type { Row } from '@myfit/shared/client';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { foodDetail } from '#lib/components/food/food-detail.js';
@@ -74,7 +75,7 @@
 				<Button
 					variant="secondary"
 					size="icon"
-					href={resolve(`food-diary/goals/recipes/${recipe.id}`)}
+					href={resolve(`food-diary/recipes/${recipe.id}/edit?${page.url.searchParams.toString()}`)}
 					aria-label={m['foodDiary.recipes.edit']()}
 				>
 					<SquarePenIcon />

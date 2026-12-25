@@ -79,6 +79,7 @@ export const PLACEHOLDERS = {
 	absolute: m['foodDiary.targets.absolute'],
 	recipes: m['foodDiary.recipesTitle'],
 	create: m['foodDiary.recipes.create'],
+	allRecipes: m['foodDiary.recipes.all'],
 	addFoods: m['foodDiary.recipes.addFoods'],
 	saveRecipe: m['foodDiary.recipes.save'],
 	chat: m['nav.chat'],

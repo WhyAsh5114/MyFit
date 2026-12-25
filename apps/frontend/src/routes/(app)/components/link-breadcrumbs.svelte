@@ -9,7 +9,7 @@
 
 	type Item = {
 		label: string;
-		href?: string;
+		href: string;
 	};
 
 	/** Each route segment's name in the app's language. */
@@ -33,6 +33,7 @@
 		metrics: m['breadcrumb.metrics'],
 		recipes: m['breadcrumb.recipes'],
 		new: m['breadcrumb.new'],
+		edit: m['breadcrumb.edit'],
 		'add-food': m['breadcrumb.addFood'],
 		manual: m['breadcrumb.manual'],
 		scan: m['breadcrumb.scan'],
@@ -48,7 +49,8 @@
 		'terms-of-service': m['breadcrumb.termsOfService']
 	};
 
-	function pathnameToItems(pathname: string): Item[] {
+	/** `recipeName` names the recipe's crumb. `search` stays on the recipe crumbs: it holds the day to log on. */
+	function pathnameToItems(pathname: string, search: string, recipeName?: string): Item[] {
 		const parts = pathname.split('/').filter((part) => part !== '');
 
 		return (
@@ -56,7 +58,8 @@
 				// A chat is named by its picker below the header, not by its id.
 				.filter((part, index) => !(parts[0] === 'chat' && index > 0))
 				.map((part, index) => {
-					const fullPath = `/${parts.slice(0, index + 1).join('/')}`;
+					const inRecipes = parts[0] === 'food-diary' && parts[1] === 'recipes' && index > 0;
+					const fullPath = `/${parts.slice(0, index + 1).join('/')}${inRecipes ? search : ''}`;
 					const named = SEGMENT_LABELS[part];
 					if (named) return { label: named(), href: fullPath };
 
@@ -73,7 +76,7 @@
 					try {
 						z.uuid().parse(part);
 						return {
-							label: m['breadcrumb.item'](),
+							label: (inRecipes && recipeName) || m['breadcrumb.item'](),
 							href: fullPath
 						};
 					} catch {
@@ -91,7 +94,7 @@
 		);
 	}
 
-	let items = $derived(pathnameToItems(page.url.pathname));
+	let items = $derived(pathnameToItems(page.url.pathname, page.url.search, page.data.recipe?.name));
 </script>
 
 <!-- The current page is the last crumb, so keep the end of a long trail in view. The right padding
@@ -108,7 +111,7 @@
 >
 	<Breadcrumb.Root>
 		<Breadcrumb.List class="flex-nowrap">
-			{#each items as item, idx (item.label)}
+			{#each items as item, idx (item.href)}
 				<Breadcrumb.Item class="whitespace-nowrap">
 					<Breadcrumb.Link href={item.href}>
 						{item.label}

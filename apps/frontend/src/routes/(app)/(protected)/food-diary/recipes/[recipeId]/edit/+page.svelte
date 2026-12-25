@@ -17,10 +17,13 @@
 		recipeIngredientSchema,
 		type RecipeFormSchema
 	} from '#lib/features/food-diary/recipe/model/schema.js';
-	import RecipeForm from '../components/recipe-form.svelte';
+	import RecipeForm from '../../components/recipe-form.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	/** All recipes, with the day and meal the user is adding to. */
+	const recipesHref = $derived(resolve(`food-diary/recipes?${page.url.searchParams.toString()}`));
 
 	const saveRecipe = useSaveRecipe();
 	const deleteRecipe = useDeleteRecipe();
@@ -37,7 +40,7 @@
 		await saveRecipe.mutateAsync({ recipe, userId: data.ownerId });
 		posthog.capture('recipe_updated', { food_count: recipe.ingredients.length });
 		markRecentChange(recipe.id);
-		await goto(resolve('food-diary/goals/recipes'));
+		await goto(recipesHref);
 	}
 
 	/** Puts the recipe back, with the same id and its logged entries, and highlights it. */
@@ -65,7 +68,7 @@
 				action: { label: m['common.undo'](), onClick: () => void undoDelete(deleted) }
 			});
 		}
-		await goto(resolve('food-diary/goals/recipes'));
+		await goto(recipesHref);
 	}
 </script>
 
@@ -79,7 +82,7 @@
 			<Empty.Description>{m['foodDiary.recipes.notFoundDescription']()}</Empty.Description>
 		</Empty.Header>
 		<Empty.Content>
-			<Button variant="secondary" href={resolve('food-diary/goals/recipes')}>
+			<Button variant="secondary" href={recipesHref}>
 				{m['foodDiary.recipesTitle']()}
 			</Button>
 		</Empty.Content>
