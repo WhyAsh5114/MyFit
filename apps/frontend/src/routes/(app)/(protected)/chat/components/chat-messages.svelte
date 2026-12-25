@@ -44,7 +44,12 @@
 							<Bubble.Root variant="destructive">
 								<Bubble.Content>{m['chat.error']()}</Bubble.Content>
 							</Bubble.Root>
-							<Button class="w-fit" size="sm" variant="outline" onclick={() => chat.regenerate()}>
+							<Button
+								class="w-fit"
+								size="sm"
+								variant="outline"
+								onclick={() => context.session.retry()}
+							>
 								{m['chat.tryAgain']()}
 							</Button>
 						</Message.Content>

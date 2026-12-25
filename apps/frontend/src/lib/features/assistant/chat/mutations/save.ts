@@ -11,16 +11,20 @@ type Variables = {
 	userId: string;
 	chatId: string;
 	messages: MyUIMessage[];
-	/** The stored JSON of each message already saved, by id. Only messages that differ are written. */
+	/**
+	 * The stored JSON of each message already saved, by id. Only messages that differ are written,
+	 * and a saved message the chat no longer has is deleted.
+	 */
 	saved: Map<string, string>;
 	/** A title made for the chat, which replaces the one taken from its first message. */
 	title?: string;
 };
 
 /**
- * Saves a conversation: upserts the chat, then writes only the messages that
- * changed since the last save, so each turn adds a message or two to the outbox instead of the
- * whole conversation. Updates `saved` once the write commits.
+ * Saves a conversation: upserts the chat, deletes the messages it dropped (a failed reply that was
+ * asked for again), then writes only the messages that changed since the last save, so each turn
+ * adds a message or two to the outbox instead of the whole conversation. Updates `saved` once the
+ * write commits.
  */
 export const useSaveChat = () =>
 	useMutation({
@@ -32,7 +36,9 @@ export const useSaveChat = () =>
 					json: JSON.stringify(storedParts(message))
 				}))
 				.filter(({ message, json }) => saved.get(message.id) !== json);
-			if (changed.length === 0 && !title) return { userId, changed: false };
+			const kept = new Set(messages.map((message) => message.id));
+			const dropped = [...saved.keys()].filter((id) => !kept.has(id));
+			if (changed.length === 0 && dropped.length === 0 && !title) return { userId, changed: false };
 
 			const db = await getDb();
 			await db.transaction(['chat', 'chatMessage'], async (tx) => {
@@ -50,6 +56,8 @@ export const useSaveChat = () =>
 					}
 				});
 
+				// First, because a new message can take a dropped one's position, which is unique.
+				for (const id of dropped) await tx.chatMessage.where({ id }).deleteAll();
 				for (const { message, position, json } of changed) {
 					const data = { position, role: message.role, parts: JSON.parse(json) };
 					await tx.chatMessage.upsert({
@@ -59,6 +67,7 @@ export const useSaveChat = () =>
 					});
 				}
 			});
+			for (const id of dropped) saved.delete(id);
 			for (const { message, json } of changed) saved.set(message.id, json);
 			return { userId, changed: true };
 		},

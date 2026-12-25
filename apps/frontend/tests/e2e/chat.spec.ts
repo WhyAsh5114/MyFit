@@ -165,6 +165,66 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 	});
 });
 
+test('trying again after a confirmed entry keeps the entry, so it is not proposed twice', async ({
+	page
+}) => {
+	type Body = { messages: { parts: { type: string; output?: { logged?: boolean } }[] }[] };
+	const bodies: Body[] = [];
+	const text = (delta: string) =>
+		stream(
+			{ type: 'start' },
+			{ type: 'text-start', id: 't' },
+			{ type: 'text-delta', id: 't', delta },
+			{ type: 'text-end', id: 't' },
+			{ type: 'finish' }
+		);
+	const replies = [
+		stream(
+			{ type: 'start' },
+			{ type: 'start-step' },
+			{
+				type: 'tool-input-available',
+				toolCallId: 'call_1',
+				toolName: 'createFoodEntry',
+				input: {
+					name: 'Greek yogurt',
+					quantityG: 150,
+					energyKcal_100g: 65,
+					carbohydratesG_100g: 4,
+					fatG_100g: 0.4,
+					proteinsG_100g: 10
+				}
+			},
+			{ type: 'finish-step' },
+			{ type: 'finish' }
+		),
+		{ status: 500, headers: CORS, body: 'nope' },
+		text('All set.')
+	];
+	await page.route(`${API}/api/chat`, async (route) => {
+		if (route.request().method() === 'OPTIONS')
+			return route.fulfill({ status: 204, headers: CORS });
+		bodies.push(route.request().postDataJSON());
+		await route.fulfill(replies[bodies.length - 1]);
+	});
+
+	await signUp(page);
+	await page.goto('/chat');
+	await page.getByPlaceholder('Tell me what you ate...').fill('I ate yogurt');
+	await page.getByRole('button', { name: 'Send' }).click();
+	await page.getByRole('button', { name: 'Log', exact: true }).click();
+	await page.getByRole('button', { name: 'Try again' }).click();
+
+	await expect(page.getByText('All set.')).toBeVisible();
+	await expect(page.getByText('Logged', { exact: true })).toBeVisible();
+	expect(bodies[2].messages.flatMap((message) => message.parts)).toContainEqual(
+		expect.objectContaining({
+			type: 'tool-createFoodEntry',
+			output: expect.objectContaining({ logged: true })
+		})
+	);
+});
+
 test('the chat logs an activity, reads it back, changes it and deletes it', async ({ page }) => {
 	const today = new Date().toLocaleDateString('en-CA');
 	type Read = { days: { entries: { id: string; name: string; calories: number }[] }[] };

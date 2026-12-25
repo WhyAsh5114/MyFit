@@ -31,7 +31,9 @@ The app sends the user's local date and time and their meal names with each requ
 
 ## Chats are saved locally and synced
 
-`Chat` and `ChatMessage` are ordinary synced models. A message is stored as the AI SDK message, with `parts` as JSON. A `ChatSession` saves after a send, after each tool answer, and when a response finishes. It writes only the messages that changed.
+`Chat` and `ChatMessage` are ordinary synced models. A message is stored as the AI SDK message, with `parts` as JSON. A `ChatSession` saves after a send, after each tool answer, and when a response finishes. It writes only the messages that changed, and deletes one the chat dropped.
+
+When a reply fails, Try again keeps the reply up to its last answered tool call and asks the model to go on from there (`messagesToRetry` in `lib/features/assistant/chat/model.ts`). The app may already have written what the user confirmed, so a model that forgot it would propose it a second time.
 
 A new chat is named by a separate call, `POST /api/chat/title`, which the app makes beside the first message and saves when it returns. If the call fails, the chat keeps the default title.
 

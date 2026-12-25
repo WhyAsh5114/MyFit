@@ -6,7 +6,7 @@ import { createContext } from 'svelte';
 import { PUBLIC_API_URL } from '$app/env/public';
 import type { MyUIMessage, MyUITools } from '@myfit/api';
 import { useSaveChat } from '#lib/features/assistant/chat/mutations/save.js';
-import { storedParts } from '#lib/features/assistant/chat/model.js';
+import { messagesToRetry, storedParts } from '#lib/features/assistant/chat/model.js';
 import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js';
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
 import { findActivitiesToDelete } from '#lib/features/assistant/tools/activity-entry/delete.js';
@@ -141,6 +141,12 @@ export class ChatSession {
 		this.persist();
 		if (isFirst) void this.#requestTitle();
 		return sent;
+	}
+
+	/** Asks for the reply again after it failed, without forgetting what the user already confirmed. */
+	retry() {
+		this.chat.messages = messagesToRetry(this.chat.messages);
+		return this.chat.sendMessage();
 	}
 
 	/** Answers a tool call the app or the user resolves, then saves the answer. */

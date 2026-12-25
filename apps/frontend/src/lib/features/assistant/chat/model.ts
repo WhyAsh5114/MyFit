@@ -1,4 +1,5 @@
 import type { MyUIMessage } from '@myfit/api';
+import { isToolUIPart } from 'ai';
 
 /** The longest title a chat gets from its first message. */
 const TITLE_LENGTH = 60;
@@ -16,6 +17,23 @@ export function chatTitle(messages: MyUIMessage[]): string | null {
 		return text.length > TITLE_LENGTH ? `${text.slice(0, TITLE_LENGTH - 1).trimEnd()}…` : text;
 	}
 	return null;
+}
+
+/**
+ * The messages to send again after a reply failed. A reply is kept up to its last answered tool
+ * call: the user may have confirmed that call and the app written it, so the model must not forget
+ * it and propose it again. What came after it, or a reply without one, is dropped.
+ */
+export function messagesToRetry(messages: MyUIMessage[]): MyUIMessage[] {
+	const last = messages.at(-1);
+	if (last?.role !== 'assistant') return messages;
+	const earlier = messages.slice(0, -1);
+	const answered = last.parts.findLastIndex(
+		(part) =>
+			isToolUIPart(part) && (part.state === 'output-available' || part.state === 'output-error')
+	);
+	if (answered === -1) return earlier;
+	return [...earlier, { ...last, parts: last.parts.slice(0, answered + 1) }];
 }
 
 /**
