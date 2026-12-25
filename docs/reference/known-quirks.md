@@ -12,6 +12,14 @@ Each entry says what you see, what is known, and what to do.
 
 **Do:** leave it alone, and don't report it as a bug. If a user's count is wrong, find out which phone and health app they use first. `Health.queryAggregated` sums a day and is the likely fix.
 
+## Login deletes unsynced data before the new email is verified
+
+**You see:** choosing "Discard and continue" on the login page (`login-form.svelte`) empties the local database, and only then sends the code. If the code never arrives, or the email was mistyped, the other account's unsynced changes are already gone.
+
+**What is known:** the owner accepted this (2026-12-25). It happens only when another account has unsynced changes on the device, and the dialog warns about it before anything is deleted.
+
+**Do:** leave it alone, and don't report it as a bug.
+
 ## `push apply failed` in the e2e and screenshot logs
 
 **You see:** the API prints `push apply failed for event …`, with `duplicate key value violates unique constraint` on `Changelog_outboxEventId_key` or on a primary key such as `ChatMessage_pkey`, while the tests pass.
