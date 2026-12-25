@@ -57,13 +57,14 @@
 	let dynamicDataStatus = $state<'unavailable' | 'granted' | 'denied'>();
 
 	let isSaveButtonDisabled = $derived.by(() => {
+		if (createActivityPreferences.isPending) return true;
 		if (selectedOption === 'Static') {
 			return !staticCalories || staticCalories <= 0;
 		}
 		if (selectedOption === 'Dynamic') {
 			return dynamicDataStatus !== 'granted';
 		}
-		return createActivityPreferences.isPending;
+		return false;
 	});
 
 	/** Persists the selected activity adjustment and returns to the goals page. */
