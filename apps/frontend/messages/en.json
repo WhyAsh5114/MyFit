@@ -325,6 +325,7 @@
 	"chat.updateEntries": "Update {count}",
 	"chat.entriesUpdated": "Updated",
 	"chat.updateEntriesCancelled": "Update cancelled",
+	"chat.updateEntriesFailed": "Couldn't update those entries.",
 	"chat.fieldName": "Name",
 	"chat.fieldTime": "Time",
 	"chat.fieldCalories": "Calories",

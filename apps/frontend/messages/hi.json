@@ -325,6 +325,7 @@
 	"chat.updateEntries": "{count} अपडेट करें",
 	"chat.entriesUpdated": "अपडेट हो गया",
 	"chat.updateEntriesCancelled": "अपडेट रद्द किया गया",
+	"chat.updateEntriesFailed": "वे एंट्री अपडेट नहीं हो सकीं।",
 	"chat.fieldName": "नाम",
 	"chat.fieldTime": "समय",
 	"chat.fieldCalories": "कैलोरी",

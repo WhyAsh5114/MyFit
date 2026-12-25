@@ -65,7 +65,7 @@
 		finding: m['chat.findingEntries'](),
 		cancelled: m['chat.updateEntriesCancelled'](),
 		notFound: m['chat.noEntriesFound'](),
-		failed: m['chat.deleteEntriesFailed']()
+		failed: m['chat.updateEntriesFailed']()
 	}}
 >
 	{#snippet proposal(planned, skipped)}
