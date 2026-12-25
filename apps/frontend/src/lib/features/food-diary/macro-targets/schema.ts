@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { round } from '#lib/format.js';
 import { m } from '#lib/paraglide/messages.js';
 
 export const macroTargetsSchema = z
@@ -12,10 +13,8 @@ export const macroTargetsSchema = z
 	.refine(
 		(data) => {
 			if (data.quantifier !== 'Percentage') return true;
-			let total = 0;
-			if (data.carbsG !== null) total += data.carbsG;
-			if (data.fatG !== null) total += data.fatG;
-			if (data.proteinG !== null) total += data.proteinG;
+			// Rounded, because 33.4 + 33.3 + 33.3 is 99.99999999999999.
+			const total = round((data.carbsG ?? 0) + (data.fatG ?? 0) + (data.proteinG ?? 0));
 
 			if (data.carbsG !== null && data.fatG !== null && data.proteinG !== null) {
 				return total === 100;

@@ -49,3 +49,21 @@ test('the weight change moves by 0.1 kg, and an older 0.25 kg goal is kept until
 	await slider.press('ArrowRight');
 	await expect(slider).toHaveAttribute('aria-valuenow', '-0.2');
 });
+
+test('macro targets that miss 100% say so, and thirds of 100% are saved', async ({ page }) => {
+	await signUp(page);
+	await page.goto('/food-diary/goals/targets');
+	const save = page.getByRole('button', { name: 'Save' });
+	const error = page.getByText('Macro targets must add up to 100%');
+
+	await page.locator('input[name=carbsG]').fill('40');
+	await save.click();
+	await expect(error).toBeVisible();
+	await expect(page).toHaveURL(/targets$/);
+
+	await page.locator('input[name=proteinG]').fill('33.3');
+	await page.locator('input[name=carbsG]').fill('33.4');
+	await page.locator('input[name=fatG]').fill('33.3');
+	await save.click();
+	await expect(page).toHaveURL(/goals$/);
+});

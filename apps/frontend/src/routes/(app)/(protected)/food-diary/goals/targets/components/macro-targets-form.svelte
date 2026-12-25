@@ -68,7 +68,7 @@
 		}
 	);
 
-	const { form: formData, enhance } = form;
+	const { form: formData, errors, enhance } = form;
 
 	// svelte-ignore state_referenced_locally
 	const stops = weightChangeStops(kcalToKg(initialData?.weeklyCaloricChange ?? 0));
@@ -224,6 +224,12 @@
 					</Form.Field>
 				{/each}
 			</div>
+			<!-- The macros are wrong together, so the error belongs to the form and not to one field. -->
+			{#if $errors._errors}
+				<p class="text-center text-sm font-medium text-destructive" role="alert">
+					{$errors._errors[0]}
+				</p>
+			{/if}
 		</Card.Content>
 	</Card.Root>
 
