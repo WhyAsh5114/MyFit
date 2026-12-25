@@ -41,10 +41,10 @@ summary: What MyFit does, area by area, and what it can't do yet.
 ## App
 
 - Runs on the web, iOS and Android. Reading steps works only in the phone apps.
-- Light and dark mode, in English and Hindi. Change both in Settings.
 - Installs from the browser and opens full screen. On iPhone or iPad, open MyFit in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Install app or Add to Home screen.
 - On iPhone and iPad, the installed app keeps its own data. Before installing, wait for your changes to sync, then log in with the same account in the installed app.
 - Runs in one place at a time. If the installed app says MyFit is open in another tab, tap Use here.
+- Light and dark mode, in English and Hindi. Change both in Settings.
 
 ## Not available yet
 
