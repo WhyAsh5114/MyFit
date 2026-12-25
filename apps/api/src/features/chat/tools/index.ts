@@ -5,7 +5,8 @@ import { foodEntryTools } from './food-entry.js';
 import { recipeTools } from './recipe.js';
 import { searchTools } from './search.js';
 
-export const tools = {
+/** Tools over the user's data, which is on their device: the app answers them. */
+const appTools = {
 	requireClarification: {
 		description: 'Ask the user a clarifying question with multiple choice answers.',
 		inputSchema: z.object({
@@ -18,8 +19,11 @@ export const tools = {
 	},
 	...foodEntryTools,
 	...activityEntryTools,
-	...recipeTools,
-	...searchTools
+	...recipeTools
 };
+
+export const tools = { ...appTools, ...searchTools };
+
+export type AppTool = keyof typeof appTools;
 
 export type MyUITools = InferUITools<typeof tools>;

@@ -238,29 +238,7 @@ test('the title route names a chat from its first message, cleaned of quotes and
 	expect(titleRequests).toHaveLength(before);
 });
 
-test('a pending delete the user moved on from reaches the model as cancelled', async () => {
-	const { resolveMessages } = await import('#src/features/chat/messages.js');
-	const [message] = resolveMessages([
-		{
-			id: 'a1',
-			role: 'assistant',
-			parts: [
-				{
-					type: 'tool-deleteFoodEntries',
-					toolCallId: 'call_d',
-					state: 'input-available',
-					input: { ids: ['e1'] }
-				}
-			]
-		}
-	] as never);
-	expect(message.parts[0]).toMatchObject({
-		state: 'output-available',
-		output: { deleted: [], cancelled: true, notFound: [] }
-	});
-});
-
-test('an activity card or read left open is closed, so the model hears what happened', async () => {
+test('every call left open reaches the model as not completed, whichever tool it is', async () => {
 	const { resolveMessages } = await import('#src/features/chat/messages.js');
 	const open = (type: string, input: object) => ({
 		type,
@@ -268,22 +246,31 @@ test('an activity card or read left open is closed, so the model hears what happ
 		state: 'input-available',
 		input
 	});
+	const text = { type: 'text', text: 'Which one?' };
+	const answered = { ...open('tool-createFoodEntry', {}), state: 'output-available', output: {} };
 	const [message] = resolveMessages([
 		{
 			id: 'a1',
 			role: 'assistant',
 			parts: [
-				open('tool-createActivityEntry', { name: 'Run', calories: 320 }),
-				open('tool-updateActivityEntries', { edits: [{ id: 'e1', calories: 300 }] }),
-				open('tool-deleteActivityEntries', { ids: ['e1'] }),
-				open('tool-readActivityEntries', { from: '2026-10-31' })
+				text,
+				answered,
+				open('tool-deleteRecipes', { ids: ['r1'] }),
+				open('tool-readRecipes', {}),
+				open('tool-searchFoods', { query: 'oats' })
 			]
 		}
 	] as never);
-	expect(message.parts).toMatchObject([
-		{ state: 'output-available', output: { logged: false } },
-		{ state: 'output-available', output: { updated: [], cancelled: true, notFound: [] } },
-		{ state: 'output-available', output: { deleted: [], cancelled: true, notFound: [] } },
-		{ state: 'output-error' }
+
+	const notCompleted = {
+		state: 'output-error',
+		errorText: expect.stringMatching(/not completed/i)
+	};
+	expect(message.parts).toEqual([
+		text,
+		answered,
+		{ ...open('tool-deleteRecipes', { ids: ['r1'] }), ...notCompleted },
+		{ ...open('tool-readRecipes', {}), ...notCompleted },
+		{ ...open('tool-searchFoods', { query: 'oats' }), ...notCompleted }
 	]);
 });

@@ -38,6 +38,6 @@ const routes = app
 export type AppType = typeof routes;
 
 export type { MyUIMessage } from './features/chat/messages.js';
-export type { MyUITools } from './features/chat/tools/index.js';
+export type { AppTool, MyUITools } from './features/chat/tools/index.js';
 
 export { app };
