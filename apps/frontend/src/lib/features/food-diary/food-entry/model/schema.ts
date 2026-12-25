@@ -8,7 +8,7 @@ export const foodEntryFormSchema = z.object({
 	brands: z.string().nullable().optional(),
 	eatenAt: z.date(),
 	quantityG: z
-		.number()
+		.number({ error: () => m['validation.required']() })
 		.positive({ error: () => m['validation.positive']() })
 		.default(EMPTY_NUMBER),
 	servingSize: z.string().nullable().optional(),

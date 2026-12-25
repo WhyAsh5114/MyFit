@@ -26,7 +26,7 @@
 	import type { Snippet } from 'svelte';
 	import { amountOf, gramsFor, servingGrams, unitOf } from '#lib/domain/nutrition/serving.js';
 	import { formatAmount, round } from '#lib/format.js';
-	import { isEmptyNumber } from '#lib/features/food-diary/_common/empty-number.js';
+	import { EMPTY_NUMBER, isEmptyNumber } from '#lib/features/food-diary/_common/empty-number.js';
 	import { cn } from '#lib/utils.js';
 	import type { Row } from '@myfit/shared/client';
 
@@ -90,8 +90,9 @@
 
 	function handleQuantityGChange(e: Event & { currentTarget: EventTarget & HTMLInputElement }) {
 		const value = e.currentTarget.valueAsNumber;
-		if (!Number.isFinite(value)) return;
-		$formData.quantityG = gramsFor($formData, Math.max(value, 0));
+		$formData.quantityG = Number.isFinite(value)
+			? gramsFor($formData, Math.max(value, 0))
+			: EMPTY_NUMBER;
 	}
 </script>
 

@@ -65,3 +65,28 @@ test('a food is counted in grams after its serving loses its weight', async ({ p
 	const entry = await logAmount(page, '50');
 	await expect(entry).toContainText('50 g');
 });
+
+test('an amount that is cleared again is asked for, not saved', async ({ page }) => {
+	await signUp(page);
+	await fillToast(page);
+	const quantity = page.getByLabel('Quantity', { exact: true });
+	await quantity.fill('2');
+	await quantity.fill('');
+	await page.getByRole('button', { name: 'Log food' }).click();
+
+	await expect(page.getByText('Required', { exact: true })).toBeVisible();
+	await expect(page).toHaveURL(/add-food\/manual$/);
+
+	// The same holds when a saved entry is edited. Typed key by key: "1." is not a number yet.
+	await quantity.pressSequentially('1.5');
+	await expect(quantity).toHaveValue('1.5');
+	await page.getByRole('button', { name: 'Log food' }).click();
+	await page.getByRole('link', { name: /Toast/ }).click();
+	await expect(page).toHaveURL(/edit-food/);
+	await expect(quantity).toHaveValue('1.5');
+	await quantity.fill('');
+	await page.locator('button[type=submit]').click();
+
+	await expect(page.getByText('Required', { exact: true })).toBeVisible();
+	await expect(page).toHaveURL(/edit-food/);
+});
