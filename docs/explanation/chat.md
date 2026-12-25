@@ -1,6 +1,6 @@
 # Chat
 
-The chat logs and edits food in conversation. It follows one rule: **a tool runs where its data is.**
+The chat logs and edits food and activities in conversation. It follows one rule: **a tool runs where its data is.**
 
 ## Tools over user data run in the app
 
@@ -10,11 +10,18 @@ The user's diary lives on the device (see [Local-first data](local-first.md)), s
 - `createFoodEntry` waits for the user to confirm its card and pick the meal. The entry is logged at `eatenAt` (the model's local time) or now.
 - `deleteFoodEntries` shows the entries it names, read from the device, for one confirm.
 - `updateFoodEntries` shows each entry with its old and new values, for one confirm.
+- `readActivityEntries` reads each day's activity from `onToolCall`. What Goals add for the day (a fixed amount or steps) is listed apart as `daily`, without an id, because only Goals can change it. `stepsCounted` tells the model that a walk or a run is already in the day's steps.
+- `createActivityEntry` shows the name and the calories for one confirm. When steps count on that day, the card shows the same reminder as Add activity.
+- `updateActivityEntries` and `deleteActivityEntries` work like the food ones, on activities the user logged.
 - `readRecipes` reads the user's saved recipes (with ingredient ids and scaled macros) from `onToolCall`.
 - `logRecipe` shows the saved recipe with its scaled foods, a half-portion stepper and the meal picker; confirming logs each ingredient as its own food entry with `recipeId` set.
 - `createRecipe` shows the proposed recipe's macro chart and ingredients (heaviest first) for one confirm, flagging duplicate names before saving.
 - `updateRecipe` shows the calorie and macro delta plus only the name and ingredient changes (added, edited, removed) for one confirm.
 - `deleteRecipes` shows the recipes it names, read from the device, for one confirm; entries already logged from them stay in the diary.
+
+## The model never makes up calories burned
+
+An activity is logged at the number the user gives. Without one, the model asks what their watch or app showed, and estimates only when the user asks it to, saying so. From a photo that shows both, it takes active calories, because total calories also count energy at rest, which is already in the goal. It never suggests how much to burn. These rules are in `apps/api/src/features/chat/system-prompt.ts`.
 
 ## Tools over public data run on the server
 

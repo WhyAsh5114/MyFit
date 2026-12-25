@@ -154,6 +154,84 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 	});
 });
 
+test('the chat logs an activity, reads it back, changes it and deletes it', async ({ page }) => {
+	const today = new Date().toLocaleDateString('en-CA');
+	type Read = { days: { entries: { id: string; name: string; calories: number }[] }[] };
+	type Body = { messages: { role: string; parts: { type: string; output?: unknown }[] }[] };
+	const reads: Read[] = [];
+
+	await page.route(`${API}/api/chat`, async (route) => {
+		const request = route.request();
+		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+		const { messages } = request.postDataJSON() as Body;
+		const last = messages.at(-1)!;
+		const asked = JSON.stringify(messages.findLast((message) => message.role === 'user'));
+		const read = last.parts.find((part) => part.type === 'tool-readActivityEntries')?.output as
+			Read | undefined;
+
+		const start = [{ type: 'start' }, { type: 'start-step' }];
+		const end = [{ type: 'finish-step' }, { type: 'finish' }];
+		const call = (toolName: string, input: object) =>
+			route.fulfill(
+				stream(
+					...start,
+					{ type: 'tool-input-available', toolCallId: crypto.randomUUID(), toolName, input },
+					...end
+				)
+			);
+		if (/"output":\{"(logged|updated|deleted)"/.test(JSON.stringify(last)))
+			return route.fulfill(
+				stream(
+					...start,
+					{ type: 'text-start', id: 't' },
+					{ type: 'text-delta', id: 't', delta: 'All done.' },
+					{ type: 'text-end', id: 't' },
+					...end
+				)
+			);
+		if (asked.includes('I ran')) return call('createActivityEntry', { name: 'Run', calories: 320 });
+		if (!read) return call('readActivityEntries', { from: today });
+		reads.push(read);
+		const { id } = read.days[0].entries[0];
+		return asked.includes('make it 350')
+			? call('updateActivityEntries', { edits: [{ id, calories: 350 }] })
+			: call('deleteActivityEntries', { ids: [id] });
+	});
+
+	await signUp(page);
+	await page.goto('/chat');
+	const send = async (text: string) => {
+		await page.getByPlaceholder('Tell me what you ate...').fill(text);
+		await page.getByRole('button', { name: 'Send' }).click();
+	};
+
+	await send('I ran, my watch says 320');
+	await expect(page.getByText('320 kcal')).toBeVisible();
+	await page.getByRole('button', { name: 'Log', exact: true }).click();
+	await expect(page.getByText('All done.')).toHaveCount(1);
+
+	await send('make it 350');
+	await page.getByRole('button', { name: 'Update 1' }).click();
+	await expect(page.getByText('All done.')).toHaveCount(2);
+
+	await page.goto(`/food-diary/${today}`);
+	await expect(page.getByRole('link', { name: 'Run 350' })).toBeVisible();
+
+	await page.goto('/chat');
+	await send('delete the run');
+	await page.getByRole('button', { name: 'Delete 1' }).click();
+	await expect(page.getByText('All done.').last()).toBeVisible();
+	await page.goto(`/food-diary/${today}`);
+	await expect(page.getByRole('link', { name: /^Activity/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Run 350' })).toBeHidden();
+
+	// The model saw what the device holds, not what it proposed.
+	expect(reads.map((read) => read.days[0].entries[0])).toMatchObject([
+		{ name: 'Run', calories: 320 },
+		{ name: 'Run', calories: 350 }
+	]);
+});
+
 test('the chat history picker stays below its trigger and avoids raising the keyboard on touch', async ({
 	browser
 }) => {

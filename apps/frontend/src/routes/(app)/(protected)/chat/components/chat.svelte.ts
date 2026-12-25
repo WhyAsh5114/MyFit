@@ -9,6 +9,8 @@ import { useSaveChat } from '#lib/features/assistant/chat/mutations/save.js';
 import { storedParts } from '#lib/features/assistant/chat/model.js';
 import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js';
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
+import { findActivitiesToDelete } from '#lib/features/assistant/tools/activity-entry/delete.js';
+import { readActivityEntries } from '#lib/features/assistant/tools/activity-entry/read.js';
 import { findEntriesToDelete } from '#lib/features/assistant/tools/food-entry/delete.js';
 import { readFoodEntries } from '#lib/features/assistant/tools/food-entry/read.js';
 import { readRecipes } from '#lib/features/assistant/tools/recipe/read.js';
@@ -22,6 +24,10 @@ type AppTool =
 	| 'readFoodEntries'
 	| 'deleteFoodEntries'
 	| 'updateFoodEntries'
+	| 'createActivityEntry'
+	| 'readActivityEntries'
+	| 'deleteActivityEntries'
+	| 'updateActivityEntries'
 	| 'readRecipes'
 	| 'logRecipe'
 	| 'createRecipe'
@@ -96,6 +102,20 @@ export class ChatSession {
 				if (toolCall.toolName === 'updateFoodEntries')
 					void this.#answerMissingEntries(
 						'updateFoodEntries',
+						toolCall.toolCallId,
+						toolCall.input.edits.map((edit) => edit.id)
+					);
+				if (toolCall.toolName === 'readActivityEntries')
+					void this.#answerReadActivityEntries(toolCall);
+				if (toolCall.toolName === 'deleteActivityEntries')
+					void this.#answerMissingActivities(
+						'deleteActivityEntries',
+						toolCall.toolCallId,
+						toolCall.input.ids
+					);
+				if (toolCall.toolName === 'updateActivityEntries')
+					void this.#answerMissingActivities(
+						'updateActivityEntries',
 						toolCall.toolCallId,
 						toolCall.input.edits.map((edit) => edit.id)
 					);
@@ -220,6 +240,48 @@ export class ChatSession {
 				toolCallId,
 				state: 'output-error',
 				errorText: error instanceof Error ? error.message : 'The entries could not be read.'
+			});
+			this.persist();
+		}
+	}
+
+	/** As `#answerMissingEntries`, for activities. */
+	async #answerMissingActivities(
+		tool: 'deleteActivityEntries' | 'updateActivityEntries',
+		toolCallId: string,
+		ids: string[]
+	) {
+		try {
+			const { entries, notFound } = await findActivitiesToDelete(this.userId, ids);
+			if (entries.length > 0) return;
+			await this.answer(
+				tool === 'deleteActivityEntries'
+					? { tool, toolCallId, output: { deleted: [], cancelled: false, notFound } }
+					: { tool, toolCallId, output: { updated: [], cancelled: false, notFound } }
+			);
+		} catch (error) {
+			// The card reads the activities again and reports its own failure.
+			console.error('Could not look up activities', error);
+		}
+	}
+
+	async #answerReadActivityEntries({
+		toolCallId,
+		input
+	}: {
+		toolCallId: string;
+		input: Parameters<typeof readActivityEntries>[1];
+	}) {
+		try {
+			const output = await readActivityEntries(this.userId, input);
+			await this.answer({ tool: 'readActivityEntries', toolCallId, output });
+		} catch (error) {
+			console.error('Could not read activities for the chat', error);
+			await this.chat.addToolOutput({
+				tool: 'readActivityEntries',
+				toolCallId,
+				state: 'output-error',
+				errorText: error instanceof Error ? error.message : 'The activities could not be read.'
 			});
 			this.persist();
 		}

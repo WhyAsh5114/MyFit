@@ -232,6 +232,23 @@ async function mockChat(page: Page) {
 			);
 		}
 
+		if (/my (evening )?run/.test(userText)) {
+			const readActivities = last.parts.find((part) => part.type === 'tool-readActivityEntries')
+				?.output as { days: { entries: { id: string }[] }[] } | undefined;
+			const id = readActivities?.days[0].entries[0]?.id;
+			const call = (toolName: string, input: object) =>
+				route.fulfill(
+					turn({ type: 'tool-input-available', toolCallId: crypto.randomUUID(), toolName, input })
+				);
+			if (/"output":\{"(logged|updated|deleted)"/.test(json))
+				return route.fulfill(turn(...text('ta', 'Done, your diary is up to date.')));
+			if (/^Log/.test(userText))
+				return call('createActivityEntry', { name: 'Evening run', calories: 320 });
+			if (!id) return call('readActivityEntries', { from: new Date().toLocaleDateString('en-CA') });
+			if (/^Change/.test(userText))
+				return call('updateActivityEntries', { edits: [{ id, calories: 350 }] });
+			return call('deleteActivityEntries', { ids: [id] });
+		}
 		if (/Big Mac/.test(userText) && last.role === 'user') {
 			return route.fulfill(
 				reply(
@@ -670,6 +687,26 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await page.getByText('Done, I removed').waitFor();
 	await settle(page);
 	await shot('chat-delete-done', 'Chat', 'Entries deleted', 'The card lists what was removed');
+	await newChat();
+	await send('Log my evening run, 320 kcal');
+	await page.getByRole('button', { name: 'Log', exact: true }).waitFor();
+	await settle(page);
+	await shot('chat-activity', 'Chat', 'Log an activity', 'The calories as given, one confirm');
+	await page.getByRole('button', { name: 'Log', exact: true }).click();
+	await page.getByText('your diary is up to date').waitFor();
+	await send('Change my run to 350 kcal');
+	await page.getByRole('button', { name: /^Update 1/ }).waitFor();
+	await settle(page);
+	await shot('chat-activity-update', 'Chat', 'Change an activity', 'Old and new values');
+	await page.getByRole('button', { name: /^Update 1/ }).click();
+	await page.getByText('your diary is up to date').nth(1).waitFor();
+	// Deleted again, so the diary shots below keep their activity.
+	await send('Delete my run');
+	await page.getByRole('button', { name: /^Delete 1/ }).waitFor();
+	await settle(page);
+	await shot('chat-activity-delete', 'Chat', 'Delete an activity', 'After the updated card');
+	await page.getByRole('button', { name: /^Delete 1/ }).click();
+	await page.getByText('your diary is up to date').nth(2).waitFor();
 	await newChat();
 	await send('Save my protein shake recipe');
 	await page.getByRole('button', { name: 'Save recipe' }).waitFor();

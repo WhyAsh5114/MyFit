@@ -21,7 +21,8 @@ summary: What MyFit does, area by area, and what it can't do yet.
 ## {{chat}}
 
 - Logs food you describe or photograph. It looks up nutrition and says when a value is an estimate.
-- Answers questions about what you've eaten.
+- Logs an activity with the calories you tell it, or that a photo of your watch shows.
+- Answers questions about what you've eaten and burned.
 - Changes and deletes entries, and saves, edits and logs recipes.
 - Shows every change on a card first. Nothing changes until you confirm.
 

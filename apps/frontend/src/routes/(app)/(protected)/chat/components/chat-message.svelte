@@ -8,6 +8,10 @@
 	import DeleteFoodEntriesPart from './parts/tools/food-entry/delete/delete.svelte';
 	import UpdateFoodEntriesPart from './parts/tools/food-entry/update/update.svelte';
 	import ReadFoodEntriesPart from './parts/tools/food-entry/read.svelte';
+	import CreateActivityEntryPart from './parts/tools/activity-entry/create.svelte';
+	import DeleteActivityEntriesPart from './parts/tools/activity-entry/delete/delete.svelte';
+	import UpdateActivityEntriesPart from './parts/tools/activity-entry/update/update.svelte';
+	import ReadActivityEntriesPart from './parts/tools/activity-entry/read.svelte';
 	import ReadRecipesPart from './parts/tools/recipe/read.svelte';
 	import LogRecipePart from './parts/tools/recipe/log/log.svelte';
 	import CreateRecipePart from './parts/tools/recipe/create.svelte';
@@ -47,6 +51,14 @@
 				<DeleteFoodEntriesPart {part} {active} />
 			{:else if part.type === 'tool-updateFoodEntries'}
 				<UpdateFoodEntriesPart {part} {active} />
+			{:else if part.type === 'tool-createActivityEntry'}
+				<CreateActivityEntryPart {part} {active} />
+			{:else if part.type === 'tool-readActivityEntries'}
+				<ReadActivityEntriesPart {part} />
+			{:else if part.type === 'tool-deleteActivityEntries'}
+				<DeleteActivityEntriesPart {part} {active} />
+			{:else if part.type === 'tool-updateActivityEntries'}
+				<UpdateActivityEntriesPart {part} {active} />
 			{:else if part.type === 'tool-readRecipes'}
 				<ReadRecipesPart {part} />
 			{:else if part.type === 'tool-logRecipe'}
