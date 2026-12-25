@@ -90,3 +90,20 @@ test('an amount that is cleared again is asked for, not saved', async ({ page })
 	await expect(page.getByText('Required', { exact: true })).toBeVisible();
 	await expect(page).toHaveURL(/edit-food/);
 });
+
+test('the diary shows an amount in the unit it was logged in', async ({ page }) => {
+	await signUp(page);
+	await fillToast(page);
+	await page.getByRole('button', { name: 'Unit' }).click();
+	await page.getByRole('menuitem', { name: 'g', exact: true }).click();
+
+	const entry = await logAmount(page, '45');
+	await expect(entry).toContainText('45 g');
+
+	// The same amount in servings: a slice weighs 30 g.
+	await entry.click();
+	await page.getByRole('button', { name: 'Unit' }).click();
+	await page.getByRole('menuitem', { name: 'serving' }).click();
+	await page.locator('button[type=submit]').click();
+	await expect(entry).toContainText('1.5 • 1 slice');
+});

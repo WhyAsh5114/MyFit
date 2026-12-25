@@ -3,7 +3,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { servingName } from '#lib/components/food/food-detail.js';
-	import { servingGrams } from '#lib/domain/nutrition/serving.js';
+	import { amountOf, unitOf } from '#lib/domain/nutrition/serving.js';
 	import { PlusIcon } from '@lucide/svelte';
 	import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
 	import * as Item from '#lib/components/ui/item/index.js';
@@ -122,11 +122,10 @@
 										</p>
 									</Item.Title>
 									<Item.Description class="flex w-full text-xs tabular-nums">
-										{@const grams = servingGrams(foodEntry)}
-										{#if grams !== null}
-											{@const calculatedQuantity = round(foodEntry.quantityG / grams)}
-											{#if calculatedQuantity !== 1}
-												{calculatedQuantity} •
+										{#if unitOf(foodEntry) === 'serving'}
+											{@const servings = round(amountOf(foodEntry))}
+											{#if servings !== 1}
+												{servings} •
 											{/if}
 											{servingName(foodEntry)}
 										{:else}
