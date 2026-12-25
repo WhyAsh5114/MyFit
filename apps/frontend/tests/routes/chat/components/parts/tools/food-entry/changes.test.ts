@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EntryState, PlannedUpdate } from '#lib/features/assistant/tools/food-entry/update.js';
-import { changesOf } from '#routes/(app)/(protected)/chat/components/parts/tools/food-entry/update/changes.js';
+import { changesOf } from '#routes/(app)/(protected)/chat/components/parts/tools/food-entry/changes.js';
 
 const oats: EntryState = {
 	name: 'Oats',

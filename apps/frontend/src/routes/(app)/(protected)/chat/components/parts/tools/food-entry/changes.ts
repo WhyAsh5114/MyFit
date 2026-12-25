@@ -3,9 +3,7 @@ import { nutrientLabel, OPTIONAL_NUTRIENTS } from '#lib/features/food-diary/_com
 import { whenLabel } from '#lib/features/assistant/tools/_common/local-time.js';
 import type { PlannedUpdate } from '#lib/features/assistant/tools/food-entry/update.js';
 import { formatAmount, formatNumber } from '#lib/format.js';
-
-/** One changed value on the update card: what it is, what it was, what it becomes. */
-export type Change = { label: string; before: string; after: string };
+import type { Change } from '../_common/change.js';
 
 /** The values an edit changes, one row each, so an unchanged value never hides the change. */
 export function changesOf({ before, after, changes }: PlannedUpdate): Change[] {

@@ -1,65 +1,36 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import * as Bubble from '#lib/components/ui/bubble/index.js';
-	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { SearchXIcon, XIcon } from '@lucide/svelte';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import { findRecipeToLog } from '#lib/features/assistant/tools/recipe/log.js';
+	import ToolStates from '../../_common/tool-states.svelte';
+	import type { ToolPart } from '../../tool-part.js';
 	import LogRecipeProposal from './proposal.svelte';
 	import LogRecipeResult from './result.svelte';
-	import type { ToolPart } from '../../tool-part.js';
 
 	const { part, active }: { part: ToolPart<'logRecipe'>; active: boolean } = $props();
 
 	const context = getChatPageContext();
-
-	/** Still waiting on a choice, but the user has typed something else instead. */
-	const skipped = $derived(part.state === 'input-available' && !active);
-
-	const lookup = $derived.by(() => {
-		if (part.state !== 'input-available') return null;
-		return findRecipeToLog(context.session.userId, part.input.recipeId);
-	});
 </script>
 
-{#snippet finding()}
-	<p role="status" class="flex items-center gap-2 text-sm text-muted-foreground">
-		<Spinner />
-		{m['chat.findingRecipe']()}
-	</p>
-{/snippet}
-
-{#if part.state === 'input-streaming'}
-	{@render finding()}
-{:else if part.state === 'input-available' && lookup}
-	{#await lookup}
-		{@render finding()}
-	{:then recipe}
+<ToolStates
+	{part}
+	{active}
+	find={({ recipeId }) => findRecipeToLog(context.session.userId, recipeId)}
+	isDone={(output) => output.logged}
+	text={{
+		finding: m['chat.findingRecipe'](),
+		cancelled: m['chat.logRecipeCancelled'](),
+		notFound: m['foodDiary.recipes.notFound'](),
+		failed: m['chat.logRecipeFailed']()
+	}}
+>
+	{#snippet proposal(recipe, skipped, input)}
 		{#if recipe}
-			<LogRecipeProposal toolCallId={part.toolCallId} {recipe} input={part.input} {skipped} />
+			<LogRecipeProposal toolCallId={part.toolCallId} {recipe} {input} {skipped} />
 		{/if}
-		<!-- When the recipe is missing, the app answers the model by itself and the output shows instead. -->
-	{:catch}
-		<Bubble.Root variant="destructive">
-			<Bubble.Content>{m['chat.logRecipeFailed']()}</Bubble.Content>
-		</Bubble.Root>
-	{/await}
-{:else if part.state === 'output-available'}
-	{#if part.output.logged}
-		<LogRecipeResult input={part.input} output={part.output} />
-	{:else if part.output.cancelled}
-		<p class="flex items-center gap-2 text-sm text-muted-foreground">
-			<XIcon class="size-4 shrink-0" />
-			{m['chat.logRecipeCancelled']()}
-		</p>
-	{:else}
-		<p role="status" class="flex items-center gap-2 text-sm text-muted-foreground">
-			<SearchXIcon class="size-4 shrink-0" />
-			{m['foodDiary.recipes.notFound']()}
-		</p>
-	{/if}
-{:else if part.state === 'output-error'}
-	<Bubble.Root variant="destructive">
-		<Bubble.Content>{m['chat.logRecipeFailed']()}</Bubble.Content>
-	</Bubble.Root>
-{/if}
+	{/snippet}
+
+	{#snippet result(output, input)}
+		<LogRecipeResult {input} {output} />
+	{/snippet}
+</ToolStates>
