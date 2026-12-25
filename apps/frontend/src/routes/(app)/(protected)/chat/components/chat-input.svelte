@@ -140,17 +140,8 @@
 			</Attachment.Root>
 		</InputGroup.Addon>
 	{/if}
-	<InputGroup.Textarea
-		bind:value={input}
-		placeholder={m['chat.placeholder']()}
-		class="max-h-40"
-		onkeydown={(event) => {
-			if (event.key === 'Enter' && !event.shiftKey) {
-				event.preventDefault();
-				send();
-			}
-		}}
-	/>
+	<!-- Enter adds a line; only the Send button sends (DESIGN.md, Chat). -->
+	<InputGroup.Textarea bind:value={input} placeholder={m['chat.placeholder']()} class="max-h-40" />
 	<InputGroup.Addon align="block-end" class="gap-3">
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>

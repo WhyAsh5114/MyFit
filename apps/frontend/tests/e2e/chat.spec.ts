@@ -72,6 +72,17 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 	).toBe(true);
 });
 
+test('Enter adds a line to the message instead of sending it', async ({ page }) => {
+	await signUp(page);
+	await page.goto('/chat');
+	const box = page.getByPlaceholder('Tell me what you ate...');
+	await box.fill('Two eggs');
+	await box.press('Enter');
+	await box.pressSequentially('and toast');
+
+	await expect(box).toHaveValue('Two eggs\nand toast');
+});
+
 test('the chat reads the diary on the device and answers from it', async ({ page }) => {
 	const today = new Date().toLocaleDateString('en-CA');
 	const yogurt = {
