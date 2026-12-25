@@ -10,7 +10,6 @@
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 	import { resolve } from '$app/paths';
 	import { CheckIcon, GroupIcon, XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 	import {
@@ -18,12 +17,9 @@
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
 	import { formatAmount } from '#lib/format.js';
+	import type { ToolPart } from '../tool-part.js';
 
-	type CreateFoodEntryPart = Extract<
-		MyUIMessage['parts'][number],
-		{ type: 'tool-createFoodEntry' }
-	>;
-	const { part, active }: { part: CreateFoodEntryPart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'createFoodEntry'>; active: boolean } = $props();
 
 	/** Still waiting on a choice, but the user has typed something else instead. */
 	const skipped = $derived(part.state === 'input-available' && !active);

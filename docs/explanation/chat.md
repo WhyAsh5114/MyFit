@@ -4,7 +4,7 @@ The chat logs and edits food and activities in conversation. It follows one rule
 
 ## Tools over user data run in the app
 
-The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them. `lib/features/assistant/tools/app-tools.ts` lists every such tool with the function that answers it. The function returns the answer, or `null` to leave it to the user on the tool's card. If it throws, the model is told the call failed. The functions sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`:
+The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them. `lib/features/assistant/tools/app-tools.ts` lists every such tool with the function that answers it. The function returns the answer, or `null` to leave it to the user on the tool's card. If it throws, the model is told the call failed. The functions sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`, where `tool-cards.ts` lists the card for each tool:
 
 - `readFoodEntries` reads the local diary from `onToolCall`. The server sees only the result.
 - `createFoodEntry` waits for the user to confirm its card and pick the meal. The entry is logged at `eatenAt` (the model's local time) or now.
@@ -27,9 +27,9 @@ A call can also stay open: the user sends a message instead of confirming, or th
 
 1. Declare it in the resource's file under `apps/api/src/features/chat/tools/` and add it to that resource's tools.
 2. Add its function to `app-tools.ts`, or `waitForUser` when only the user can answer. A tool the server runs skips this step.
-3. Add its card under `chat/components/parts/tools/` and a branch for it in `chat-message.svelte`.
+3. Add its card to `tool-cards.ts`, typing the card's `part` as `ToolPart<'yourTool'>`.
 
-`pnpm check` fails until step 2 is done.
+`pnpm check` fails until steps 2 and 3 are done.
 
 ## The model never makes up calories burned
 

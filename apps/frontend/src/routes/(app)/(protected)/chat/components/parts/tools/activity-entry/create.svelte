@@ -8,7 +8,6 @@
 	import { activityFormToActivityEntry } from '#lib/features/food-diary/activity-entry/model/mapper.js';
 	import { useCreateActivityEntry } from '#lib/features/food-diary/activity-entry/mutations/create.js';
 	import { CheckIcon, FlameIcon, XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import {
 		parseLocalDateTime,
@@ -16,12 +15,9 @@
 	} from '#lib/features/assistant/tools/_common/local-time.js';
 	import { areStepsCounted } from '#lib/features/assistant/tools/activity-entry/create.js';
 	import { formatNumber } from '#lib/format.js';
+	import type { ToolPart } from '../tool-part.js';
 
-	type CreateActivityEntryPart = Extract<
-		MyUIMessage['parts'][number],
-		{ type: 'tool-createActivityEntry' }
-	>;
-	const { part, active }: { part: CreateActivityEntryPart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'createActivityEntry'>; active: boolean } = $props();
 
 	/** Still waiting on a choice, but the user has typed something else instead. */
 	const skipped = $derived(part.state === 'input-available' && !active);

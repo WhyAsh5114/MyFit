@@ -5,14 +5,10 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Questionnaire from '#lib/components/ui/questionnaire/index.js';
 	import { XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import { getChatPageContext } from '../../chat.svelte';
+	import type { ToolPart } from './tool-part.js';
 
-	type RequireClarificationPart = Extract<
-		MyUIMessage['parts'][number],
-		{ type: 'tool-requireClarification' }
-	>;
-	const { part, active }: { part: RequireClarificationPart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'requireClarification'>; active: boolean } = $props();
 	const context = getChatPageContext();
 
 	const choices = $derived(

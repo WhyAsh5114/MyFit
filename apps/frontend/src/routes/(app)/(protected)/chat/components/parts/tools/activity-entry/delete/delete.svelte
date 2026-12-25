@@ -3,17 +3,13 @@
 	import * as Bubble from '#lib/components/ui/bubble/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { SearchXIcon, XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import { findActivitiesToDelete } from '#lib/features/assistant/tools/activity-entry/delete.js';
 	import DeleteActivitiesProposal from './proposal.svelte';
 	import DeleteActivitiesResult from './result.svelte';
+	import type { ToolPart } from '../../tool-part.js';
 
-	type DeleteActivityEntriesPart = Extract<
-		MyUIMessage['parts'][number],
-		{ type: 'tool-deleteActivityEntries' }
-	>;
-	const { part, active }: { part: DeleteActivityEntriesPart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'deleteActivityEntries'>; active: boolean } = $props();
 
 	const context = getChatPageContext();
 

@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { DatabaseIcon, TriangleAlertIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { ToolPart } from './tool-part.js';
 
-	type SearchFoodsPart = Extract<MyUIMessage['parts'][number], { type: 'tool-searchFoods' }>;
-	const { part }: { part: SearchFoodsPart } = $props();
+	const { part }: { part: ToolPart<'searchFoods'> } = $props();
 
 	const query = $derived(part.input?.query ?? '');
 </script>

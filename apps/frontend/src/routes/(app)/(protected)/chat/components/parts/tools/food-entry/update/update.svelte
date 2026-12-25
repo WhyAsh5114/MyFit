@@ -3,17 +3,13 @@
 	import * as Bubble from '#lib/components/ui/bubble/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { SearchXIcon, XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import { planUpdates } from '#lib/features/assistant/tools/food-entry/update.js';
 	import UpdateEntriesProposal from './proposal.svelte';
 	import UpdateEntriesResult from './result.svelte';
+	import type { ToolPart } from '../../tool-part.js';
 
-	type UpdateFoodEntriesPart = Extract<
-		MyUIMessage['parts'][number],
-		{ type: 'tool-updateFoodEntries' }
-	>;
-	const { part, active }: { part: UpdateFoodEntriesPart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'updateFoodEntries'>; active: boolean } = $props();
 
 	const context = getChatPageContext();
 

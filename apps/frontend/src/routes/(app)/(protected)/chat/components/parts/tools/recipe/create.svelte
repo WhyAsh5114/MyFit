@@ -13,11 +13,10 @@
 	import { useSaveRecipe } from '#lib/features/food-diary/recipe/mutations/save.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
 	import { CheckIcon, TriangleAlertIcon, XIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import { getChatPageContext } from '../../../chat.svelte';
+	import type { ToolPart } from '../tool-part.js';
 
-	type CreateRecipePart = Extract<MyUIMessage['parts'][number], { type: 'tool-createRecipe' }>;
-	const { part, active }: { part: CreateRecipePart; active: boolean } = $props();
+	const { part, active }: { part: ToolPart<'createRecipe'>; active: boolean } = $props();
 
 	/** Still waiting on a choice, but the user has typed something else instead. */
 	const skipped = $derived(part.state === 'input-available' && !active);

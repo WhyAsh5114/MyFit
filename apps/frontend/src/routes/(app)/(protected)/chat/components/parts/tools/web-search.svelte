@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { GlobeIcon, TriangleAlertIcon } from '@lucide/svelte';
-	import type { MyUIMessage } from '@myfit/api';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { ToolPart } from './tool-part.js';
 
-	type WebSearchPart = Extract<MyUIMessage['parts'][number], { type: 'tool-webSearch' }>;
-	const { part }: { part: WebSearchPart } = $props();
+	const { part }: { part: ToolPart<'webSearch'> } = $props();
 
 	const query = $derived(part.input?.query ?? '');
 
