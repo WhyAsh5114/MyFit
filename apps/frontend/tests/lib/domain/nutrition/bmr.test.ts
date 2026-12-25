@@ -43,4 +43,9 @@ describe('calculateBMR', () => {
 	it.each(['bodyweight', 'height', 'age'] as const)('is null when %s is missing', (field) => {
 		expect(calculateBMR({ ...male, [field]: NaN })).toBeNull();
 	});
+
+	it('is null until a gender is chosen, instead of guessing one', () => {
+		// The form's value before the user picks.
+		expect(calculateBMR({ ...male, gender: '' as 'Male' | 'Female' })).toBeNull();
+	});
 });

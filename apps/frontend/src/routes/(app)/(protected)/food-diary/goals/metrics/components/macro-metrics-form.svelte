@@ -61,6 +61,7 @@
 								bind:value={$formData.bodyweight}
 								type="number"
 								inputmode="decimal"
+								step={0.01}
 							/>
 							<InputGroup.Addon align="inline-end">
 								<DropdownMenu.Root>
@@ -101,6 +102,7 @@
 								bind:value={$formData.height}
 								type="number"
 								inputmode="decimal"
+								step={0.01}
 							/>
 							<InputGroup.Addon align="inline-end">
 								<DropdownMenu.Root>
@@ -160,6 +162,7 @@
 								bind:value={$formData.bodyFatPercentage}
 								type="number"
 								inputmode="decimal"
+								step={0.01}
 							/>
 							<InputGroup.Addon align="inline-end">
 								<InputGroup.Text>%</InputGroup.Text>
@@ -205,6 +208,7 @@
 						{/snippet}
 					</Form.Control>
 				</RadioGroup.Root>
+				<Form.FieldErrors />
 			</Form.Fieldset>
 		</Card.Content>
 	</Card.Root>
