@@ -95,6 +95,8 @@ Every interactive element has a **hit area of at least 44×44px**. The drawn siz
 - The `tap` utility in `layout.css` grows a control's hit area to 44px without changing how it is drawn. `Button` has it on every size; add it to any other small control.
 - A button on the same row as an input is drawn at the input's height (`class="h-11"`), so the row's edges line up.
 
+- A slider that sets an exact number has − and + buttons beside its value, one step each: a finger can't hit one stop among many. Weight change per week moves by 0.1 kg.
+
 ## Color
 
 The static app shell applies the saved theme before first paint and follows the system if no preference is set. ModeWatcher handles changes after startup. The browser's theme color, which fills the status bar of the installed web app, matches `--background` in the theme on screen. When that token changes, update the hex values in `app.html`, `account-root.svelte` and `static/manifest.json`.
@@ -182,6 +184,7 @@ Re-adding or reinstalling a component with the CLI overwrites these edits, so re
 - **`dialog-content` and `sheet-content`:** a `closeLabel` prop for the close button, defaulting to `m['common.close']()`.
 - **Safe-area insets:** `sheet-content`, `drawer-content` and desktop `sidebar` pad every screen edge they touch with `env(safe-area-inset-*, 0px)`, and `sheet-content` offsets its close button by the top and right insets on edges that meet the screen. Mobile `sidebar` drops `p-0` so `sheet-content`'s safe-area padding applies without duplicating it on `Sidebar.Header` or `Sidebar.Footer`.
 - **`sidebar/context.svelte.ts`:** `openMobile` is a `HistoryOverlay`, so Back closes the phone sidebar.
+- **`slider`:** `aria-label` goes on the thumb, which is the element with the slider role. Give a slider `class="h-11"` for its hit area.
 - **`empty-media`:** the icon tile is `rounded-xl`.
 - **Toast buttons:** `layout.css` gives sonner's action buttons the same hit area.
 - **Motion (Motion and `review-animations`):** no `transition-all`; each names its properties: `button` (`transition-[color,background-color,border-color,box-shadow,translate]`), `badge`, `input-otp-slot`, `tabs-trigger` and `switch` (colors and shadow), `progress` (`transition-transform`), `accordion-trigger` and `sidebar-rail` (`transition-colors`). `sheet-content` eases out, 200ms in and 150ms out. `layout.css` overrides vaul-svelte's 500ms drawer default to 300ms in and 220ms out on `ease-drawer`. `message-scroller-button` leaves in 150ms with `ease-out`. `sidebar-menu-button` and `sidebar-group-label` don't animate layout (`transition-colors`, `transition-opacity`).

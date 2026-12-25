@@ -23,7 +23,7 @@ You can also log a single activity, such as a run, with any of these. In the dia
 
 ## Set your weight change and macros
 
-1. Tap {{targets}} and drag the slider to the weight change you want per week. Leave it at 0 to stay the same.
+1. Tap {{targets}} and drag the slider to the weight change you want per week. Tap − or + to move it by 0.1 kg. Leave it at 0 to stay the same.
 2. Choose {{percentage}} to split your calories between the macros, or {{absolute}} to set grams yourself.
 3. Enter the three macros and tap {{save}}. Percentages must add up to 100. To go without a target for a macro, turn off its switch.
 

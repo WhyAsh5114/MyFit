@@ -8,12 +8,12 @@ export type NutritionStatus =
 	| { kind: 'on-target' }
 	| { kind: 'off-target'; direction: 'over' | 'under'; severity: 'slight' | 'far' };
 
-/** A weekly balance within about ±0.1 kg of zero counts as maintaining. */
-const MAINTAIN_BAND_KCAL = CALORIES_PER_KILOGRAM * 0.1;
+/** A weekly balance within ±0.1 kg of zero, both ends included, counts as maintaining. */
+const MAINTAIN_BAND_KCAL = CALORIES_PER_KILOGRAM / 10;
 
 /** Which way the goal pushes, from the weekly calorie balance on the targets. */
 export function goalDirection(weeklyCaloricChange: number): GoalDirection {
-	if (Math.abs(weeklyCaloricChange) < MAINTAIN_BAND_KCAL) return 'maintain';
+	if (Math.abs(weeklyCaloricChange) <= MAINTAIN_BAND_KCAL) return 'maintain';
 	return weeklyCaloricChange < 0 ? 'cut' : 'bulk';
 }
 

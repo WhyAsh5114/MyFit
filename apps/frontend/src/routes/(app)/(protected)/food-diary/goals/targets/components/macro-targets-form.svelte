@@ -4,6 +4,7 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import * as ButtonGroup from '#lib/components/ui/button-group/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import Switch from '#lib/components/ui/switch/switch.svelte';
 	import {
@@ -13,10 +14,16 @@
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { nutrientLabel, REQUIRED_NUTRIENTS } from '#lib/features/food-diary/_common/nutrients.js';
-	import { CALORIES_PER_KILOGRAM } from '#lib/domain/nutrition/constants.js';
 	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
+	import {
+		kcalToKg,
+		kgToKcal,
+		nextWeightChange,
+		weightChangeStops
+	} from '#lib/domain/nutrition/weight-change.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { MinusIcon, PlusIcon } from '@lucide/svelte';
 	import type { Row } from '@myfit/shared/client';
 	import type { Snippet } from 'svelte';
 
@@ -63,6 +70,16 @@
 
 	const { form: formData, enhance } = form;
 
+	// svelte-ignore state_referenced_locally
+	const stops = weightChangeStops(kcalToKg(initialData?.weeklyCaloricChange ?? 0));
+	const weightChangeKg = $derived(kcalToKg($formData.weeklyCaloricChange));
+	const lowerKg = $derived(nextWeightChange(weightChangeKg, 'down'));
+	const higherKg = $derived(nextWeightChange(weightChangeKg, 'up'));
+
+	function setWeightChange(kg: number | null) {
+		if (kg !== null) $formData.weeklyCaloricChange = kgToKcal(kg);
+	}
+
 	let staticActivity = $derived.by(() => {
 		if (activityPreferences?.adjustmentType !== 'Static' || !activityPreferences.staticCalories) {
 			return null;
@@ -92,26 +109,52 @@
 					{#snippet children({ props })}
 						<Form.Label>{m['foodDiary.targets.weightChangePerWeek']()}</Form.Label>
 						<div class="grid w-full gap-2 rounded-lg border bg-muted/50 p-4">
+							<div class="flex items-center justify-between gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									class="size-11"
+									aria-label={m['foodDiary.targets.weightChangeDown']()}
+									disabled={lowerKg === null}
+									onclick={() => setWeightChange(lowerKg)}
+								>
+									<MinusIcon />
+								</Button>
+								<p class="text-center" aria-live="polite">
+									<span class="text-2xl font-semibold tabular-nums">
+										{formatNumber(weightChangeKg, 2)}&nbsp;kg
+									</span>
+									<br />
+									<span class="text-sm whitespace-pre-line text-muted-foreground tabular-nums">
+										{m['foodDiary.targets.weeklyBalance']({
+											kcal: formatNumber($formData.weeklyCaloricChange)
+										})}
+									</span>
+								</p>
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									class="size-11"
+									aria-label={m['foodDiary.targets.weightChangeUp']()}
+									disabled={higherKg === null}
+									onclick={() => setWeightChange(higherKg)}
+								>
+									<PlusIcon />
+								</Button>
+							</div>
 							<Slider
-								class="col-span-full"
-								type="single"
-								min={-2}
-								step={0.25}
-								max={2}
-								value={$formData.weeklyCaloricChange / CALORIES_PER_KILOGRAM}
-								onValueChange={(value) =>
-									($formData.weeklyCaloricChange = value * CALORIES_PER_KILOGRAM)}
 								{...props}
+								class="h-11"
+								type="single"
+								aria-label={m['foodDiary.targets.weightChangePerWeek']()}
+								min={stops[0]}
+								max={stops.at(-1)}
+								step={stops}
+								value={weightChangeKg}
+								onValueChange={setWeightChange}
 							/>
-							<p class="w-fit place-self-end text-right">
-								{formatNumber($formData.weeklyCaloricChange / CALORIES_PER_KILOGRAM, 2)}&nbsp;kg
-								<br />
-								<span class="text-sm">
-									{m['foodDiary.targets.weeklyBalance']({
-										kcal: formatNumber($formData.weeklyCaloricChange)
-									})}
-								</span>
-							</p>
 						</div>
 					{/snippet}
 				</Form.Control>
