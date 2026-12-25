@@ -1,17 +1,14 @@
-import { parseDate } from '@internationalized/date';
 import type { MyUITools } from '@myfit/api';
 import { noDepends } from '#lib/data/dependencies.js';
 import { macrosFor } from '#lib/domain/nutrition/portion.js';
 import { getFoodEntriesByRange } from '#lib/features/food-diary/food-entry/queries/get-by-range.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
+import { daysToRead } from '../_common/day-range.js';
 import { localTime } from '../_common/local-time.js';
 import { extraNutrients, round, sumNutrients } from '../_common/nutrients.js';
 
 type Input = MyUITools['readFoodEntries']['input'];
 type Output = MyUITools['readFoodEntries']['output'];
-
-/** The most days one read covers, so a question about "everything" can't pull the whole diary. */
-const MAX_DAYS = 31;
 
 /**
  * Answers the model's `readFoodEntries` call from the entries on this device, with each entry's
@@ -22,20 +19,18 @@ const MAX_DAYS = 31;
  */
 export async function readFoodEntries(
 	userId: string,
-	{ from: fromInput, to: toInput, detail }: Input
+	{ from, to, detail }: Input
 ): Promise<Output> {
-	if (!fromInput) throw new Error('A first day is required.');
-	const from = parseDate(fromInput);
-	const to = parseDate(toInput ?? fromInput);
-	const days = to.compare(from) + 1;
-	if (days < 1) throw new Error('The last day is before the first.');
-	if (days > MAX_DAYS) throw new Error(`Ask for at most ${MAX_DAYS} days at a time.`);
+	const days = daysToRead({ from, to });
+	const entries = await getFoodEntriesByRange(noDepends, {
+		userId,
+		from: days[0],
+		to: days[days.length - 1]
+	});
 
-	const entries = await getFoodEntriesByRange(noDepends, { userId, from, to });
-
-	const byDay = new Map<string, Output['days'][number]['entries']>();
-	for (let offset = 0; offset < days; offset++)
-		byDay.set(from.add({ days: offset }).toString(), []);
+	const byDay = new Map<string, Output['days'][number]['entries']>(
+		days.map((day) => [day.toString(), []])
+	);
 
 	for (const entry of entries) {
 		const macros = macrosFor(entry, entry.quantityG);
