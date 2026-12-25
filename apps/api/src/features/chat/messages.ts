@@ -9,12 +9,16 @@ const UNANSWERED: Record<string, unknown> = {
 	// Not confirmed: the user sent another message instead.
 	'tool-createFoodEntry': { logged: false, meal: null },
 	'tool-deleteFoodEntries': { deleted: [], cancelled: true, notFound: [] },
-	'tool-updateFoodEntries': { updated: [], cancelled: true, notFound: [] }
+	'tool-updateFoodEntries': { updated: [], cancelled: true, notFound: [] },
+	'tool-createActivityEntry': { logged: false },
+	'tool-deleteActivityEntries': { deleted: [], cancelled: true, notFound: [] },
+	'tool-updateActivityEntries': { updated: [], cancelled: true, notFound: [] }
 };
 
 /** Tools the app answers by itself. A call still open was cut short, so it is closed as an error. */
 const UNREAD: Record<string, string> = {
-	'tool-readFoodEntries': 'The entries could not be read, continue without them.'
+	'tool-readFoodEntries': 'The entries could not be read, continue without them.',
+	'tool-readActivityEntries': 'The activities could not be read, continue without them.'
 };
 
 /**

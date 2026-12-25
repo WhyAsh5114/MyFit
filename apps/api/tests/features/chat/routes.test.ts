@@ -259,3 +259,31 @@ test('a pending delete the user moved on from reaches the model as cancelled', a
 		output: { deleted: [], cancelled: true, notFound: [] }
 	});
 });
+
+test('an activity card or read left open is closed, so the model hears what happened', async () => {
+	const { resolveMessages } = await import('#src/features/chat/messages.js');
+	const open = (type: string, input: object) => ({
+		type,
+		toolCallId: type,
+		state: 'input-available',
+		input
+	});
+	const [message] = resolveMessages([
+		{
+			id: 'a1',
+			role: 'assistant',
+			parts: [
+				open('tool-createActivityEntry', { name: 'Run', calories: 320 }),
+				open('tool-updateActivityEntries', { edits: [{ id: 'e1', calories: 300 }] }),
+				open('tool-deleteActivityEntries', { ids: ['e1'] }),
+				open('tool-readActivityEntries', { from: '2026-10-31' })
+			]
+		}
+	] as never);
+	expect(message.parts).toMatchObject([
+		{ state: 'output-available', output: { logged: false } },
+		{ state: 'output-available', output: { updated: [], cancelled: true, notFound: [] } },
+		{ state: 'output-available', output: { deleted: [], cancelled: true, notFound: [] } },
+		{ state: 'output-error' }
+	]);
+});

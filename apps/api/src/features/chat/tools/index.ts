@@ -1,5 +1,6 @@
 import type { InferUITools } from 'ai';
 import z from 'zod';
+import { activityEntryTools } from './activity-entry.js';
 import { foodEntryTools } from './food-entry.js';
 import { recipeTools } from './recipe.js';
 import { searchTools } from './search.js';
@@ -16,6 +17,7 @@ export const tools = {
 		outputSchema: z.string()
 	},
 	...foodEntryTools,
+	...activityEntryTools,
 	...recipeTools,
 	...searchTools
 };
