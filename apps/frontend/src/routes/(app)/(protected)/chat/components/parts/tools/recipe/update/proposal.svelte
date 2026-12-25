@@ -45,6 +45,7 @@
 				updated: true,
 				cancelled: false,
 				notFound: false,
+				notFoundIngredients: planned.notFoundIngredients,
 				recipe: summarizeRecipeUpdate(planned)
 			}
 		});

@@ -563,6 +563,7 @@
 	"chat.recipeFoodChanged": "पोषण अपडेट हुआ",
 	"chat.recipeUnchangedFoods": "बिना बदलाव: {foods}",
 	"chat.recipeNeedsFood": "एक रेसिपी में कम से कम एक खाद्य होना चाहिए।",
+	"chat.recipeFoodsNotFound": "उस रेसिपी में वे खाद्य नहीं हैं",
 	"chat.deleteRecipesTitle": "अपनी रेसिपी से हटाएँ",
 	"chat.deleteRecipesHint": "इनसे पहले लॉग की गई एंट्री नहीं बदलेंगी।",
 	"chat.deleteRecipes": "{count} हटाएँ",

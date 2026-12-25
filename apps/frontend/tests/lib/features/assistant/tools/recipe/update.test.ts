@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { DbClient } from '#lib/clients/idb-client.js';
 import {
+	answerUpdateRecipe,
 	planRecipeUpdate,
 	summarizeRecipeUpdate
 } from '#lib/features/assistant/tools/recipe/update.js';
@@ -139,5 +140,45 @@ describe('planRecipeUpdate', () => {
 		});
 		expect(planned.emptyIngredients).toBe(true);
 		expect(planned.nextRecipe).toBeNull();
+	});
+
+	it('lists the ingredients the recipe does not have, and still plans the rest', async () => {
+		const planned = await planRecipeUpdate(userId, {
+			id: 'r1',
+			update: [
+				{ id: 'i-oats', quantityG: 60 },
+				{ id: 'gone', quantityG: 10 }
+			],
+			remove: ['i-w', 'gone']
+		});
+		expect(planned.notFoundIngredients).toEqual(['gone', 'i-w']);
+		expect(planned.changed).toHaveLength(1);
+		expect(planned.removed).toEqual([]);
+	});
+});
+
+describe('answerUpdateRecipe', () => {
+	it('answers at once when every ingredient it names is missing', async () => {
+		expect(
+			await answerUpdateRecipe(userId, { id: 'r1', update: [{ id: 'gone', quantityG: 10 }] })
+		).toEqual({
+			updated: false,
+			cancelled: false,
+			notFound: false,
+			notFoundIngredients: ['gone'],
+			recipe: null
+		});
+	});
+
+	it('waits for the user when part of the edit can still be made', async () => {
+		expect(
+			await answerUpdateRecipe(userId, { id: 'r1', name: 'Oats', remove: ['gone'] })
+		).toBeNull();
+	});
+
+	it('waits for the user when the edit only repeats what the recipe already has', async () => {
+		expect(
+			await answerUpdateRecipe(userId, { id: 'r1', update: [{ id: 'i-oats', quantityG: 80 }] })
+		).toBeNull();
 	});
 });

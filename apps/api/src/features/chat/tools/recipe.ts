@@ -154,6 +154,8 @@ export const recipeTools = {
 			updated: z.boolean(),
 			cancelled: z.boolean(),
 			notFound: z.boolean(),
+			/** Ingredient ids the recipe doesn't have. Chats saved before this field lack it. */
+			notFoundIngredients: z.array(z.string()).optional(),
 			duplicateName: z.boolean().optional(),
 			recipe: z
 				.object({

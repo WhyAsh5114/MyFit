@@ -19,7 +19,7 @@ The user's diary lives on the device (see [Local-first data](local-first.md)), s
 - `updateRecipe` shows the calorie and macro delta plus only the name and ingredient changes (added, edited, removed) for one confirm.
 - `deleteRecipes` shows the recipes it names, read from the device, for one confirm; entries already logged from them stay in the diary.
 
-A change that names only entries or recipes the device doesn't have is answered at once, because its card would be empty.
+A change that names only entries, recipes or recipe ingredients the device doesn't have is answered at once, because its card would be empty. When only some are missing, the card shows the rest, and the answer lists the missing ids.
 
 A call can also stay open: the user sends a message instead of confirming, or the app closes. `resolveMessages` in `apps/api/src/features/chat/messages.ts` closes every open call with the same message before the model sees it: not completed, nothing changed, don't repeat it unless the user still wants it.
 

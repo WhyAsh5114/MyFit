@@ -563,6 +563,7 @@
 	"chat.recipeFoodChanged": "Nutrition updated",
 	"chat.recipeUnchangedFoods": "Unchanged: {foods}",
 	"chat.recipeNeedsFood": "A recipe needs at least one food.",
+	"chat.recipeFoodsNotFound": "That recipe doesn't have those foods",
 	"chat.deleteRecipesTitle": "Delete from your recipes",
 	"chat.deleteRecipesHint": "Entries already logged from these won't change.",
 	"chat.deleteRecipes": "Delete {count}",

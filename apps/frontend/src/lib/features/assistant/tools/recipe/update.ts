@@ -47,6 +47,8 @@ export type ChangedIngredient = {
 
 export type PlannedRecipeUpdate = {
 	notFound: boolean;
+	/** Ids the edit changes or removes that the recipe doesn't have. */
+	notFoundIngredients: string[];
 	duplicateName: boolean;
 	emptyIngredients: boolean;
 	beforeName: string;
@@ -65,7 +67,8 @@ export type PlannedRecipeUpdate = {
 /**
  * Plans an `updateRecipe` proposal against the recipe on this device, computing the before/after
  * totals, the exact added/changed/removed ingredient diff, and the `RecipeFormSchema` to write on
- * confirm. Missing recipes, name collisions, and edits that would leave zero foods are flagged.
+ * confirm. Missing recipes and ingredients, name collisions, and edits that would leave zero foods
+ * are flagged.
  */
 export async function planRecipeUpdate(
 	userId: string,
@@ -76,6 +79,7 @@ export async function planRecipeUpdate(
 		const empty: Macros = { kcal: 0, carbsG: 0, fatG: 0, proteinG: 0 };
 		return {
 			notFound: true,
+			notFoundIngredients: [],
 			duplicateName: false,
 			emptyIngredients: false,
 			beforeName: '',
@@ -102,6 +106,11 @@ export async function planRecipeUpdate(
 
 	const removeIds = new Set(input.remove ?? []);
 	const editsById = new Map((input.update ?? []).map((edit) => [edit.id, edit]));
+
+	const ingredientIds = new Set(recipe.ingredients.map(({ id }) => id));
+	const notFoundIngredients = [...new Set([...editsById.keys(), ...removeIds])].filter(
+		(id) => !ingredientIds.has(id)
+	);
 
 	const removed: RemovedIngredient[] = [];
 	const changed: ChangedIngredient[] = [];
@@ -201,6 +210,7 @@ export async function planRecipeUpdate(
 
 	return {
 		notFound: false,
+		notFoundIngredients,
 		duplicateName,
 		emptyIngredients,
 		beforeName: recipe.name,
@@ -235,8 +245,17 @@ export const summarizeRecipeUpdate = (planned: PlannedRecipeUpdate) =>
 		foods: (planned.nextRecipe?.ingredients ?? []).map((ingredient) => ingredient.productName)
 	}) satisfies NonNullable<Output['recipe']>;
 
-/** Answers at once when the recipe is gone, as there is nothing to confirm. */
-export const answerUpdateRecipe: AnswerTool<'updateRecipe'> = async (userId, { id }) => {
-	if (await getRecipeById(noDepends, { userId, id })) return null;
-	return { updated: false, cancelled: false, notFound: true, recipe: null };
+/** Whether the edit names only a recipe or ingredients that are gone, so there is nothing to confirm. */
+export const isNothingFound = ({
+	notFound,
+	notFoundIngredients,
+	hasChanges
+}: PlannedRecipeUpdate) => notFound || (notFoundIngredients.length > 0 && !hasChanges);
+
+/** Answers at once when nothing the edit names was found. */
+export const answerUpdateRecipe: AnswerTool<'updateRecipe'> = async (userId, input) => {
+	const planned = await planRecipeUpdate(userId, input);
+	if (!isNothingFound(planned)) return null;
+	const { notFound, notFoundIngredients } = planned;
+	return { updated: false, cancelled: false, notFound, notFoundIngredients, recipe: null };
 };

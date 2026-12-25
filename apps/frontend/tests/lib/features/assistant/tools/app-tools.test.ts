@@ -73,6 +73,7 @@ describe('a change to something the device does not have', () => {
 			updated: false,
 			cancelled: false,
 			notFound: true,
+			notFoundIngredients: [],
 			recipe: null
 		});
 	});
