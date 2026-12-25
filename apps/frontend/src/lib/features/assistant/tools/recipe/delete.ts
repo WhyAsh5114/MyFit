@@ -2,6 +2,7 @@ import type { MyUITools } from '@myfit/api';
 import { noDepends } from '#lib/data/dependencies.js';
 import { totalMacros } from '#lib/domain/nutrition/portion.js';
 import { getRecipesByIds } from '#lib/features/food-diary/recipe/queries/get-by-ids.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 
 type Output = MyUITools['deleteRecipes']['output'];
 
@@ -37,3 +38,9 @@ export const summarizeDeletedRecipe = (recipe: Pick<RecipeToDelete, 'name' | 'kc
 		name: recipe.name,
 		kcal: recipe.kcal
 	}) satisfies Output['deleted'][number];
+
+/** Answers at once when none of the ids match, as there is nothing to confirm. */
+export const answerDeleteRecipes: AnswerTool<'deleteRecipes'> = async (userId, { ids }) => {
+	const { recipes, notFound } = await findRecipesToDelete(userId, ids);
+	return recipes.length > 0 ? null : { deleted: [], cancelled: false, notFound };
+};

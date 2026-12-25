@@ -4,7 +4,7 @@ The chat logs and edits food and activities in conversation. It follows one rule
 
 ## Tools over user data run in the app
 
-The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them: `chat/components/chat.svelte.ts` routes each call, the handlers sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`:
+The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them. `lib/features/assistant/tools/app-tools.ts` lists every such tool with the function that answers it. The function returns the answer, or `null` to leave it to the user on the tool's card. If it throws, the model is told the call failed. The functions sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`:
 
 - `readFoodEntries` reads the local diary from `onToolCall`. The server sees only the result.
 - `createFoodEntry` waits for the user to confirm its card and pick the meal. The entry is logged at `eatenAt` (the model's local time) or now.
@@ -18,6 +18,18 @@ The user's diary lives on the device (see [Local-first data](local-first.md)), s
 - `createRecipe` shows the proposed recipe's macro chart and ingredients (heaviest first) for one confirm, flagging duplicate names before saving.
 - `updateRecipe` shows the calorie and macro delta plus only the name and ingredient changes (added, edited, removed) for one confirm.
 - `deleteRecipes` shows the recipes it names, read from the device, for one confirm; entries already logged from them stay in the diary.
+
+A change that names only entries or recipes the device doesn't have is answered at once, because its card would be empty.
+
+A call can also stay open: the user sends a message instead of confirming, or the app closes. `resolveMessages` in `apps/api/src/features/chat/messages.ts` closes every open call with the same message before the model sees it: not completed, nothing changed, don't repeat it unless the user still wants it.
+
+### Adding a tool
+
+1. Declare it in the resource's file under `apps/api/src/features/chat/tools/` and add it to that resource's tools.
+2. Add its function to `app-tools.ts`, or `waitForUser` when only the user can answer. A tool the server runs skips this step.
+3. Add its card under `chat/components/parts/tools/` and a branch for it in `chat-message.svelte`.
+
+`pnpm check` fails until step 2 is done.
 
 ## The model never makes up calories burned
 

@@ -4,39 +4,19 @@ import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } fro
 import { createContext } from 'svelte';
 
 import { PUBLIC_API_URL } from '$app/env/public';
-import type { MyUIMessage, MyUITools } from '@myfit/api';
+import type { AppTool, MyUIMessage, MyUITools } from '@myfit/api';
 import { useSaveChat } from '#lib/features/assistant/chat/mutations/save.js';
 import { messagesToRetry, storedParts } from '#lib/features/assistant/chat/model.js';
 import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js';
+import { answerToolCall, isAppToolCall } from '#lib/features/assistant/tools/app-tools.js';
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
-import { findActivitiesToDelete } from '#lib/features/assistant/tools/activity-entry/delete.js';
-import { readActivityEntries } from '#lib/features/assistant/tools/activity-entry/read.js';
-import { findEntriesToDelete } from '#lib/features/assistant/tools/food-entry/delete.js';
-import { readFoodEntries } from '#lib/features/assistant/tools/food-entry/read.js';
-import { readRecipes } from '#lib/features/assistant/tools/recipe/read.js';
-import { findRecipeToLog } from '#lib/features/assistant/tools/recipe/log.js';
-import { findRecipesToDelete } from '#lib/features/assistant/tools/recipe/delete.js';
 
-/** The tools the app answers; the server answers the rest. */
-type AppTool =
-	| 'requireClarification'
-	| 'createFoodEntry'
-	| 'readFoodEntries'
-	| 'deleteFoodEntries'
-	| 'updateFoodEntries'
-	| 'createActivityEntry'
-	| 'readActivityEntries'
-	| 'deleteActivityEntries'
-	| 'updateActivityEntries'
-	| 'readRecipes'
-	| 'logRecipe'
-	| 'createRecipe'
-	| 'updateRecipe'
-	| 'deleteRecipes';
-
-type ToolOutput = {
-	[K in AppTool]: { tool: K; toolCallId: string; output: MyUITools[K]['output'] };
-}[AppTool];
+/** A call to one of the tools the app answers. */
+type AppToolCall<K extends AppTool> = {
+	toolName: K;
+	toolCallId: string;
+	input: MyUITools[K]['input'];
+};
 
 /**
  * One open conversation: the AI SDK chat and the saving of its messages. Messages are saved after
@@ -91,41 +71,7 @@ export class ChatSession {
 			// Entries live on this device, so the app reads them for the model. Not awaited: the SDK
 			// sends the follow-up once the answer is added.
 			onToolCall: ({ toolCall }) => {
-				if (toolCall.dynamic) return;
-				if (toolCall.toolName === 'readFoodEntries') void this.#answerReadFoodEntries(toolCall);
-				if (toolCall.toolName === 'deleteFoodEntries')
-					void this.#answerMissingEntries(
-						'deleteFoodEntries',
-						toolCall.toolCallId,
-						toolCall.input.ids
-					);
-				if (toolCall.toolName === 'updateFoodEntries')
-					void this.#answerMissingEntries(
-						'updateFoodEntries',
-						toolCall.toolCallId,
-						toolCall.input.edits.map((edit) => edit.id)
-					);
-				if (toolCall.toolName === 'readActivityEntries')
-					void this.#answerReadActivityEntries(toolCall);
-				if (toolCall.toolName === 'deleteActivityEntries')
-					void this.#answerMissingActivities(
-						'deleteActivityEntries',
-						toolCall.toolCallId,
-						toolCall.input.ids
-					);
-				if (toolCall.toolName === 'updateActivityEntries')
-					void this.#answerMissingActivities(
-						'updateActivityEntries',
-						toolCall.toolCallId,
-						toolCall.input.edits.map((edit) => edit.id)
-					);
-				if (toolCall.toolName === 'readRecipes') void this.#answerReadRecipes(toolCall);
-				if (toolCall.toolName === 'logRecipe')
-					void this.#answerMissingRecipe('logRecipe', toolCall.toolCallId, toolCall.input.recipeId);
-				if (toolCall.toolName === 'updateRecipe')
-					void this.#answerMissingRecipe('updateRecipe', toolCall.toolCallId, toolCall.input.id);
-				if (toolCall.toolName === 'deleteRecipes')
-					void this.#answerMissingRecipes(toolCall.toolCallId, toolCall.input.ids);
+				if (!toolCall.dynamic && isAppToolCall(toolCall)) void this.#answerFromDevice(toolCall);
 			},
 			onFinish: () => this.persist()
 		});
@@ -150,8 +96,12 @@ export class ChatSession {
 	}
 
 	/** Answers a tool call the app or the user resolves, then saves the answer. */
-	async answer(output: ToolOutput) {
-		await this.chat.addToolOutput(output);
+	async answer<K extends AppTool>(answer: {
+		tool: K;
+		toolCallId: string;
+		output: MyUITools[K]['output'];
+	}) {
+		await this.chat.addToolOutput(answer);
 		this.persist();
 	}
 
@@ -206,165 +156,20 @@ export class ChatSession {
 		}
 	}
 
-	/**
-	 * A delete or edit whose ids match none of the user's entries has nothing to confirm, so the model hears
-	 * it at once instead of the user seeing an empty card. Otherwise the card asks the user.
-	 */
-	async #answerMissingEntries(
-		tool: 'deleteFoodEntries' | 'updateFoodEntries',
-		toolCallId: string,
-		ids: string[]
-	) {
+	/** Answers a call the app can answer by itself, and leaves the others to their cards. */
+	async #answerFromDevice<K extends AppTool>({ toolName, toolCallId, input }: AppToolCall<K>) {
 		try {
-			const { entries, notFound } = await findEntriesToDelete(this.userId, ids);
-			if (entries.length > 0) return;
-			await this.answer(
-				tool === 'deleteFoodEntries'
-					? { tool, toolCallId, output: { deleted: [], cancelled: false, notFound } }
-					: { tool, toolCallId, output: { updated: [], cancelled: false, notFound } }
-			);
+			const output = await answerToolCall(this.userId, toolName, input);
+			if (output !== null) await this.answer({ tool: toolName, toolCallId, output });
 		} catch (error) {
-			// The card reads the entries again and reports its own failure.
-			console.error('Could not look up food entries to delete', error);
-		}
-	}
-
-	async #answerReadFoodEntries({
-		toolCallId,
-		input
-	}: {
-		toolCallId: string;
-		input: Parameters<typeof readFoodEntries>[1];
-	}) {
-		try {
-			const output = await readFoodEntries(this.userId, input);
-			await this.answer({ tool: 'readFoodEntries', toolCallId, output });
-		} catch (error) {
-			console.error('Could not read food entries for the chat', error);
+			console.error(`Could not answer ${toolName}`, error);
 			await this.chat.addToolOutput({
-				tool: 'readFoodEntries',
+				tool: toolName,
 				toolCallId,
 				state: 'output-error',
-				errorText: error instanceof Error ? error.message : 'The entries could not be read.'
+				errorText: error instanceof Error ? error.message : 'The app could not do this.'
 			});
 			this.persist();
-		}
-	}
-
-	/** As `#answerMissingEntries`, for activities. */
-	async #answerMissingActivities(
-		tool: 'deleteActivityEntries' | 'updateActivityEntries',
-		toolCallId: string,
-		ids: string[]
-	) {
-		try {
-			const { entries, notFound } = await findActivitiesToDelete(this.userId, ids);
-			if (entries.length > 0) return;
-			await this.answer(
-				tool === 'deleteActivityEntries'
-					? { tool, toolCallId, output: { deleted: [], cancelled: false, notFound } }
-					: { tool, toolCallId, output: { updated: [], cancelled: false, notFound } }
-			);
-		} catch (error) {
-			// The card reads the activities again and reports its own failure.
-			console.error('Could not look up activities', error);
-		}
-	}
-
-	async #answerReadActivityEntries({
-		toolCallId,
-		input
-	}: {
-		toolCallId: string;
-		input: Parameters<typeof readActivityEntries>[1];
-	}) {
-		try {
-			const output = await readActivityEntries(this.userId, input);
-			await this.answer({ tool: 'readActivityEntries', toolCallId, output });
-		} catch (error) {
-			console.error('Could not read activities for the chat', error);
-			await this.chat.addToolOutput({
-				tool: 'readActivityEntries',
-				toolCallId,
-				state: 'output-error',
-				errorText: error instanceof Error ? error.message : 'The activities could not be read.'
-			});
-			this.persist();
-		}
-	}
-
-	async #answerReadRecipes({
-		toolCallId,
-		input
-	}: {
-		toolCallId: string;
-		input: Parameters<typeof readRecipes>[1];
-	}) {
-		try {
-			const output = await readRecipes(this.userId, input);
-			await this.answer({ tool: 'readRecipes', toolCallId, output });
-		} catch (error) {
-			console.error('Could not read recipes for the chat', error);
-			await this.chat.addToolOutput({
-				tool: 'readRecipes',
-				toolCallId,
-				state: 'output-error',
-				errorText: error instanceof Error ? error.message : 'The recipes could not be read.'
-			});
-			this.persist();
-		}
-	}
-
-	/**
-	 * A log or edit whose recipe id matches none of the user's recipes has nothing to confirm, so
-	 * the model hears it at once instead of the user seeing an empty card.
-	 */
-	async #answerMissingRecipe(
-		tool: 'logRecipe' | 'updateRecipe',
-		toolCallId: string,
-		recipeId: string
-	) {
-		try {
-			const recipe = await findRecipeToLog(this.userId, recipeId);
-			if (recipe) return;
-			await this.answer(
-				tool === 'logRecipe'
-					? {
-							tool,
-							toolCallId,
-							output: {
-								logged: false,
-								cancelled: false,
-								notFound: true,
-								recipeName: null,
-								portions: null,
-								meal: null,
-								totals: null,
-								foods: []
-							}
-						}
-					: {
-							tool,
-							toolCallId,
-							output: { updated: false, cancelled: false, notFound: true, recipe: null }
-						}
-			);
-		} catch (error) {
-			console.error('Could not look up recipe', error);
-		}
-	}
-
-	async #answerMissingRecipes(toolCallId: string, ids: string[]) {
-		try {
-			const { recipes, notFound } = await findRecipesToDelete(this.userId, ids);
-			if (recipes.length > 0) return;
-			await this.answer({
-				tool: 'deleteRecipes',
-				toolCallId,
-				output: { deleted: [], cancelled: false, notFound }
-			});
-		} catch (error) {
-			console.error('Could not look up recipes to delete', error);
 		}
 	}
 }

@@ -3,6 +3,7 @@ import { noDepends } from '#lib/data/dependencies.js';
 import { forQuantity } from '#lib/domain/nutrition/portion.js';
 import { getFoodEntriesByIds } from '#lib/features/food-diary/food-entry/queries/get-by-ids.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 import { localTime } from '../_common/local-time.js';
 
 type Output = MyUITools['deleteFoodEntries']['output'];
@@ -47,3 +48,9 @@ export const summarize = (entry: Pick<EntryToDelete, 'name' | 'quantityG' | 'eat
 		date: localDay(entry.eatenAt),
 		time: localTime(entry.eatenAt)
 	}) satisfies Output['deleted'][number];
+
+/** Answers at once when none of the ids match, as there is nothing to confirm. */
+export const answerDeleteFoodEntries: AnswerTool<'deleteFoodEntries'> = async (userId, { ids }) => {
+	const { entries, notFound } = await findEntriesToDelete(userId, ids);
+	return entries.length > 0 ? null : { deleted: [], cancelled: false, notFound };
+};

@@ -3,6 +3,7 @@ import type { Row } from '@myfit/shared/client';
 import { noDepends } from '#lib/data/dependencies.js';
 import { getActivityEntriesByIds } from '#lib/features/food-diary/activity-entry/queries/get-by-ids.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 import { localTime } from '../_common/local-time.js';
 
 type Output = MyUITools['deleteActivityEntries']['output'];
@@ -32,3 +33,12 @@ export const summarizeActivity = ({
 		date: localDay(performedAt),
 		time: localTime(performedAt)
 	}) satisfies Output['deleted'][number];
+
+/** Answers at once when none of the ids match, as there is nothing to confirm. */
+export const answerDeleteActivityEntries: AnswerTool<'deleteActivityEntries'> = async (
+	userId,
+	{ ids }
+) => {
+	const { entries, notFound } = await findActivitiesToDelete(userId, ids);
+	return entries.length > 0 ? null : { deleted: [], cancelled: false, notFound };
+};

@@ -10,6 +10,7 @@ import {
 	type RecipeIngredientSchema
 } from '#lib/features/food-diary/recipe/model/schema.js';
 import { heaviestFirst } from '#lib/features/food-diary/recipe/sort.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 import { round } from '../_common/nutrients.js';
 import { ingredientInputToSchema } from './create.js';
 
@@ -233,3 +234,9 @@ export const summarizeRecipeUpdate = (planned: PlannedRecipeUpdate) =>
 		proteinG: round(planned.afterTotals.proteinG),
 		foods: (planned.nextRecipe?.ingredients ?? []).map((ingredient) => ingredient.productName)
 	}) satisfies NonNullable<Output['recipe']>;
+
+/** Answers at once when the recipe is gone, as there is nothing to confirm. */
+export const answerUpdateRecipe: AnswerTool<'updateRecipe'> = async (userId, { id }) => {
+	if (await getRecipeById(noDepends, { userId, id })) return null;
+	return { updated: false, cancelled: false, notFound: true, recipe: null };
+};

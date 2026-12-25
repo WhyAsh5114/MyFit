@@ -5,6 +5,7 @@ import { OPTIONAL_NUTRIENT_FIELDS } from '@myfit/shared/nutrition';
 import type { FoodEntryChanges } from '#lib/features/food-diary/food-entry/mutations/update-many.js';
 import { getFoodEntriesByIds } from '#lib/features/food-diary/food-entry/queries/get-by-ids.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 import { localTime, parseLocalDateTime } from '../_common/local-time.js';
 
 type Edit = MyUITools['updateFoodEntries']['input']['edits'][number];
@@ -139,3 +140,15 @@ export const summarizeUpdate = ({ after }: PlannedUpdate) =>
 		time: localTime(after.eatenAt),
 		meal: after.meal
 	}) satisfies Output['updated'][number];
+
+/**
+ * Answers at once when none of the ids match, as there is nothing to confirm. Which entries match
+ * doesn't depend on the user's meals, so none are passed.
+ */
+export const answerUpdateFoodEntries: AnswerTool<'updateFoodEntries'> = async (
+	userId,
+	{ edits }
+) => {
+	const { updates, notFound } = await planUpdates(userId, edits, []);
+	return updates.length > 0 ? null : { updated: [], cancelled: false, notFound };
+};

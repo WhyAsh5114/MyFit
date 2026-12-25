@@ -2,6 +2,7 @@ import type { MyUITools } from '@myfit/api';
 import { noDepends } from '#lib/data/dependencies.js';
 import type { ActivityEntryChanges } from '#lib/features/food-diary/activity-entry/mutations/update-many.js';
 import { getActivityEntriesByIds } from '#lib/features/food-diary/activity-entry/queries/get-by-ids.js';
+import type { AnswerTool } from '../_common/answer-tool.js';
 import { parseLocalDateTime } from '../_common/local-time.js';
 
 type Edit = MyUITools['updateActivityEntries']['input']['edits'][number];
@@ -50,3 +51,12 @@ export async function planActivityUpdates(userId: string, edits: Edit[]) {
 	}
 	return { updates, notFound: [...notFound] };
 }
+
+/** Answers at once when none of the ids match, as there is nothing to confirm. */
+export const answerUpdateActivityEntries: AnswerTool<'updateActivityEntries'> = async (
+	userId,
+	{ edits }
+) => {
+	const { updates, notFound } = await planActivityUpdates(userId, edits);
+	return updates.length > 0 ? null : { updated: [], cancelled: false, notFound };
+};
