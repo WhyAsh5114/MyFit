@@ -7,12 +7,13 @@ import { PLACEHOLDERS, type Placeholder } from './placeholders.js';
 const PAGES = {
 	'first-day': { kind: 'tutorial', related: ['log-food', 'set-a-goal', 'about-your-goal'] },
 	'log-food': { kind: 'howTo', related: ['recipes', 'calculations'] },
-	'set-a-goal': { kind: 'howTo', related: ['calculations', 'about-your-goal'] },
+	'set-a-goal': { kind: 'howTo', related: ['pace', 'calculations', 'about-your-goal'] },
 	recipes: { kind: 'howTo', related: ['log-food', 'terms'] },
 	features: { kind: 'reference', related: ['log-food', 'terms', 'calculations'] },
 	terms: { kind: 'reference', related: ['features', 'calculations'] },
 	calculations: { kind: 'reference', related: ['set-a-goal', 'terms', 'about-your-goal'] },
-	'about-your-goal': { kind: 'explanation', related: ['set-a-goal', 'calculations'] }
+	'about-your-goal': { kind: 'explanation', related: ['set-a-goal', 'pace', 'calculations'] },
+	pace: { kind: 'explanation', related: ['set-a-goal', 'about-your-goal'] }
 } as const;
 
 export type DocSlug = keyof typeof PAGES;

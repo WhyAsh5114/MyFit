@@ -149,6 +149,51 @@ test("steps show what they would add, and can't be chosen without Health", async
 	await savePart(page);
 });
 
+test('links still open in the app after a part is opened directly', async ({ page }) => {
+	await signUp(page);
+	await page.goto(`${GOAL}/weight-change`);
+	await expect(page.getByRole('slider', { name: 'Weight change per week' })).toBeVisible();
+	// Gone if the link loads the whole app again.
+	await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+	await page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link').first().click();
+	await expect(page).not.toHaveURL(/weight-change/);
+	expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
+});
+
+test('a pace faster than advised shows why, and never stops the user', async ({ page }) => {
+	await signUp(page);
+	await setGoal(page);
+	await page.goto(`${GOAL}/weight-change`);
+	const slider = page.getByRole('slider', { name: 'Weight change per week' });
+	const note = page.getByRole('main').getByRole('status');
+	const step = async (direction: 'lower' | 'higher', times: number) => {
+		for (let i = 0; i < times; i++) {
+			await page.getByRole('button', { name: `0.1 kg ${direction}` }).click();
+		}
+	};
+
+	// 1,854 kcal at rest: at −0.5 kg a week 1,304 are left, and at −0.6 kg 1,194.
+	await step('lower', 5);
+	await expect(slider).toHaveAttribute('aria-valuenow', '-0.5');
+	await expect(note).toBeEmpty();
+	await step('lower', 1);
+	await expect(note).toContainText('Your goal is under 1,200 kcal');
+	await step('higher', 1);
+	await expect(note).toBeEmpty();
+
+	// Up to 500 kcal a day more, which is 0.4 kg a week.
+	await step('higher', 10);
+	await expect(note).toContainText('At 80 kg, up to 0.4 kg a week');
+
+	// Reading about it doesn't lose the pace being tried.
+	await note.getByRole('link').click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('How fast to lose or gain');
+	await page.goBack();
+	await expect(slider).toHaveAttribute('aria-valuenow', '0.5');
+	await savePart(page);
+	await expect(part(page, 'Weight change')).toContainText('+0.5 kg a week');
+});
+
 test('the weight change moves by 0.1 kg, and an older 0.25 kg goal is kept until changed', async ({
 	page
 }) => {
@@ -212,15 +257,4 @@ test('macro targets that miss 100% say so, and thirds of 100% are saved', async 
 	await page.locator('input[name=carbsG]').fill('33.4');
 	await page.locator('input[name=fatG]').fill('33.3');
 	await savePart(page);
-});
-
-test('links still open in the app after a part is opened directly', async ({ page }) => {
-	await signUp(page);
-	await page.goto(`${GOAL}/weight-change`);
-	await expect(page.getByRole('slider', { name: 'Weight change per week' })).toBeVisible();
-	// Gone if the link loads the whole app again.
-	await page.evaluate(() => Object.assign(window, { sameDocument: true }));
-	await page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link').first().click();
-	await expect(page).not.toHaveURL(/weight-change/);
-	expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 });

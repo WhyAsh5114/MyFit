@@ -1,7 +1,7 @@
 import { CALORIES_PER_KILOGRAM } from './constants.js';
 
 /** The most weight a goal can lose or gain, in kg a week. */
-const MAX_KG_PER_WEEK = 2;
+export const MAX_KG_PER_WEEK = 2;
 const STOPS_PER_KG = 10;
 
 /** The weekly calorie balance for a weight change, in whole kcal. */

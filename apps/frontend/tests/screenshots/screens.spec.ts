@@ -508,6 +508,10 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await shot('goal-activity', 'Goal', 'Activity, A fixed amount', 'The chosen option opens');
 	await go('/food-diary/goal/weight-change');
 	await shot('goal-weight-change', 'Goal', 'Weight change', '0.1 kg a step');
+	for (let i = 0; i < 9; i++) await page.getByRole('button', { name: '0.1 kg lower' }).click();
+	await page.getByRole('link', { name: 'Read why' }).waitFor();
+	await settle(page);
+	await shot('goal-weight-change-note', 'Goal', 'Weight change, too fast', 'Links to the docs');
 	await go('/food-diary/goal/macros');
 	await shot('goal-macros', 'Goal', 'Macros', 'The split in grams follows');
 	await go('/food-diary/meals');
@@ -920,6 +924,8 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await shot('docs-calculations-example', 'Docs', 'Calculations, example', 'Computed by the app');
 	await go('/docs/about-your-goal');
 	await shot('docs-about-your-goal', 'Docs', 'Explanation', '/docs/about-your-goal');
+	await go('/docs/pace');
+	await shot('docs-pace', 'Docs', 'Pace', 'The pace note links here');
 	await go('/privacy-policy');
 	await shot('privacy', 'Account', 'Privacy policy', '/privacy-policy');
 	await go('/terms-of-service');

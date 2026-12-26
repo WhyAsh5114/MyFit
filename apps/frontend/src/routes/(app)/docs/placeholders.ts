@@ -4,8 +4,18 @@ import {
 } from '#lib/domain/nutrition/activity-calories.js';
 import { CALORIES_PER_KILOGRAM } from '#lib/domain/nutrition/constants.js';
 import { MICRONUTRIENTS } from '#lib/domain/nutrition/micronutrients.js';
+import {
+	advisedKgPerWeek,
+	GALLSTONE_KG,
+	LOSS_RATE,
+	LOW_GOAL_KCAL,
+	MAX_LOSS_KG,
+	MAX_SURPLUS_KCAL,
+	VERY_LOW_GOAL_KCAL
+} from '#lib/domain/nutrition/pace-advice.js';
 import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 import { FALLBACK_TEF_RATE, TEF_RATES } from '#lib/domain/nutrition/tef.js';
+import { MAX_KG_PER_WEEK } from '#lib/domain/nutrition/weight-change.js';
 import { nutrientLabel } from '#lib/features/food-diary/_common/nutrients.js';
 import { formatNumber } from '#lib/format.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -105,6 +115,14 @@ export const PLACEHOLDERS = {
 	proteinTef: () => percent(TEF_RATES.protein),
 	alcoholTef: () => percent(TEF_RATES.alcohol),
 	fallbackTef: () => percent(FALLBACK_TEF_RATE),
+	maxPaceKg: () => formatNumber(MAX_KG_PER_WEEK),
+	lossRate: () => percent(LOSS_RATE),
+	maxLossKg: () => formatNumber(MAX_LOSS_KG),
+	gallstoneKg: () => formatNumber(GALLSTONE_KG, 1),
+	maxSurplusKcal: () => formatNumber(MAX_SURPLUS_KCAL),
+	maxGainKg: () => formatNumber(advisedKgPerWeek(METRICS, 'gain'), 1),
+	lowGoalKcal: () => formatNumber(LOW_GOAL_KCAL),
+	veryLowGoalKcal: () => formatNumber(VERY_LOW_GOAL_KCAL),
 	nutrientsToReach: () => nutrients('floor'),
 	nutrientsToLimit: () => nutrients('ceiling'),
 

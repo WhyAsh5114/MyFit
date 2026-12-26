@@ -22,6 +22,7 @@ test('every signed-in page opens without an error', async ({ page }) => {
 		'/docs/terms',
 		'/docs/calculations',
 		'/docs/about-your-goal',
+		'/docs/pace',
 		'/account',
 		`/food-diary/${date}`,
 		`/food-diary/${date}/add-food`,

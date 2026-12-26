@@ -1,3 +1,5 @@
+import { heightInCm, weightInKg } from './units.js';
+
 type CalculateBMRArgs = {
 	bodyweight: number;
 	bodyweightUnit: 'kg' | 'lb';
@@ -14,7 +16,7 @@ type CalculateBMRArgs = {
  * filled in.
  */
 export function calculateBMR(data: CalculateBMRArgs) {
-	const { bodyweight, bodyweightUnit, height, heightUnit, age, gender } = data;
+	const { bodyweight, height, age, gender } = data;
 
 	const numericInputs = [bodyweight, height, age] as const;
 	if (numericInputs.some((input) => typeof input !== 'number' || isNaN(input))) {
@@ -22,17 +24,11 @@ export function calculateBMR(data: CalculateBMRArgs) {
 	}
 	if (!gender) return null;
 
-	let weightInKg = bodyweight;
-	if (bodyweightUnit === 'lb') {
-		weightInKg = bodyweight * 0.453592;
-	}
-	let heightInCm = height;
-	if (heightUnit === 'in') {
-		heightInCm = height * 2.54;
-	}
+	const kg = weightInKg(data);
+	const cm = heightInCm(data);
 	if (gender === 'Male') {
-		return 88.362 + 13.397 * weightInKg + 4.799 * heightInCm - 5.677 * age;
+		return 88.362 + 13.397 * kg + 4.799 * cm - 5.677 * age;
 	} else {
-		return 447.593 + 9.247 * weightInKg + 3.098 * heightInCm - 4.33 * age;
+		return 447.593 + 9.247 * kg + 3.098 * cm - 4.33 * age;
 	}
 }

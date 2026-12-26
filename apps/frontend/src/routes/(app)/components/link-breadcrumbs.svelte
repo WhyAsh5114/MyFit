@@ -25,6 +25,7 @@
 		terms: m['breadcrumb.terms'],
 		calculations: m['breadcrumb.calculations'],
 		'about-your-goal': m['breadcrumb.aboutYourGoal'],
+		pace: m['breadcrumb.pace'],
 		'food-diary': m['nav.foodDiary'],
 		goal: m['breadcrumb.goal'],
 		body: m['foodDiary.goal.body'],

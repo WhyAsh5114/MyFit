@@ -539,6 +539,14 @@
 	"foodDiary.goalBreakdown.other": "Other",
 	"foodDiary.goalBreakdown.plusKcal": "+{kcal} kcal",
 	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal",
+	"foodDiary.pace.lowGoal": "Your goal is under {kcal} kcal",
+	"foodDiary.pace.veryLowGoalDetail": "Diets this low need medical supervision.",
+	"foodDiary.pace.lowGoalDetail": "Guidelines keep diets this low for specialist care.",
+	"foodDiary.pace.gallstones": "Talk to a doctor first",
+	"foodDiary.pace.gallstonesDetail": "Losing over {kg} kg a week makes gallstones more likely.",
+	"foodDiary.pace.fast": "Faster than usually advised",
+	"foodDiary.pace.fastDetail": "At {bodyweight}, up to {kg} kg a week is usually advised.",
+	"foodDiary.pace.readWhy": "Read why",
 	"chat.readingRecipes": "Reading your recipes...",
 	"chat.readRecipes": "Read your recipes: {count}",
 	"chat.readRecipesEmpty": "Read your recipes: none saved",
@@ -634,5 +642,6 @@
 	"breadcrumb.features": "Features",
 	"breadcrumb.terms": "Terms",
 	"breadcrumb.calculations": "Calculations",
-	"breadcrumb.aboutYourGoal": "About your goal"
+	"breadcrumb.aboutYourGoal": "About your goal",
+	"breadcrumb.pace": "Pace"
 }

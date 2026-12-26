@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snapshot } from '$app/navigation';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
@@ -14,6 +15,7 @@
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { weightChangeSchema } from '#lib/features/food-diary/goal/schema.js';
+	import PaceAdvice from '../components/pace-advice.svelte';
 	import PartForm from '../components/part-form.svelte';
 	import { useSavePart } from '../components/use-save-part.svelte.js';
 	import type { PageProps } from './$types';
@@ -32,6 +34,13 @@
 	});
 	const { form: formData, enhance } = form;
 
+	// The advice links to the docs, so Back returns to the pace being tried.
+	snapshot({
+		id: 'weight-change',
+		capture: () => $formData.weeklyCaloricChange,
+		restore: (weeklyCaloricChange) => ($formData.weeklyCaloricChange = weeklyCaloricChange)
+	});
+
 	// A saved change that isn't a whole 0.1 kg stays as a stop of its own.
 	const stops = $derived(weightChangeStops(kcalToKg(data.goal.weightChange.weeklyCaloricChange)));
 	const weightChangeKg = $derived(kcalToKg($formData.weeklyCaloricChange));
@@ -49,7 +58,7 @@
 	goal={{ ...data.goal, weightChange: $formData }}
 	isSaving={savePart.isPending}
 >
-	<Form.Field {form} name="weeklyCaloricChange" class="flex flex-col items-start">
+	<Form.Field {form} name="weeklyCaloricChange" class="flex flex-col gap-3 space-y-0">
 		<Form.Control>
 			{#snippet children({ props })}
 				<div class="grid w-full gap-2 rounded-lg border bg-muted/50 p-4">
@@ -102,6 +111,7 @@
 				</div>
 			{/snippet}
 		</Form.Control>
+		<PaceAdvice goal={{ ...data.goal, weightChange: $formData }} />
 		<Form.FieldErrors />
 	</Form.Field>
 </PartForm>

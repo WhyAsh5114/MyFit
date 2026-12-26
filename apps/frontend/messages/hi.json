@@ -539,6 +539,14 @@
 	"foodDiary.goalBreakdown.other": "अन्य",
 	"foodDiary.goalBreakdown.plusKcal": "+{kcal} kcal",
 	"foodDiary.goalBreakdown.minusKcal": "−{kcal} kcal",
+	"foodDiary.pace.lowGoal": "आपका लक्ष्य {kcal} kcal से कम है",
+	"foodDiary.pace.veryLowGoalDetail": "इतनी कम कैलोरी की डाइट डॉक्टर की निगरानी में ही लें।",
+	"foodDiary.pace.lowGoalDetail": "गाइडलाइन में इतनी कम कैलोरी की डाइट केवल विशेषज्ञ की देखरेख के लिए है।",
+	"foodDiary.pace.gallstones": "पहले डॉक्टर से बात करें",
+	"foodDiary.pace.gallstonesDetail": "हर सप्ताह {kg} kg से ज़्यादा घटाने पर पित्त की पथरी की संभावना बढ़ती है।",
+	"foodDiary.pace.fast": "आम सलाह से तेज़",
+	"foodDiary.pace.fastDetail": "{bodyweight} वज़न पर आम तौर पर हर सप्ताह {kg} kg तक की सलाह दी जाती है।",
+	"foodDiary.pace.readWhy": "कारण पढ़ें",
 	"chat.readingRecipes": "आपकी रेसिपी पढ़ रहा हूँ...",
 	"chat.readRecipes": "आपकी रेसिपी पढ़ीं: {count}",
 	"chat.readRecipesEmpty": "आपकी रेसिपी पढ़ीं: कोई सेव नहीं",
@@ -634,5 +642,6 @@
 	"breadcrumb.features": "फ़ीचर",
 	"breadcrumb.terms": "शब्दावली",
 	"breadcrumb.calculations": "गणनाएँ",
-	"breadcrumb.aboutYourGoal": "लक्ष्य के बारे में"
+	"breadcrumb.aboutYourGoal": "लक्ष्य के बारे में",
+	"breadcrumb.pace": "रफ़्तार"
 }
