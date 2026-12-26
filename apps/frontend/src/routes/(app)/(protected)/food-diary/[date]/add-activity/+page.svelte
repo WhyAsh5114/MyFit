@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CircleCheckBigIcon } from '@lucide/svelte';
+	import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
 	import posthog from 'posthog-js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';

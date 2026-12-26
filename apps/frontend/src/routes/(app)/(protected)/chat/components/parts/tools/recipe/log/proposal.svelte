@@ -18,7 +18,10 @@
 	} from '#lib/features/assistant/tools/_common/local-time.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
 	import { resolve } from '$app/paths';
-	import { GroupIcon, MinusIcon, PlusIcon, XIcon } from '@lucide/svelte';
+	import GroupIcon from '@lucide/svelte/icons/group';
+	import MinusIcon from '@lucide/svelte/icons/minus';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUITools } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 
@@ -124,9 +127,9 @@
 	<Card.Header>
 		<Card.Title>{recipe.name}</Card.Title>
 		<Card.Description>
-			<span class="tabular-nums"
-				>{m['chat.recipePortions']({ portions: formatAmount(portions) })}</span
-			>
+			<span class="tabular-nums">
+				{m['chat.recipePortions']({ portions: formatAmount(portions) })}
+			</span>
 			{#if eatenAt}
 				· <span class="tabular-nums">{whenLabel(eatenAt)}</span>
 			{/if}

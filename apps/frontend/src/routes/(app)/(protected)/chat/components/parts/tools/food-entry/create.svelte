@@ -9,7 +9,9 @@
 	import { useCreateFoodEntry } from '#lib/features/food-diary/food-entry/mutations/create.js';
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 	import { resolve } from '$app/paths';
-	import { CheckIcon, GroupIcon, XIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import GroupIcon from '@lucide/svelte/icons/group';
+	import XIcon from '@lucide/svelte/icons/x';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { getChatPageContext } from '../../../chat.svelte';
 	import {

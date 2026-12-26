@@ -4,7 +4,7 @@
 	import * as Bubble from '#lib/components/ui/bubble/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Questionnaire from '#lib/components/ui/questionnaire/index.js';
-	import { XIcon } from '@lucide/svelte';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { getChatPageContext } from '../../chat.svelte';
 	import type { ToolPart } from './tool-part.js';
 

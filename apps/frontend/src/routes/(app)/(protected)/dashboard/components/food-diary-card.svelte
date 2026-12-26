@@ -2,7 +2,7 @@
 	import Button from '#lib/components/ui/button/button.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { AppleIcon } from '@lucide/svelte';
+	import AppleIcon from '@lucide/svelte/icons/apple';
 </script>
 
 <Card.Root>

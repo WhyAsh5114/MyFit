@@ -8,7 +8,8 @@
 		type PlannedRecipeUpdate
 	} from '#lib/features/assistant/tools/recipe/update.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { ArrowRightIcon, TriangleAlertIcon } from '@lucide/svelte';
+	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import ProposalCard from '../../_common/proposal-card.svelte';
 
@@ -90,8 +91,9 @@
 			<TriangleAlertIcon />
 		</Item.Media>
 		<Item.Content>
-			<Item.Description class="line-clamp-none text-xs text-warning-ink">{message}</Item.Description
-			>
+			<Item.Description class="line-clamp-none text-xs text-warning-ink">
+				{message}
+			</Item.Description>
 		</Item.Content>
 	</Item.Root>
 {/snippet}
@@ -115,8 +117,9 @@
 						{formatNumber(planned.beforeTotals.kcal)}
 					</span>
 					<ArrowRightIcon class="size-3 text-muted-foreground" />
-					<strong class="text-foreground">{`${formatNumber(planned.afterTotals.kcal)} kcal`}</strong
-					>
+					<strong class="text-foreground">
+						{`${formatNumber(planned.afterTotals.kcal)} kcal`}
+					</strong>
 				</span>
 			</Item.Header>
 			<Item.Description class="line-clamp-none flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums">

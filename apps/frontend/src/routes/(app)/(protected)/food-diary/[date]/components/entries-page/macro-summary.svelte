@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
-	import { ChevronRightIcon } from '@lucide/svelte';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import type { Row } from '@myfit/shared/client';
 	import type { NutritionStatus } from '#lib/domain/nutrition/status.js';
 	import type { Macros } from '#lib/domain/nutrition/portion.js';

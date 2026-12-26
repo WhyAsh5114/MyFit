@@ -1,12 +1,10 @@
 <script lang="ts">
-	import {
-		ChevronDownIcon,
-		ClockIcon,
-		FolderPenIcon,
-		GroupIcon,
-		HexagonIcon,
-		WeightTildeIcon
-	} from '@lucide/svelte';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+	import ClockIcon from '@lucide/svelte/icons/clock';
+	import FolderPenIcon from '@lucide/svelte/icons/folder-pen';
+	import GroupIcon from '@lucide/svelte/icons/group';
+	import HexagonIcon from '@lucide/svelte/icons/hexagon';
+	import WeightTildeIcon from '@lucide/svelte/icons/weight-tilde';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';

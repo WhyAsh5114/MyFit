@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import * as Attachment from '#lib/components/ui/attachment/index.js';
-	import { FileIcon, ImageOffIcon } from '@lucide/svelte';
+	import FileIcon from '@lucide/svelte/icons/file';
+	import ImageOffIcon from '@lucide/svelte/icons/image-off';
 	import type { MyUIMessage } from '@myfit/api';
 	import { CHAT_IMAGE_URL_PREFIX } from '@myfit/shared/constants';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';

@@ -15,12 +15,10 @@
 	import { useCreateChat } from '#lib/features/assistant/chat/mutations/create.js';
 	import { useDeleteChat } from '#lib/features/assistant/chat/mutations/delete.js';
 	import { Capacitor } from '@capacitor/core';
-	import {
-		ChevronsUpDownIcon,
-		MessagesSquareIcon,
-		SquarePenIcon,
-		Trash2Icon
-	} from '@lucide/svelte';
+	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
+	import MessagesSquareIcon from '@lucide/svelte/icons/messages-square';
+	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
+	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import posthog from 'posthog-js';
 	import { toast } from 'svelte-sonner';
 	import { forgetChat, getChatPageContext } from './chat.svelte';

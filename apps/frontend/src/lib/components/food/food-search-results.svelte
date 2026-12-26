@@ -5,7 +5,8 @@
 		type NutritionSearchResult
 	} from '#lib/features/food-diary/nutrition-data/queries/search.js';
 	import { InfiniteLoader, LoaderState } from 'svelte-infinite';
-	import { CloudOffIcon, SearchIcon } from '@lucide/svelte';
+	import CloudOffIcon from '@lucide/svelte/icons/cloud-off';
+	import SearchIcon from '@lucide/svelte/icons/search';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { online } from 'svelte/reactivity/window';

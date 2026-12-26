@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ArrowLeftIcon } from '@lucide/svelte';
+	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import BuildGauge from './components/build-gauge.svelte';
 	import { startOnboarding, STEP_FORM_ID, STEPS } from './components/onboarding.svelte.js';
 	import type { LayoutProps } from './$types';

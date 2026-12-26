@@ -12,7 +12,9 @@
 	import { prepareRecipeToCreate } from '#lib/features/assistant/tools/recipe/create.js';
 	import { useSaveRecipe } from '#lib/features/food-diary/recipe/mutations/save.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { CheckIcon, TriangleAlertIcon, XIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { getChatPageContext } from '../../../chat.svelte';
 	import type { ToolPart } from '../tool-part.js';
 

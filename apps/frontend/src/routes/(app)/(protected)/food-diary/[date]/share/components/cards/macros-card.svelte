@@ -5,7 +5,7 @@
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
-	import { CheckIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import CalorieGauge from '../../../components/entries-page/calorie-gauge.svelte';
 	import type { SharePrivacy } from '../share-types.js';
 
@@ -70,9 +70,9 @@
 	</p>
 	{#if !privacy.hideCalories}
 		<p class="mt-0.5 text-[13px] tabular-nums">
-			{formatNumber(summary.eaten.kcal)}{#if !privacy.hideTargets && summary.target !== null}<span
-					class="text-muted-foreground">&nbsp;/&nbsp;{formatNumber(summary.target)}</span
-				>{/if}
+			{formatNumber(summary.eaten.kcal)}{#if !privacy.hideTargets && summary.target !== null}
+				<span class="text-muted-foreground">&nbsp;/&nbsp;{formatNumber(summary.target)}</span>
+			{/if}
 			<span class="text-muted-foreground">{m['foodDiary.kcalUnit']()}</span>
 		</p>
 	{/if}
@@ -100,10 +100,13 @@
 				</span>
 				<span class="flex items-center gap-1 tabular-nums">
 					<span>
-						{formatNumber(row.amount)}{#if !privacy.hideTargets && row.target !== null}<span
-								class="text-muted-foreground"
-								>&nbsp;/&nbsp;{formatNumber(row.target)}{m['foodDiary.macroGrams']()}</span
-							>{:else}<span class="text-muted-foreground">{m['foodDiary.macroGrams']()}</span>{/if}
+						{formatNumber(row.amount)}{#if !privacy.hideTargets && row.target !== null}
+							<span class="text-muted-foreground">
+								&nbsp;/&nbsp;{formatNumber(row.target)}{m['foodDiary.macroGrams']()}
+							</span>
+						{:else}
+							<span class="text-muted-foreground">{m['foodDiary.macroGrams']()}</span>
+						{/if}
 					</span>
 					{#if row.met && !privacy.hideTargets}
 						<CheckIcon

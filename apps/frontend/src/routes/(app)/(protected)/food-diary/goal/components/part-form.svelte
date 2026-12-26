@@ -5,7 +5,7 @@
 	import type { Goal } from '#lib/features/food-diary/goal/schema.js';
 	import { goalStats } from '#lib/features/food-diary/goal/stats.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { SaveIcon } from '@lucide/svelte';
+	import SaveIcon from '@lucide/svelte/icons/save';
 	import type { Snippet } from 'svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import FormHeader from '#lib/components/form-header.svelte';
@@ -40,9 +40,9 @@
 		<div class="flex flex-col gap-3 border-t pt-4" data-testid="goal-result">
 			<p class="flex flex-wrap items-baseline justify-between gap-x-3">
 				<span class="text-sm text-muted-foreground">{m['foodDiary.goalBreakdown.title']()}</span>
-				<span class={['font-semibold', kcal === null ? 'text-sm' : 'text-xl']}
-					><GoalKcal {goal} /></span
-				>
+				<span class={['font-semibold', kcal === null ? 'text-sm' : 'text-xl']}>
+					<GoalKcal {goal} />
+				</span>
 			</p>
 			{#if part === 'macros'}
 				<MacroSplit {kcal} macros={macroGramTargets(goal.macros, kcal)} />

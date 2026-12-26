@@ -6,7 +6,8 @@
 	import { formatAmount, formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
-	import { ArrowUpIcon, CheckIcon } from '@lucide/svelte';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import type { SharePrivacy } from '../share-types.js';
 
 	type Props = {
@@ -55,11 +56,13 @@
 								<ArrowUpIcon class="size-2.5 shrink-0" aria-hidden="true" />
 							{/if}
 							<span>
-								{formatAmount(row.amount)}{#if !privacy.hideTargets && row.reference !== null}<span
-										class="font-normal text-muted-foreground"
-										>/{row.limit === 'ceiling' ? '≤' : ''}{formatAmount(row.reference)}
-										{row.unit}</span
-									>{:else}<span class="font-normal text-muted-foreground"> {row.unit}</span>{/if}
+								{formatAmount(row.amount)}{#if !privacy.hideTargets && row.reference !== null}
+									<span class="font-normal text-muted-foreground">
+										/{row.limit === 'ceiling' ? '≤' : ''}{formatAmount(row.reference)} {row.unit}
+									</span>
+								{:else}
+									<span class="font-normal text-muted-foreground">{row.unit}</span>
+								{/if}
 							</span>
 						</span>
 					</div>

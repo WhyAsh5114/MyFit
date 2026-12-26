@@ -6,7 +6,8 @@
 <script lang="ts" generics="K extends ConfirmedTool, Found">
 	import * as Bubble from '#lib/components/ui/bubble/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { SearchXIcon, XIcon } from '@lucide/svelte';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUITools } from '@myfit/api';
 	import type { Snippet } from 'svelte';
 	import type { ConfirmedTool, ConfirmedToolPart } from '../tool-part.js';

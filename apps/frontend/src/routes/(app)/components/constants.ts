@@ -1,14 +1,12 @@
 import { m } from '#lib/paraglide/messages.js';
-import {
-	BlocksIcon,
-	SettingsIcon,
-	CodeXmlIcon,
-	LockIcon,
-	HeartHandshakeIcon,
-	BookOpenIcon,
-	AppleIcon,
-	BotMessageSquareIcon
-} from '@lucide/svelte';
+import BlocksIcon from '@lucide/svelte/icons/blocks';
+import SettingsIcon from '@lucide/svelte/icons/settings';
+import CodeXmlIcon from '@lucide/svelte/icons/code-xml';
+import LockIcon from '@lucide/svelte/icons/lock';
+import HeartHandshakeIcon from '@lucide/svelte/icons/heart-handshake';
+import BookOpenIcon from '@lucide/svelte/icons/book-open';
+import AppleIcon from '@lucide/svelte/icons/apple';
+import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
 import GithubIcon from '#lib/icons/github-icon.svelte';
 
 export const sidebarLinks = [

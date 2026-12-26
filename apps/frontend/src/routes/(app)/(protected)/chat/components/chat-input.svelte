@@ -5,15 +5,13 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { dev } from '$app/env';
-	import {
-		CameraIcon,
-		ClipboardCopyIcon,
-		FileIcon,
-		PlusIcon,
-		SendIcon,
-		SquareIcon,
-		XIcon
-	} from '@lucide/svelte';
+	import CameraIcon from '@lucide/svelte/icons/camera';
+	import ClipboardCopyIcon from '@lucide/svelte/icons/clipboard-copy';
+	import FileIcon from '@lucide/svelte/icons/file';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import SendIcon from '@lucide/svelte/icons/send';
+	import SquareIcon from '@lucide/svelte/icons/square';
+	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUIMessage } from '@myfit/api';
 	import imageCompression from 'browser-image-compression';
 	import posthog from 'posthog-js';

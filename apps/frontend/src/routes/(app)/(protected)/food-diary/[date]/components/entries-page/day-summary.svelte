@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
-	import { BotMessageSquareIcon, ShareIcon } from '@lucide/svelte';
+	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
+	import ShareIcon from '@lucide/svelte/icons/share';
 	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 	import {
 		calorieStatus,

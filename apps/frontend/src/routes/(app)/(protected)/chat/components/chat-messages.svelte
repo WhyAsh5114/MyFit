@@ -6,7 +6,7 @@
 	import * as Message from '#lib/components/ui/message/index.js';
 	import * as MessageScroller from '#lib/components/ui/message-scroller/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { BotMessageSquareIcon } from '@lucide/svelte';
+	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
 	import { getChatPageContext } from './chat.svelte';
 	import ChatMessage from './chat-message.svelte';
 

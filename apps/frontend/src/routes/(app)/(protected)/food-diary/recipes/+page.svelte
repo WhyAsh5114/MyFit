@@ -2,7 +2,9 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
-	import { CirclePlusIcon, SaladIcon, SearchIcon } from '@lucide/svelte';
+	import CirclePlusIcon from '@lucide/svelte/icons/circle-plus';
+	import SaladIcon from '@lucide/svelte/icons/salad';
+	import SearchIcon from '@lucide/svelte/icons/search';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
@@ -58,8 +60,9 @@
 		{recipes}
 		mealTimes={data.history.mealTimes}
 		meals={data.meals}
-		mealFilterId={data.meals.find((meal) => meal.id === page.url.searchParams.get('meal-id'))?.id ??
-			null}
+		mealFilterId={
+			data.meals.find((meal) => meal.id === page.url.searchParams.get('meal-id'))?.id ?? null
+		}
 		date={data.date}
 		ownerId={data.ownerId}
 	/>

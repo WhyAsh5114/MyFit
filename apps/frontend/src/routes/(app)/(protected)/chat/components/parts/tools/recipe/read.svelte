@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { BookOpenIcon, TriangleAlertIcon } from '@lucide/svelte';
+	import BookOpenIcon from '@lucide/svelte/icons/book-open';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ToolPart } from '../tool-part.js';

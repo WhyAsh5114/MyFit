@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import * as Item from '#lib/components/ui/item/index.js';
-	import { ChevronRightIcon } from '@lucide/svelte';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import type { docSummary } from '../docs.js';
 
 	type Props = { pages: ReturnType<typeof docSummary>[] };

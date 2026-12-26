@@ -1,14 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import {
-		PlusCircleIcon,
-		ScanBarcodeIcon,
-		SearchIcon,
-		SearchXIcon,
-		SquarePenIcon,
-		TrashIcon
-	} from '@lucide/svelte';
+	import ScanBarcodeIcon from '@lucide/svelte/icons/scan-barcode';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
+	import TrashIcon from '@lucide/svelte/icons/trash';
+	import PlusCircleIcon from '@lucide/svelte/icons/circle-plus';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';

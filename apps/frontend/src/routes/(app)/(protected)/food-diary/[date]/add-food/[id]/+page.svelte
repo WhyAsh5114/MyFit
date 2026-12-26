@@ -3,13 +3,11 @@
 	import Skeleton from '#lib/components/ui/skeleton/skeleton.svelte';
 	import { useNutritionDataById } from '#lib/features/food-diary/nutrition-data/queries/get-by-id.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import {
-		CircleCheckBigIcon,
-		PlusCircleIcon,
-		ScanBarcodeIcon,
-		SearchIcon,
-		SearchXIcon
-	} from '@lucide/svelte';
+	import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
+	import ScanBarcodeIcon from '@lucide/svelte/icons/scan-barcode';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import PlusCircleIcon from '@lucide/svelte/icons/circle-plus';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import FoodEntryForm from '../../components/add-edit-entries/food-entry-form.svelte';
 	import { resolve } from '$app/paths';

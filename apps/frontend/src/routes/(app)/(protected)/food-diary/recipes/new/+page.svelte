@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { SaveIcon } from '@lucide/svelte';
+	import SaveIcon from '@lucide/svelte/icons/save';
 	import posthog from 'posthog-js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';

@@ -7,7 +7,9 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { activityFormToActivityEntry } from '#lib/features/food-diary/activity-entry/model/mapper.js';
 	import { useCreateActivityEntry } from '#lib/features/food-diary/activity-entry/mutations/create.js';
-	import { CheckIcon, FlameIcon, XIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import FlameIcon from '@lucide/svelte/icons/flame';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import {
 		parseLocalDateTime,

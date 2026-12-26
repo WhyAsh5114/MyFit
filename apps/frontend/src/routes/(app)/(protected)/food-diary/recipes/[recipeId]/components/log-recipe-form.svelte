@@ -5,14 +5,12 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import {
-		ClockIcon,
-		GroupIcon,
-		MinusIcon,
-		PlusIcon,
-		SquarePenIcon,
-		UtensilsIcon
-	} from '@lucide/svelte';
+	import ClockIcon from '@lucide/svelte/icons/clock';
+	import GroupIcon from '@lucide/svelte/icons/group';
+	import MinusIcon from '@lucide/svelte/icons/minus';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
+	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import { dateProxy, defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { toast } from 'svelte-sonner';
@@ -133,8 +131,9 @@
 			{#each recipe.ingredients as ingredient (ingredient.id)}
 				<Item.Root size="sm" class="rounded-none border-0 not-last:border-b">
 					<Item.Content>
-						<Item.Title class="block! w-full! min-w-0 truncate">{ingredient.productName}</Item.Title
-						>
+						<Item.Title class="block! w-full! min-w-0 truncate">
+							{ingredient.productName}
+						</Item.Title>
 						<Item.Description class="tabular-nums">
 							{foodDetail({ ...ingredient, quantityG: ingredient.quantityG * portions })}
 						</Item.Description>

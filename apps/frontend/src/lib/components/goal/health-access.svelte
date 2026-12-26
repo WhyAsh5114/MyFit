@@ -8,7 +8,8 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { hasHealth } from '#lib/features/capacitor-health/has-health.js';
 	import { Health } from '@capgo/capacitor-health';
-	import { CheckIcon, HeartHandshakeIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import HeartHandshakeIcon from '@lucide/svelte/icons/heart-handshake';
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';

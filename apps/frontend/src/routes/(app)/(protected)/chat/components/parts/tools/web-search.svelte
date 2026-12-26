@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { GlobeIcon, TriangleAlertIcon } from '@lucide/svelte';
+	import GlobeIcon from '@lucide/svelte/icons/globe';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';

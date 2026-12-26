@@ -8,7 +8,7 @@
 	import Button from '#lib/components/ui/button/button.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { XIcon } from '@lucide/svelte';
+	import XIcon from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
 
 	type Props = {

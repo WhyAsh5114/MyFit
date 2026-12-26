@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { ActivityIcon, FlameIcon } from '@lucide/svelte';
+	import ActivityIcon from '@lucide/svelte/icons/activity';
+	import FlameIcon from '@lucide/svelte/icons/flame';
 	import { getLocalTimeZone, today, type CalendarDate } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
 	import { toast } from 'svelte-sonner';

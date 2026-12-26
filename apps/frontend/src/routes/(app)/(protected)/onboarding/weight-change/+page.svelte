@@ -8,7 +8,9 @@
 	import { kcalToKg, kgToKcal } from '#lib/domain/nutrition/weight-change.js';
 	import { goalPaceAdvice } from '#lib/features/food-diary/goal/pace.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { EqualIcon, TrendingDownIcon, TrendingUpIcon } from '@lucide/svelte';
+	import EqualIcon from '@lucide/svelte/icons/equal';
+	import TrendingDownIcon from '@lucide/svelte/icons/trending-down';
+	import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 	import { getOnboarding } from '../components/onboarding.svelte.js';
 	import StepForm from '../components/step-form.svelte';
 	import WeightGraph from '../components/weight-graph.svelte';
@@ -51,7 +53,8 @@
 	description={m['onboarding.weightChangeDescription']()}
 	layout="beside"
 	onSubmit={(options) =>
-		onboarding.finishStep({ weightChange: $state.snapshot(weightChange) }, options)}
+		onboarding.finishStep({ weightChange: $state.snapshot(weightChange) }, options)
+	}
 >
 	<RadioGroup.Root
 		bind:value={() => direction, choose}

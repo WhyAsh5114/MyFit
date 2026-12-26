@@ -10,7 +10,9 @@
 	import type { Macros } from '#lib/domain/nutrition/portion.js';
 	import { KCAL_PER_GRAM } from '#lib/domain/nutrition/constants.js';
 	import type { NutritionStatus } from '#lib/domain/nutrition/status.js';
-	import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from '@lucide/svelte';
+	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import CheckIcon from '@lucide/svelte/icons/check';
 
 	type Props = {
 		consumed: number;

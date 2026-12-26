@@ -5,7 +5,9 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { CircleCheckBigIcon, SearchIcon, SearchXIcon } from '@lucide/svelte';
+	import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 	import { foodEntryToRepeatFormData } from '#lib/features/food-diary/food-entry/model/mapper.js';

@@ -4,7 +4,8 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { ZapIcon, ZapOffIcon } from '@lucide/svelte';
+	import ZapIcon from '@lucide/svelte/icons/zap';
+	import ZapOffIcon from '@lucide/svelte/icons/zap-off';
 	import Skeleton from '#lib/components/ui/skeleton/skeleton.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';

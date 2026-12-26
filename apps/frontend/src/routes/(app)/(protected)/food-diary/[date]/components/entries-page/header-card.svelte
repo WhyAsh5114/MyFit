@@ -4,7 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 	import Button from '#lib/components/ui/button/button.svelte';
-	import { ChevronLeftIcon, ChevronRightIcon } from '@lucide/svelte';
+	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { formatDate } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 

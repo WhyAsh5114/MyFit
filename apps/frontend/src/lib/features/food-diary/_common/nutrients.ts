@@ -1,4 +1,7 @@
-import { AmphoraIcon, BeefIcon, FlameIcon, WheatIcon } from '@lucide/svelte';
+import AmphoraIcon from '@lucide/svelte/icons/amphora';
+import BeefIcon from '@lucide/svelte/icons/beef';
+import FlameIcon from '@lucide/svelte/icons/flame';
+import WheatIcon from '@lucide/svelte/icons/wheat';
 import type { Row } from '@myfit/shared/client';
 import type { NutritionData } from '@myfit/shared/nutrition';
 import { OPTIONAL_NUTRIENT_FIELDS, REQUIRED_NUTRIENT_FIELDS } from '@myfit/shared/nutrition';

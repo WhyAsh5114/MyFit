@@ -3,7 +3,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { CheckIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import type { MyUITools } from '@myfit/api';
 
 	type Props = { recipe: NonNullable<MyUITools['updateRecipe']['output']['recipe']> };

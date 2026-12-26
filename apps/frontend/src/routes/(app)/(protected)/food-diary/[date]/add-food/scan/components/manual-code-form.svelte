@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SearchIcon } from '@lucide/svelte';
+	import SearchIcon from '@lucide/svelte/icons/search';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';

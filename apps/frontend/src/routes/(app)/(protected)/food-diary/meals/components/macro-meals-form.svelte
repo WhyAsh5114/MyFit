@@ -3,7 +3,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { DragDropProvider, DragOverlay } from '@dnd-kit/svelte';
 	import { move } from '@dnd-kit/helpers';
-	import { PlusIcon, UtensilsIcon } from '@lucide/svelte';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { mealsFormSchema, type MealsFormSchema } from '#lib/features/food-diary/meals/schema.js';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';

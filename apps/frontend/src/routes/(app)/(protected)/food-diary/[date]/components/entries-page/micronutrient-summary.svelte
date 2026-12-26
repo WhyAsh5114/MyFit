@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Progress } from '#lib/components/ui/progress/index.js';
-	import { ArrowUpIcon, CheckIcon } from '@lucide/svelte';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import type { MicronutrientRow } from '#lib/domain/nutrition/micronutrients.js';
 	import { nutrientLabel } from '#lib/features/food-diary/_common/nutrients.js';
 	import { formatAmount as format } from '#lib/format.js';
@@ -47,10 +48,9 @@
 								aria-label={m['foodDiary.micronutrientOver']()}
 							/>
 						{/if}
-						<span
-							>{format(row.amount)}<span class="font-normal text-muted-foreground">{unit(row)}</span
-							></span
-						>
+						<span>
+							{format(row.amount)}<span class="font-normal text-muted-foreground">{unit(row)}</span>
+						</span>
 					</span>
 				</div>
 				<Progress

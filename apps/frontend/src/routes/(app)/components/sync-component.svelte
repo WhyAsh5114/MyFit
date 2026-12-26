@@ -1,13 +1,11 @@
 <script lang="ts">
-	import {
-		AlertCircleIcon,
-		CloudAlertIcon,
-		CloudOffIcon,
-		CloudCheckIcon,
-		CloudSyncIcon,
-		ClockIcon,
-		RefreshCcwIcon
-	} from '@lucide/svelte';
+	import CloudAlertIcon from '@lucide/svelte/icons/cloud-alert';
+	import CloudOffIcon from '@lucide/svelte/icons/cloud-off';
+	import CloudCheckIcon from '@lucide/svelte/icons/cloud-check';
+	import CloudSyncIcon from '@lucide/svelte/icons/cloud-sync';
+	import ClockIcon from '@lucide/svelte/icons/clock';
+	import RefreshCcwIcon from '@lucide/svelte/icons/refresh-ccw';
+	import AlertCircleIcon from '@lucide/svelte/icons/circle-alert';
 	import ResponsiveDialog from '#lib/components/responsive-dialog.svelte';
 	import { formatDate } from '#lib/format.js';
 	import Badge from '#lib/components/ui/badge/badge.svelte';
@@ -136,12 +134,18 @@
 				<span class="break-all">{lastError}</span>
 			</div>
 		{/if}
-		{#if !paused && hasAnyRetryableUnsynced && syncWorkerState.syncWorker && (syncStatus === 'idle' || syncStatus === 'error')}
+		{#if
+			!paused &&
+			hasAnyRetryableUnsynced &&
+			syncWorkerState.syncWorker &&
+			(syncStatus === 'idle' || syncStatus === 'error')
+		}
 			<Button
 				variant="secondary"
 				onclick={() =>
 					// The worker's `error` event already reports the failure to `lastError`.
-					syncWorkerState.syncWorker?.forceSync().catch(() => {})}
+					syncWorkerState.syncWorker?.forceSync().catch(() => {})
+				}
 			>
 				{m['sync.syncNow']()}
 				<RefreshCcwIcon />

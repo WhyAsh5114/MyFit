@@ -5,7 +5,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { useCreateFoodEntry } from '#lib/features/food-diary/food-entry/mutations/create.js';
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
-	import { CircleCheckBigIcon } from '@lucide/svelte';
+	import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
 	import posthog from 'posthog-js';
 	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import FoodEntryForm from '../../components/add-edit-entries/food-entry-form.svelte';

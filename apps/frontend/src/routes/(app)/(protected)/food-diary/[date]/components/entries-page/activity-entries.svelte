@@ -5,7 +5,8 @@
 	import { cn } from '#lib/utils.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { FlameIcon, PlusIcon } from '@lucide/svelte';
+	import FlameIcon from '@lucide/svelte/icons/flame';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { Row } from '@myfit/shared/client';
 	import {
 		isRecentChange,

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { DatabaseIcon, TriangleAlertIcon } from '@lucide/svelte';
+	import DatabaseIcon from '@lucide/svelte/icons/database';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ToolPart } from './tool-part.js';

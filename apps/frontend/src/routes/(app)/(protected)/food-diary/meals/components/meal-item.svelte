@@ -4,7 +4,8 @@
 	import * as Item from '#lib/components/ui/item/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { GripVerticalIcon, TrashIcon } from '@lucide/svelte';
+	import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical';
+	import TrashIcon from '@lucide/svelte/icons/trash';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 

@@ -3,7 +3,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { SaladIcon } from '@lucide/svelte';
+	import SaladIcon from '@lucide/svelte/icons/salad';
 	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { toast } from 'svelte-sonner';

@@ -4,7 +4,9 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { CircleCheckBigIcon, SearchIcon, SearchXIcon } from '@lucide/svelte';
+	import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
 	import posthog from 'posthog-js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';

@@ -11,7 +11,7 @@
 	import { goalPaceAdvice } from '#lib/features/food-diary/goal/pace.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { InfoIcon } from '@lucide/svelte';
+	import InfoIcon from '@lucide/svelte/icons/info';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly } from 'svelte/transition';

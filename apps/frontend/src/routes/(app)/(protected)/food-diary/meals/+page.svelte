@@ -2,7 +2,7 @@
 	import MacroMealsForm from './components/macro-meals-form.svelte';
 	import { useSaveMeals } from '#lib/features/food-diary/meals/mutations/save.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { SaveIcon } from '@lucide/svelte';
+	import SaveIcon from '@lucide/svelte/icons/save';
 	import type { MealsFormSchema } from '#lib/features/food-diary/meals/schema.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { goto } from '$app/navigation';

@@ -5,7 +5,9 @@
 	import { CM_PER_IN, heightInCm, KG_PER_LB } from '#lib/domain/nutrition/units.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { MinusIcon, PersonStandingIcon, PlusIcon } from '@lucide/svelte';
+	import MinusIcon from '@lucide/svelte/icons/minus';
+	import PersonStandingIcon from '@lucide/svelte/icons/person-standing';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { onMount, tick } from 'svelte';
 	import { getOnboarding, MEASURES, type Measure } from '../components/onboarding.svelte.js';
 	import Ruler from '../components/ruler.svelte';
@@ -164,8 +166,10 @@
 						class={[
 							'text-xl font-semibold tabular-nums',
 							!measured.includes(measure) && 'text-muted-foreground/60'
-						]}>{formatNumber(value, 2)}</span
+						]}
 					>
+						{formatNumber(value, 2)}
+					</span>
 					<span class="text-xs text-muted-foreground">{unitOf(measure)}</span>
 				</button>
 			{/if}

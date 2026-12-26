@@ -4,7 +4,7 @@
 	import { forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { servingName } from '#lib/components/food/food-detail.js';
 	import { amountOf, unitOf } from '#lib/domain/nutrition/serving.js';
-	import { PlusIcon } from '@lucide/svelte';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
 	import * as Item from '#lib/components/ui/item/index.js';
 	import { resolve } from '$app/paths';
@@ -87,9 +87,7 @@
 										<span class="text-chart-protein">P</span>
 										{formatNumber(groupSummary.proteinG)}g
 									</p>
-									<p class="ml-auto whitespace-nowrap">
-										{formatNumber(groupSummary.kcal)} kcal
-									</p>
+									<p class="ml-auto whitespace-nowrap">{formatNumber(groupSummary.kcal)} kcal</p>
 								</Item.Description>
 							{/if}
 						</Item.Content>

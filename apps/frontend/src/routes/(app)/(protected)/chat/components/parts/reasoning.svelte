@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
-	import { ChevronDownIcon } from '@lucide/svelte';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { MyUIMessage } from '@myfit/api';
 	import { untrack } from 'svelte';
 	import Markdown from '../markdown.svelte';

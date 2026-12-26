@@ -2,7 +2,8 @@
 	import * as Item from '#lib/components/ui/item/index.js';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { CheckIcon, PlusIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { cn } from '#lib/utils.js';
 	import {
 		isRecentChange,

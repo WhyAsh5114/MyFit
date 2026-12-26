@@ -3,7 +3,8 @@
 	import ResponsiveDialog from '#lib/components/responsive-dialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Item from '#lib/components/ui/item/index.js';
-	import { ChevronRightIcon, PencilIcon } from '@lucide/svelte';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import type { Row } from '@myfit/shared/client';
 	import type { DailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 	import {

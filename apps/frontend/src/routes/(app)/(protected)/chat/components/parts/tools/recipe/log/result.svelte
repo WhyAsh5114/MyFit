@@ -9,7 +9,7 @@
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { CheckIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import type { MyUITools } from '@myfit/api';
 
 	type Props = {
@@ -26,9 +26,9 @@
 	<Card.Header>
 		<Card.Title>{output.recipeName ?? ''}</Card.Title>
 		<Card.Description>
-			<span class="tabular-nums"
-				>{m['chat.recipePortions']({ portions: formatAmount(portions) })}</span
-			>
+			<span class="tabular-nums">
+				{m['chat.recipePortions']({ portions: formatAmount(portions) })}
+			</span>
 			{#if eatenAt}
 				· <span class="tabular-nums">{whenLabel(eatenAt)}</span>
 			{/if}

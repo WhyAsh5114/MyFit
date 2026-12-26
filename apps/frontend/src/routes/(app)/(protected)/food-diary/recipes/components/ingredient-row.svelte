@@ -3,7 +3,7 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { ChevronDownIcon } from '@lucide/svelte';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatNumber, round } from '#lib/format.js';
 	import { macrosFor } from '#lib/domain/nutrition/portion.js';
@@ -130,7 +130,8 @@
 							</DropdownMenu.Item>
 							<DropdownMenu.Item
 								onclick={() =>
-									onchange({ quantityG: ingredient.quantityG, preferredUnit: 'serving' })}
+									onchange({ quantityG: ingredient.quantityG, preferredUnit: 'serving' })
+								}
 							>
 								{unitLabel('serving')}
 							</DropdownMenu.Item>

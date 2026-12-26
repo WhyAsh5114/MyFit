@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { SearchXIcon, SquarePenIcon, TrashIcon } from '@lucide/svelte';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
+	import TrashIcon from '@lucide/svelte/icons/trash';
 	import type { Row } from '@myfit/shared/client';
 	import posthog from 'posthog-js';
 	import { toast } from 'svelte-sonner';

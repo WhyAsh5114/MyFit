@@ -8,7 +8,8 @@
 	import type { Goal } from '#lib/features/food-diary/goal/schema.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { MinusIcon, PlusIcon } from '@lucide/svelte';
+	import MinusIcon from '@lucide/svelte/icons/minus';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { useActivityForm } from './activity-form.svelte.js';
 	import HealthAccess from './health-access.svelte';
 

@@ -4,7 +4,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { PlusIcon, SearchIcon } from '@lucide/svelte';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import SearchIcon from '@lucide/svelte/icons/search';
 	import { Debounced } from 'runed';
 	import type { Row } from '@myfit/shared/client';
 	import { m } from '#lib/paraglide/messages.js';
@@ -125,9 +126,9 @@
 							<SearchIcon />
 						</Empty.Media>
 						<Empty.Title>{m['foodDiary.searchFoodsEmpty']()}</Empty.Title>
-						<Empty.Description
-							>{m['foodDiary.recipes.searchFoodsEmptyDescription']()}</Empty.Description
-						>
+						<Empty.Description>
+							{m['foodDiary.recipes.searchFoodsEmptyDescription']()}
+						</Empty.Description>
 					</Empty.Header>
 				</Empty.Root>
 			{/if}

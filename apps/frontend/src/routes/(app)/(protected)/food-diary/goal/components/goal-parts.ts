@@ -1,4 +1,7 @@
-import { ActivityIcon, ChartPieIcon, PersonStandingIcon, TrendingUpDownIcon } from '@lucide/svelte';
+import ActivityIcon from '@lucide/svelte/icons/activity';
+import ChartPieIcon from '@lucide/svelte/icons/chart-pie';
+import PersonStandingIcon from '@lucide/svelte/icons/person-standing';
+import TrendingUpDownIcon from '@lucide/svelte/icons/trending-up-down';
 import { m } from '#lib/paraglide/messages.js';
 
 /** The parts of the goal by the name of their page, in the order the overview lists them. */

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from '@lucide/svelte';
+	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import { BarChart, Rect } from 'layerchart';
 	import { chartTween } from '#lib/components/chart-motion.svelte.js';
 	import * as Chart from '#lib/components/ui/chart/index.js';

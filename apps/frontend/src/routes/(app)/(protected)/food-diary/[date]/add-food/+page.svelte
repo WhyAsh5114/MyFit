@@ -1,15 +1,13 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Label from '#lib/components/ui/label/label.svelte';
-	import {
-		ChevronDownIcon,
-		ChevronRightIcon,
-		CirclePlusIcon,
-		PlusIcon,
-		SaladIcon,
-		ScanBarcodeIcon,
-		SearchIcon
-	} from '@lucide/svelte';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import CirclePlusIcon from '@lucide/svelte/icons/circle-plus';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import SaladIcon from '@lucide/svelte/icons/salad';
+	import ScanBarcodeIcon from '@lucide/svelte/icons/scan-barcode';
+	import SearchIcon from '@lucide/svelte/icons/search';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Debounced } from 'runed';
 	import { resolve } from '$app/paths';

@@ -2,13 +2,11 @@
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
-	import {
-		AlertCircleIcon,
-		CircleCheckIcon,
-		InfoIcon,
-		PencilIcon,
-		XCircleIcon
-	} from '@lucide/svelte';
+	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+	import InfoIcon from '@lucide/svelte/icons/info';
+	import PencilIcon from '@lucide/svelte/icons/pencil';
+	import AlertCircleIcon from '@lucide/svelte/icons/circle-alert';
+	import XCircleIcon from '@lucide/svelte/icons/circle-x';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { type SuperForm } from 'sveltekit-superforms';
@@ -174,7 +172,14 @@
 				{m['foodDiary.nutritionFormErrors']()}
 				<XCircleIcon />
 			</Button>
-		{:else if hasCalculationErrors($formData.energyKcal_100g, $formData.carbohydratesG_100g, $formData.proteinsG_100g, $formData.fatG_100g)}
+		{:else if
+			hasCalculationErrors(
+				$formData.energyKcal_100g,
+				$formData.carbohydratesG_100g,
+				$formData.proteinsG_100g,
+				$formData.fatG_100g
+			)
+		}
 			<Button
 				class="mx-4 mb-4 bg-warning text-warning-foreground"
 				type="button"

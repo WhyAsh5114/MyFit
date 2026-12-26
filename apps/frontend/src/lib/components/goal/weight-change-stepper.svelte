@@ -9,7 +9,8 @@
 	} from '#lib/domain/nutrition/weight-change.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { MinusIcon, PlusIcon } from '@lucide/svelte';
+	import MinusIcon from '@lucide/svelte/icons/minus';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 
 	type Props = {
 		/** The weight change, as the calories it adds or takes away in a week. */

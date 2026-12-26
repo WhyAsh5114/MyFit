@@ -19,6 +19,11 @@ const bitsUi = {
 	message:
 		'Import the component from `#lib/components/ui/`, which carries our styling and hit areas.'
 };
+// The barrel loads all of the 2,000 icon components, in every unit test and type check that reaches it.
+const lucide = {
+	name: '@lucide/svelte',
+	message: "Import the icon's own file: `import PlusIcon from '@lucide/svelte/icons/plus'`."
+};
 // Applies everywhere: a path that climbs four folders breaks when either file moves.
 const deepRelative = {
 	regex: '^(\\.\\./){4,}',
@@ -49,13 +54,13 @@ const importRules = [
 		// shadcn-svelte wraps bits-ui with our tokens, 44px hit areas and translated labels.
 		files: [`${FRONTEND}/**/*.{ts,svelte}`],
 		ignores: [`${FRONTEND}/lib/components/ui/**`],
-		rules: restrict([bitsUi])
+		rules: restrict([bitsUi, lucide])
 	},
 	{
 		// Domain code is pure, so it can be tested with plain values and reused anywhere.
 		files: [`${FRONTEND}/lib/domain/**/*.ts`],
 		rules: restrict(
-			[bitsUi],
+			[bitsUi, lucide],
 			[
 				{
 					regex: '^(#lib/(clients|features|services|data|components)|\\$app/|@sveltejs/kit|svelte)',
@@ -69,7 +74,7 @@ const importRules = [
 		// A load reads local data through a reader, so the keys it registers always match what it read.
 		files: [`${FRONTEND}/routes/**/+layout.ts`, `${FRONTEND}/routes/**/+page.ts`],
 		rules: restrict(
-			[bitsUi],
+			[bitsUi, lucide],
 			[
 				{
 					regex: '^#lib/clients/idb-client',
@@ -86,6 +91,7 @@ const importRules = [
 		rules: restrict(
 			[
 				bitsUi,
+				lucide,
 				{
 					name: '@tanstack/svelte-query',
 					importNames: ['useQueryClient'],

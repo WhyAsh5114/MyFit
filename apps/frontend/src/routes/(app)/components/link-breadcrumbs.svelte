@@ -4,7 +4,7 @@
 	import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.js';
 	import { formatDate } from '#lib/format.js';
 	import { getLocalTimeZone, parseDate } from '@internationalized/date';
-	import { Slash } from '@lucide/svelte';
+	import Slash from '@lucide/svelte/icons/slash';
 	import z from 'zod';
 
 	type Item = {

@@ -8,7 +8,9 @@
 	import { HistoryOverlay } from '#lib/hooks/history-overlay.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
-	import { DownloadIcon, ShareIcon, SlidersHorizontalIcon } from '@lucide/svelte';
+	import DownloadIcon from '@lucide/svelte/icons/download';
+	import ShareIcon from '@lucide/svelte/icons/share';
+	import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
 	import {
 		SHARE_THEMES,
 		type ShareFormat,

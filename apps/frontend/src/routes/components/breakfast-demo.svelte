@@ -2,7 +2,8 @@
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { CheckIcon, PlusIcon } from '@lucide/svelte';
+	import CheckIcon from '@lucide/svelte/icons/check';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 
 	let foods = $state([
 		{

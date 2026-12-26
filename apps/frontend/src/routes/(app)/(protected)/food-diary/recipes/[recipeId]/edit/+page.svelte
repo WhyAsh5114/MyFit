@@ -6,7 +6,9 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { SaveIcon, SearchXIcon, TrashIcon } from '@lucide/svelte';
+	import SaveIcon from '@lucide/svelte/icons/save';
+	import SearchXIcon from '@lucide/svelte/icons/search-x';
+	import TrashIcon from '@lucide/svelte/icons/trash';
 	import posthog from 'posthog-js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
