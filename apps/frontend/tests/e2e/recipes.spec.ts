@@ -287,6 +287,8 @@ test('a recipe logged from All recipes goes in the meal that was opened', async 
 test('a recipe deleted after it was logged reaches another device, and its entries stay', async ({
 	browser
 }) => {
+	// Waits for the ten-second sync on two devices, which can take longer than the default limit.
+	test.slow();
 	const first = await browser.newContext();
 	const page = await first.newPage();
 	const email = await signUp(page);
