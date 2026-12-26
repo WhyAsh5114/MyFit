@@ -107,11 +107,12 @@
 	});
 </script>
 
+<!-- Every heading in the list is a 44px row like this one, whose link needs that height to tap. -->
 {#snippet recipesHeading(href: string, label: string, Icon: typeof PlusIcon)}
 	<div class="flex items-center justify-between">
 		<h2 class="text-sm font-medium text-muted-foreground">{m['foodDiary.recipesTitle']()}</h2>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the callers -->
-		<Button variant="ghost" size="sm" {href}>{label}<Icon /></Button>
+		<Button variant="ghost" size="sm" class="h-11" {href}>{label}<Icon /></Button>
 	</div>
 {/snippet}
 
@@ -208,7 +209,7 @@
 	{#if typed.length > 0 && urlSearch.length > 0}
 		{@const compact = yourFoods.length + recipes.length > 0}
 		{#if compact}
-			<h2 class="mt-2 text-sm font-medium text-muted-foreground">
+			<h2 class="flex h-11 items-center text-sm font-medium text-muted-foreground">
 				{m['foodDiary.foodDatabase']()}
 			</h2>
 		{/if}

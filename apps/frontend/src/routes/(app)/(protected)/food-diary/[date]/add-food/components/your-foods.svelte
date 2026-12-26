@@ -77,7 +77,9 @@
 	}
 </script>
 
-<h2 class="text-sm font-medium text-muted-foreground">{m['foodDiary.yourFoods']()}</h2>
+<h2 class="flex h-11 items-center text-sm font-medium text-muted-foreground">
+	{m['foodDiary.yourFoods']()}
+</h2>
 {#each foods as food (food.key)}
 	<FoodRow
 		name={food.latest.productName}
