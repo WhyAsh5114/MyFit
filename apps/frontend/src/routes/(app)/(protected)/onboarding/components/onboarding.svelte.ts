@@ -1,10 +1,11 @@
-import { goto, onNavigate, snapshot } from '$app/navigation';
+import { afterNavigate, goto, onNavigate, snapshot } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import { useSaveGoal } from '#lib/features/food-diary/goal/mutations/save.js';
 import type { Goal, GoalChanges } from '#lib/features/food-diary/goal/schema.js';
 import posthog from 'posthog-js';
 import { createContext } from 'svelte';
+import { prefersReducedMotion } from 'svelte/motion';
 
 /** The steps in order, each with its page. */
 export const STEPS = [
@@ -54,6 +55,10 @@ class Onboarding {
 	#userId: string;
 	#saveGoal = useSaveGoal();
 	#leaving = $state(false);
+	/** Set while the steps are taken out of the history, so none shows on the way. */
+	hidden = $state(false);
+	/** Called when a navigation is done. */
+	arrived = () => {};
 
 	constructor(userId: string, saved: Goal) {
 		this.#userId = userId;
@@ -98,7 +103,9 @@ class Onboarding {
 		const step = this.step;
 		if (changes) await this.#saveGoal.mutateAsync({ changes, userId: this.#userId });
 
-		if (step + 1 < STEPS.length && !skip) return goto(this.stepHref(step + 1));
+		if (step + 1 < STEPS.length && !skip) {
+			return goto(this.stepHref(step + 1), { state: { onboardingDepth: this.#depth + 1 } });
+		}
 
 		this.#leaving = true;
 		posthog.capture('onboarding_completed', {
@@ -106,6 +113,23 @@ class Onboarding {
 			skipped: skip,
 			redo: this.redo
 		});
+		if (!document.startViewTransition || prefersReducedMotion.current) return this.#openDiary();
+		// The gauge turns into the diary's own, which has the same `view-transition-name`.
+		await document.startViewTransition(() => this.#openDiary()).updateCallbackDone;
+	}
+
+	get #depth() {
+		return page.state.onboardingDepth ?? 0;
+	}
+
+	/** Puts the diary in place of all the steps, so Back from it never returns to one. */
+	async #openDiary() {
+		this.hidden = true;
+		if (this.#depth > 0) {
+			const arrived = new Promise<void>((resolve) => (this.arrived = resolve));
+			history.go(-this.#depth);
+			await arrived;
+		}
 		await goto(resolve('food-diary'), { replace: true });
 	}
 }
@@ -123,6 +147,7 @@ export function startOnboarding(userId: string, saved: Goal) {
 	onNavigate(() => {
 		fresh = false;
 	});
+	afterNavigate(() => onboarding.arrived());
 	snapshot({
 		id: 'onboarding',
 		capture: () => $state.snapshot(onboarding.draft),

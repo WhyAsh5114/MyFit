@@ -19,6 +19,8 @@ declare global {
 		interface PageState {
 			/** The drawer or sheet open on this history entry (`lib/hooks/history-overlay.svelte.ts`). */
 			overlay?: string;
+			/** How many steps of onboarding lie behind this one in the history. */
+			onboardingDepth?: number;
 		}
 		// interface Platform {}
 	}

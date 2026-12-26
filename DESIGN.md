@@ -240,6 +240,7 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 - Body has one ruler, shared by weight, height and age. Dragging it, − and +, the arrow keys and typing in the chosen tile all set the value. A measure not looked at yet is muted, and Next opens it, so no starting value is saved by accident.
 - Weight change draws the next 12 weeks with the pace usually advised in gray. A pace past it turns the line amber and shows the same note as the goal page.
 - Goal setup in Settings runs it again (`/onboarding?redo`), starting from the saved goal. Only then does the first step have Back, which returns to Settings.
+- The diary takes the place of all the steps in the history, so Back from it goes to where onboarding was opened from.
 - Each step saves its own part as it closes. The fields and notes come from the goal pages (`lib/components/goal`), so both change together.
 
 ## Adding food

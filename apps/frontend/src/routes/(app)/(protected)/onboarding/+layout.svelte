@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { goto, onNavigate } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ArrowLeftIcon } from '@lucide/svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
 	import BuildGauge from './components/build-gauge.svelte';
 	import { startOnboarding, STEP_FORM_ID, STEPS } from './components/onboarding.svelte.js';
 	import type { LayoutProps } from './$types';
@@ -38,22 +37,13 @@
 			void goto(behind, { replace: true });
 		}
 	}
-
-	// The gauge turns into the diary's own, which has the same `view-transition-name`.
-	onNavigate(({ to, complete }) => {
-		if (!to?.route.id?.includes('/food-diary/')) return;
-		if (!document.startViewTransition || prefersReducedMotion.current) return;
-		return new Promise<void>((ready) => {
-			document.startViewTransition(async () => {
-				ready();
-				await complete;
-			});
-		});
-	});
 </script>
 
 <div
-	class="mx-auto flex h-full max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+	class={[
+		'mx-auto flex h-full max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]',
+		onboarding.hidden && 'invisible'
+	]}
 >
 	<header class="flex h-14 shrink-0 items-center gap-2 px-2">
 		<Button

@@ -94,7 +94,7 @@
 			posthog.capture(data.user.name.trim() === '' ? 'user_signed_up' : 'user_logged_in');
 
 			if (data.user.name.trim() === '') {
-				goto(resolve('onboarding'));
+				goto(resolve('onboarding'), { replace: true });
 				return data;
 			}
 

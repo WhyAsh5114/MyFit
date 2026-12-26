@@ -59,6 +59,9 @@ test('a new user sets up a goal in five steps and lands on the diary', async ({ 
 	await expect(page).toHaveURL(DIARY);
 	// 1,854 at rest + 200 for activity − 330 for −0.3 kg a week. The activity is logged by day.
 	await expect(page.getByText('kcal left')).toBeVisible();
+	// The steps are gone from the history, so Back doesn't return to one.
+	await page.goBack();
+	await expect(page).not.toHaveURL(/onboarding/);
 	await page.goto(GOAL);
 	await expect(part(page, 'Body')).toContainText('80 kg · 180 cm');
 	await expect(part(page, 'Activity')).toContainText('+200 kcal');
@@ -221,6 +224,31 @@ test('Settings runs onboarding again from the saved goal', async ({ page }) => {
 	await expect(page).toHaveURL(DIARY);
 	await page.goto(GOAL);
 	await expect(part(page, 'Body')).toContainText('74 kg · 180 cm');
+});
+
+test('Back from the diary skips the finished steps and returns to Settings', async ({ page }) => {
+	await signUp(page);
+	await setGoal(page);
+	await redo(page);
+	await page.getByRole('button', { name: 'Start' }).click();
+	await next(page);
+	await expect(title(page)).toHaveText('Activity');
+	await next(page);
+	await expect(title(page)).toHaveText('Weight change');
+	// A visit to the docs and a step back don't throw off the count.
+	for (let i = 0; i < 9; i++) await page.getByRole('button', { name: '0.1 kg lower' }).click();
+	await page.getByRole('main').getByRole('status').getByRole('link').click();
+	await expect(title(page)).toHaveText('How fast to lose or gain');
+	await page.goBack();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(title(page)).toHaveText('Activity');
+	await next(page);
+	await next(page);
+	await page.getByRole('button', { name: 'Open diary' }).click();
+	await expect(page).toHaveURL(DIARY);
+	await page.goBack();
+	await expect(page).toHaveURL(/settings$/);
+	await expect(page.getByText('Goal setup')).toBeVisible();
 });
 
 test('running onboarding again does not bring back deleted meals', async ({ page }) => {
