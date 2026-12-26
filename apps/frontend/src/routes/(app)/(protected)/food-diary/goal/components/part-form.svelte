@@ -11,7 +11,7 @@
 	import FormHeader from '#lib/components/form-header.svelte';
 	import GoalKcal from './goal-kcal.svelte';
 	import { GOAL_PARTS, type GoalPart } from './goal-parts.js';
-	import MacroSplit from './macro-split.svelte';
+	import MacroSplit from '#lib/components/goal/macro-split.svelte';
 	import PartIcon from './part-icon.svelte';
 
 	type Props = {

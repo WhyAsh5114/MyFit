@@ -281,6 +281,7 @@
 	"foodDiary.activityGoal.dynamicNote": "Calories come from the steps your phone counts, so the amount changes every day.",
 	"foodDiary.activityGoal.dynamicExample": "{steps} steps would add about {kcal} kcal for you.",
 	"foodDiary.activityGoal.healthNeeded": "To use this, allow MyFit to read your health data on this phone.",
+	"foodDiary.activityGoal.chooseAnother": "Choose another option to continue.",
 	"breadcrumb.goal": "Goal",
 	"foodDiary.editGoal": "Edit goal",
 	"foodDiary.yesterday": "Yesterday",

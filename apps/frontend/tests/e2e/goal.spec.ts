@@ -142,7 +142,7 @@ test("steps show what they would add, and can't be chosen without Health", async
 	await expect(page.getByTestId('goal-result')).toContainText(/1,854\s*kcal\s*\+ your steps/);
 	await expect(page.getByText('Health data is not available on this device.')).toBeVisible();
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('To use this, allow MyFit')).toBeVisible();
+	await expect(page.getByText('Choose another option to continue')).toBeVisible();
 	await expect(page).toHaveURL(`${GOAL}/activity`);
 
 	await page.getByRole('radio', { name: 'Only what I log' }).click();

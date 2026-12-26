@@ -7,6 +7,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import RadioTile from '#lib/components/radio-tile.svelte';
+	import { GENDER_LABELS } from '#lib/features/food-diary/goal/labels.js';
 	import { bodySchema } from '#lib/features/food-diary/goal/schema.js';
 	import PartForm from '../components/part-form.svelte';
 	import { useSavePart } from '../components/use-save-part.svelte.js';
@@ -158,38 +160,13 @@
 		<Form.Fieldset {form} name="gender" class="col-span-full">
 			<Form.Legend class="label-mono">{m['foodDiary.metrics.gender']()}</Form.Legend>
 			<RadioGroup.Root bind:value={$formData.gender} class="col-span-full grid grid-cols-2 gap-2">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label
-							for="gender-male"
-							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input bg-card px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
-						>
-							<RadioGroup.Item
-								value="Male"
-								class="absolute inset-0 size-full opacity-0"
-								aria-label={m['foodDiary.metrics.male']()}
-								{...props}
-							/>
-							{m['foodDiary.metrics.male']()}
-						</Form.Label>
-					{/snippet}
-				</Form.Control>
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label
-							for="gender-female"
-							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input bg-card px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
-						>
-							<RadioGroup.Item
-								value="Female"
-								class="absolute inset-0 size-full opacity-0"
-								aria-label={m['foodDiary.metrics.female']()}
-								{...props}
-							/>
-							{m['foodDiary.metrics.female']()}
-						</Form.Label>
-					{/snippet}
-				</Form.Control>
+				{#each GENDER_LABELS as { value, label } (value)}
+					<Form.Control>
+						{#snippet children({ props })}
+							<RadioTile {...props} {value} label={label()} />
+						{/snippet}
+					</Form.Control>
+				{/each}
 			</RadioGroup.Root>
 			<Form.FieldErrors />
 		</Form.Fieldset>

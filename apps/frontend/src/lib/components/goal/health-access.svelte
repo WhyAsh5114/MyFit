@@ -1,3 +1,7 @@
+<script lang="ts" module>
+	export type HealthStatus = 'unavailable' | 'granted' | 'denied';
+</script>
+
 <script lang="ts">
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
@@ -9,8 +13,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
 
-	/** Bound, because the Activity page saves this option only once Health may be read. */
-	let { status = $bindable() }: { status?: 'unavailable' | 'granted' | 'denied' } = $props();
+	/** Bound, because a form saves this option only once Health may be read. */
+	let { status = $bindable() }: { status?: HealthStatus } = $props();
 
 	let requestingPermissions = $state(false);
 	let todaysSteps = $state<number | null>();

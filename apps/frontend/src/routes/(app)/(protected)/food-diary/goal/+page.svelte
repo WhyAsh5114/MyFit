@@ -20,7 +20,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import GoalKcal from './components/goal-kcal.svelte';
 	import { GOAL_PARTS, type GoalPart } from './components/goal-parts.js';
-	import MacroSplit from './components/macro-split.svelte';
+	import MacroSplit from '#lib/components/goal/macro-split.svelte';
 	import PartIcon from './components/part-icon.svelte';
 	import type { PageProps } from './$types';
 

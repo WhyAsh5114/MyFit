@@ -35,6 +35,12 @@ export const ACTIVITY_LABELS = {
 	Dynamic: m['foodDiary.activityGoal.dynamic']
 } satisfies Record<ActivityType, () => string>;
 
+/** The two the BMR formula has. */
+export const GENDER_LABELS = [
+	{ value: 'Male', label: m['foodDiary.metrics.male'] },
+	{ value: 'Female', label: m['foodDiary.metrics.female'] }
+] as const;
+
 /** `−0.3 kg a week` for a weekly calorie balance. */
 export function weightChangeLabel(weeklyKcal: number) {
 	const kg = kcalToKg(weeklyKcal);

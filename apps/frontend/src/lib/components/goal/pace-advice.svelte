@@ -4,12 +4,11 @@
 	import {
 		GALLSTONE_KG,
 		LOW_GOAL_KCAL,
-		paceAdvice,
 		VERY_LOW_GOAL_KCAL,
 		type PaceAdvice
 	} from '#lib/domain/nutrition/pace-advice.js';
 	import type { Goal } from '#lib/features/food-diary/goal/schema.js';
-	import { goalStats } from '#lib/features/food-diary/goal/stats.js';
+	import { goalPaceAdvice } from '#lib/features/food-diary/goal/pace.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { InfoIcon } from '@lucide/svelte';
@@ -19,16 +18,7 @@
 
 	let { goal }: { goal: Goal } = $props();
 
-	const stats = $derived(goalStats(goal));
-	const advice = $derived(
-		goal.body &&
-			stats &&
-			paceAdvice({
-				metrics: goal.body,
-				weeklyCaloricChange: goal.weightChange.weeklyCaloricChange,
-				calorieGoal: stats.calorieGoal
-			})
-	);
+	const advice = $derived(goalPaceAdvice(goal));
 
 	const bodyweight = $derived(
 		goal.body ? `${formatNumber(goal.body.bodyweight, 1)} ${goal.body.bodyweightUnit}` : ''

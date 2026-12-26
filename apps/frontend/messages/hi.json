@@ -281,6 +281,7 @@
 	"foodDiary.activityGoal.dynamicNote": "कैलोरी आपके फ़ोन के गिने कदमों से आती हैं, इसलिए मात्रा हर दिन बदलती है।",
 	"foodDiary.activityGoal.dynamicExample": "{steps} कदमों से आपके लक्ष्य में लगभग {kcal} kcal जुड़ेंगी।",
 	"foodDiary.activityGoal.healthNeeded": "इसे चुनने के लिए इस फ़ोन पर MyFit को हेल्थ डेटा पढ़ने की अनुमति दें।",
+	"foodDiary.activityGoal.chooseAnother": "आगे बढ़ने के लिए कोई और विकल्प चुनें।",
 	"breadcrumb.goal": "लक्ष्य",
 	"foodDiary.editGoal": "लक्ष्य बदलें",
 	"foodDiary.yesterday": "बीता कल",
