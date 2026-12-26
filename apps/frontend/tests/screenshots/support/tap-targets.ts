@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 
 /**
- * Lists the interactive elements on screen whose 44 × 44px box around the centre does not reach
- * them, which means a thumb aimed at the middle can land on something else. Disabled controls are
- * skipped because they cannot be tapped. When a dialog, sheet or drawer is open only it is checked,
+ * Lists the interactive elements on screen that can be tapped over less than 44 × 44px, measured
+ * outward from the centre. What a scroller cuts off isn't counted against them, since scrolling
+ * brings it back. Disabled controls are skipped because they cannot be tapped. When a dialog, sheet or drawer is open only it is checked,
  * since everything behind it is covered.
  */
 export async function findSmallTargets(page: Page): Promise<string[]> {
@@ -30,21 +30,41 @@ export async function findSmallTargets(page: Page): Promise<string[]> {
 			const centre = document.elementFromPoint(x, y);
 			if (!centre || !(element === centre || element.contains(centre))) continue;
 
-			const probes: [number, number][] = [];
-			if (rect.width < 44) probes.push([x - 21, y], [x + 21, y]);
-			if (rect.height < 44) probes.push([x, y - 21], [x, y + 21]);
+			const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+			for (let box = element.parentElement; box; box = box.parentElement) {
+				const { overflowX, overflowY } = getComputedStyle(box);
+				const edges = box.getBoundingClientRect();
+				if (/auto|scroll/.test(overflowY) && box.scrollHeight > box.clientHeight) {
+					clip.top = Math.max(clip.top, edges.top);
+					clip.bottom = Math.min(clip.bottom, edges.bottom);
+				}
+				if (/auto|scroll/.test(overflowX) && box.scrollWidth > box.clientWidth) {
+					clip.left = Math.max(clip.left, edges.left);
+					clip.right = Math.min(clip.right, edges.right);
+				}
+			}
 
 			let blocker = '';
-			const missed = probes.some(([px, py]) => {
-				if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return false;
+			/** How far a tap still reaches the element in one direction, up to 44px. */
+			const reach = (dx: number, dy: number) => {
+				let distance = 0;
+				while (distance < 44 && reaches(x + dx * (distance + 1), y + dy * (distance + 1)))
+					distance++;
+				return distance;
+			};
+			const reaches = (px: number, py: number) => {
+				if (px < clip.left || py < clip.top || px >= clip.right || py >= clip.bottom) return true;
 				const hit = document.elementFromPoint(px, py);
 				const labelled = field.labels && [...field.labels].some((label) => label.contains(hit));
 				const reached = hit && (element === hit || element.contains(hit) || labelled);
 				if (!reached && hit)
 					blocker = `${hit.tagName.toLowerCase()}${hit.getAttribute('data-slot') ? `[${hit.getAttribute('data-slot')}]` : ''}`;
-				return !reached;
-			});
-			if (!missed) continue;
+				return reached;
+			};
+			// The centre pixel counts too, and half a pixel can be lost to rounding at each end.
+			const wide = rect.width >= 44 || reach(-1, 0) + reach(1, 0) >= 42;
+			const tall = rect.height >= 44 || reach(0, -1) + reach(0, 1) >= 42;
+			if (wide && tall) continue;
 
 			const name = (
 				element.getAttribute('aria-label') ||
