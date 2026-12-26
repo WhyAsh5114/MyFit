@@ -1,4 +1,6 @@
 {
+	// Lets TypeScript 7 read `.svelte` files.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"extends": "$app/tsconfig",
 	"exclude": ["src/lib/components/ui", "src/service-worker"],
 	"compilerOptions": {

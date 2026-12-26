@@ -29,6 +29,7 @@
 		"lint-staged": "^17.6.0",
 		"oxfmt": "0.84.0",
 		"turbo": "^2.11.10",
+		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.72.1"
 	},
 	"lint-staged": {

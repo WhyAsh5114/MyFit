@@ -36,7 +36,7 @@
 		"chalk": "^6.0.1",
 		"csv-parse": "^7.0.3",
 		"pg-copy-streams": "^7.0.0",
-		"typescript": "^6.0.3",
+		"typescript": "^7.1.2",
 		"vitest": "^5.0.5"
 	},
 	"imports": {
