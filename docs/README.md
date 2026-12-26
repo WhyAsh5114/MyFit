@@ -25,6 +25,7 @@ There are no tutorials yet. Add one when someone new needs a guided first change
 - [Data layer](reference/data-layer.md): readers, loads, mutations, query keys and naming.
 - [Frontend conventions](reference/frontend.md): Svelte 5, forms, components, i18n and Capacitor.
 - [Testing](reference/testing.md): which test to write for which code, and what makes it a good test.
+- [Health evidence](reference/evidence.md): which research a health number or recommendation may rest on.
 - [Known quirks](reference/known-quirks.md): behaviour that looks like a bug and has already been looked into.
 - [Writing docs](reference/writing.md): how to write and where to put a doc.
 - [Agent setup](reference/agent-setup.md): how agents get these conventions: `AGENTS.md`, path rules, hooks, lint and skills.

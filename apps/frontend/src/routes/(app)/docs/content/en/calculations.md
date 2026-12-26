@@ -143,10 +143,12 @@ Walking burns about {{walkingRate}} kcal per kg per km on top of resting, the av
 
 ### {{tef}}
 
-Digestion costs 20–30% of the calories in protein, 5–10% in carbs, 0–3% in fat and 10–30% in alcohol. MyFit uses the middle of each range, except for alcohol, where 16% is its own lower figure.
+Digestion costs 20–30% of the calories in protein, 5–10% in carbs, 0–3% in fat and 10–30% in alcohol. MyFit uses the middle of each range, except for alcohol, where 16% is its own lower figure. More protein in a meal raises the cost, as a meta-analysis found.
 
-- [Diet induced thermogenesis](https://doi.org/10.1186/1743-7075-1-5)\
-  Review · 2004
+- [Diets for body weight reduction](https://doi.org/10.1080/15502783.2026.2740266)\
+  ISSN position stand · 2026
+- [Diets and body composition](https://doi.org/10.1186/s12970-017-0174-y)\
+  ISSN position stand, for alcohol · 2017
 - [Effects of varying protein amounts and types on diet-induced thermogenesis](https://doi.org/10.1016/j.advnut.2024.100332)\
   Meta-analysis · 2024
 
@@ -154,6 +156,10 @@ Digestion costs 20–30% of the calories in protein, 5–10% in carbs, 0–3% in
 
 {{kcalPerKg}} kcal per kg is a rule of thumb. It is close for people with a lot of body fat. Leaner people need a smaller deficit for each kg they lose.
 
+An expert panel advises against using it to predict weight over months, because you burn less as you get lighter. MyFit uses it only for the daily change. Update your bodyweight as it changes, and your BMR follows.
+
+- [Energy balance and its components: implications for body weight regulation](https://doi.org/10.3945/ajcn.112.036350)\
+  Consensus statement · 2012
 - [What is the required energy deficit per unit weight loss?](https://doi.org/10.1038/sj.ijo.0803720)\
   Study · 2008
 

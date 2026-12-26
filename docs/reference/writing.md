@@ -34,7 +34,7 @@ The in-app pages at `/docs` follow the same four types. They live in `apps/front
 - Write names on screen and numbers the app calculates with as placeholders, such as `{{logFood}}` or `{{kcalPerKg}}`, so the docs can't drift from the app. `placeholders.ts` lists them.
 - Put a formula in a code block. A list of links to other sites shows as cards; put a second line under a link with `\` at the end of the first.
 - When you change a formula in `lib/domain/nutrition/`, a default or a feature, update the page that describes it. `/docs/calculations` states the formulas in text; the numbers in its worked example come from the real functions.
-- Give each formula its source under Sources in `calculations.md`. Prefer a meta-analysis or systematic review, link its DOI, and say where our number differs from it or is our own choice.
+- Give each formula its source under Sources in `calculations.md`. [Health evidence](evidence.md) says which sources count. Link the DOI where there is one.
 - Say only what the app does today. Things it can't do yet go under "Not available yet" on `/docs/features`.
 - `tests/e2e/docs.spec.ts` follows the tutorial step by step. Change both together.
 
