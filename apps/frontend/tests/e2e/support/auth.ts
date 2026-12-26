@@ -45,18 +45,18 @@ export async function enterCode(page: Page, email: string) {
 	await page.getByRole('button', { name: 'Verify' }).click();
 }
 
-/** Signs in as a new account and completes onboarding, ending on the dashboard. */
+/** Signs in as a new account and leaves the goal for later, ending on the diary. */
 export async function signUp(page: Page, email = newEmail(), name = 'E2E User') {
 	await signIn(page, email);
 	await setUpName(page, name);
 	return email;
 }
 
-/** Fills the onboarding form that follows a first sign-in. */
+/** Gives a name on the first step of onboarding, which follows a first sign-in, and skips the rest. */
 export async function setUpName(page: Page, name = 'E2E User') {
 	await page.getByLabel('Name').fill(name);
-	await page.getByRole('button', { name: 'Submit' }).click();
-	await expect(page).toHaveURL(/\/dashboard/);
+	await page.getByRole('button', { name: 'Set up later' }).click();
+	await expect(page).toHaveURL(/\/food-diary\/\d{4}-/);
 }
 
 /** Makes every request to the API fail like a dropped connection, while the app itself still loads. */

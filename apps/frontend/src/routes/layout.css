@@ -346,3 +346,9 @@
 	height: max(100%, 44px);
 	transform: translate(-50%, -50%);
 }
+
+/* Onboarding's gauge moves into the diary's (`routes/(app)/(protected)/onboarding/+layout.svelte`). */
+::view-transition-group(calorie-gauge) {
+	animation-duration: 500ms;
+	animation-timing-function: var(--ease-in-out);
+}

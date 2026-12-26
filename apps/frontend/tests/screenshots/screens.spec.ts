@@ -408,17 +408,17 @@ async function enterCode(page: Page, email: string) {
 	await page.getByRole('button', { name: 'Verify' }).click();
 }
 
-test('capture every screen', async ({ page }, testInfo) => {
+test('capture every screen', async ({ page, browser }, testInfo) => {
 	const theme = testInfo.project.name;
 	const dir = join(OUT_DIR, theme);
 	mkdirSync(dir, { recursive: true });
 
 	const screens: Screen[] = [];
 	const smallTargets: Record<string, string[]> = {};
-	const shot = async (id: string, group: string, title: string, note = '') => {
-		const small = await findSmallTargets(page);
+	const shot = async (id: string, group: string, title: string, note = '', on = page) => {
+		const small = await findSmallTargets(on);
 		if (small.length) smallTargets[id] = small;
-		await page.screenshot({
+		await on.screenshot({
 			path: join(dir, `${id}.${EXT}`),
 			type: FORMAT,
 			...(FORMAT === 'jpeg' && { quality: 72 })
@@ -464,12 +464,55 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await enterCode(page, email);
 	await page.getByLabel('Name').waitFor();
 	await settle(page);
-	await shot('onboarding', 'Account', 'Set up your account', '/onboarding/setup-account');
+	await shot('onboarding', 'Onboarding', 'About you', '/onboarding');
 	await page.getByLabel('Name').fill('Alex Morgan');
-	await page.getByRole('button', { name: 'Submit' }).click();
-	await page.waitForURL(/dashboard/);
-	await settle(page);
+	await page.getByRole('button', { name: 'Set up later' }).click();
+	await page.waitForURL(/food-diary/);
+	await go('/dashboard');
 	await shot('dashboard', 'Home', 'Dashboard', '/dashboard');
+
+	// ---- onboarding, as another person so this account has no goal for the empty states below
+	const other = await (await browser.newContext()).newPage();
+	const step = async (id: string, title: string, note: string) => {
+		await settle(other);
+		await shot(`onboarding-${id}`, 'Onboarding', title, note, other);
+	};
+	const next = () => other.getByRole('button', { name: 'Next' }).click();
+	const otherEmail = `shots-${crypto.randomUUID()}@example.test`;
+	await other.goto('/login');
+	await requestCode(other, otherEmail);
+	await enterCode(other, otherEmail);
+	await other.getByLabel('Name').fill('Sam Lee');
+	await other.getByText('Female', { exact: true }).click();
+	await other.getByRole('button', { name: 'Start' }).click();
+	await other.getByRole('slider', { name: 'Weight' }).waitFor();
+	await step('body', 'Your body', '/onboarding/body');
+	await next();
+	await other.getByRole('slider', { name: 'Height' }).waitFor();
+	await step('body-height', 'Your body, height', 'Next opens each measure not set yet');
+	await next();
+	await next();
+	await other.getByText('Steps from my phone').click();
+	await step('activity', 'Activity', '/onboarding/activity');
+	await other.getByText('A fixed amount').click();
+	await step('activity-fixed', 'Activity, a fixed amount', '');
+	await next();
+	await other.getByText('Lose', { exact: true }).waitFor();
+	await step('weight-change', 'Weight change', '/onboarding/weight-change');
+	await other.getByText('Lose', { exact: true }).click();
+	await step('weight-change-lose', 'Weight change, losing', 'The gray area is usually advised');
+	const lower = other.getByRole('button', { name: '0.1 kg lower' });
+	for (let i = 0; i < 9; i++) await lower.click();
+	await step('weight-change-fast', 'Weight change, too fast', 'A card says why, with a link');
+	await other.getByText('Gain', { exact: true }).click();
+	await step('weight-change-gain', 'Weight change, gaining', '');
+	await next();
+	await other.getByText('High protein').waitFor();
+	await step('macros', 'Macros', '/onboarding/macros');
+	await other.getByRole('button', { name: 'Open diary' }).click();
+	await other.waitForURL(/food-diary/);
+	await step('done', 'Diary after onboarding', 'The gauge moves into the diary');
+	await other.context().close();
 
 	// ---- diary and goals, before and after setup
 	await go(diary);

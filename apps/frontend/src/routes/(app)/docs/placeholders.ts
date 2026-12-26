@@ -61,6 +61,10 @@ export const PLACEHOLDERS = {
 	// Names on screen.
 	diary: m['nav.foodDiary'],
 	setGoal: m['foodDiary.setGoal'],
+	start: m['onboarding.start'],
+	next: m['onboarding.next'],
+	openDiary: m['onboarding.openDiary'],
+	setUpLater: m['onboarding.setUpLater'],
 	backToDiary: m['foodDiary.backToDiary'],
 	body: m['foodDiary.goal.body'],
 	save: m['foodDiary.metrics.save'],

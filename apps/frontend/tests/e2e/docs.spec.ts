@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signUp } from './support/auth.js';
-import { fillBody, savePart } from './support/goal.js';
+import { newEmail, signIn } from './support/auth.js';
 
 test('the docs open without an account', async ({ page }) => {
 	await page.goto('/docs');
@@ -43,14 +42,26 @@ test('a link opens the next page at the top, and Back returns to the old positio
 
 // Follows docs/first-day step by step, so the tutorial can't promise something the app doesn't do.
 test('the first-day tutorial works as written', async ({ page }) => {
-	await signUp(page);
-
 	// Set a calorie goal.
-	await page.getByRole('link', { name: 'Food diary' }).first().click();
-	await page.getByRole('link', { name: 'Set goal' }).click();
-	await fillBody(page);
-	await savePart(page);
-	await page.getByRole('link', { name: 'Back to diary' }).click();
+	await signIn(page, newEmail());
+	await page.getByLabel('Name').fill('E2E User');
+	await page.getByText('Male', { exact: true }).click();
+	await page.getByRole('button', { name: 'Start' }).click();
+	const next = page.getByRole('button', { name: 'Next' });
+	for (const [measure, value] of [
+		['Weight', '80'],
+		['Height', '180'],
+		['Age', '30']
+	]) {
+		await page.getByRole('textbox', { name: measure }).fill(value);
+		await next.click();
+	}
+	await page.getByText('Only what I log').click();
+	await next.click();
+	await page.getByText('Stay', { exact: true }).click();
+	await next.click();
+	await page.getByText('Balanced').click();
+	await page.getByRole('button', { name: 'Open diary' }).click();
 	await expect(page.getByText('kcal left')).toBeVisible();
 
 	// Log a food.

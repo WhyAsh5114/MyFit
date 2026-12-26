@@ -13,6 +13,8 @@ declare global {
 			/** The account the local database belongs to, from the `(app)` layout. */
 			ownerId?: string | null;
 			user?: Row<'User'> | null;
+			/** The page fills the screen, without the menu and breadcrumbs. */
+			fullScreen?: boolean;
 		}
 		interface PageState {
 			/** The drawer or sheet open on this history entry (`lib/hooks/history-overlay.svelte.ts`). */

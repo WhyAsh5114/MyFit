@@ -50,7 +50,7 @@ test('a failed save keeps the account and edits, and trying again finishes the l
 	await clickLogout(page, email);
 	await expect(failedDialog(page)).toBeVisible();
 	await page.getByRole('button', { name: 'Cancel logout' }).click();
-	await expect(page).toHaveURL(/\/dashboard/);
+	await expect(page).toHaveURL(/\/food-diary\//);
 	expect((await localAccount(page)).users).toBe(1);
 
 	await clickLogout(page, email);

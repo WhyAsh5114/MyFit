@@ -27,3 +27,11 @@ Each entry says what you see, what is known, and what to do.
 **What is known:** the message comes from `@prisma-idb/sync-server-sql`. When the same outbox event is pushed twice at once, both can pass the "already applied" check, and the second one fails: a create on the record's primary key, an update or delete on the changelog's event id. The library logs the error first, then finds that the event was applied and returns success. No data is lost.
 
 **Do:** ignore it when the constraint is one of those and the tests pass. Investigate any other constraint (such as a foreign key), or an event the client reports as failed or stalled.
+
+## A reload loses what `snapshot` captured
+
+**You see:** a value kept with SvelteKit's `snapshot` comes back after Back, but not after a reload, although Kit's docs say it does.
+
+**What is known:** in `@sveltejs/kit` 3.1.0, an app without SSR starts with a navigation that replaces the current history entry, and replacing an entry deletes its snapshot before it is restored (`client.js`, `delete_navigation_snapshot`).
+
+**Do:** use `snapshot` only for Back and Forward. Save anything that has to survive a reload. Delete this entry when a Kit update fixes it.

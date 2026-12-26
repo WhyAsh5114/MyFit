@@ -36,7 +36,9 @@
 	});
 </script>
 
-{#if showing}
+{#if showing && page.data.fullScreen}
+	<main class="h-dvh">{@render children?.()}</main>
+{:else if showing}
 	<Sidebar.Provider>
 		<AppSidebar />
 		<div class="mx-auto flex h-dvh w-full max-w-xl flex-col pb-[env(safe-area-inset-bottom)]">

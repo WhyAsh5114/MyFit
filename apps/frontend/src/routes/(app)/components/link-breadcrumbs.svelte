@@ -45,8 +45,6 @@
 		'edit-activity': m['breadcrumb.editActivity'],
 		share: m['breadcrumb.share'],
 		account: m['breadcrumb.account'],
-		onboarding: m['breadcrumb.onboarding'],
-		'setup-account': m['breadcrumb.setupAccount'],
 		'privacy-policy': m['breadcrumb.privacyPolicy'],
 		'terms-of-service': m['breadcrumb.termsOfService']
 	};

@@ -100,7 +100,10 @@
 </script>
 
 <!-- The bars beside it say the same, so the chart is decorative. -->
-<div class="relative size-32 shrink-0">
+<div
+	class="relative size-32 shrink-0"
+	style:view-transition-name={animated ? 'calorie-gauge' : undefined}
+>
 	<Chart.Container config={{}} class="size-full" aria-hidden="true">
 		<PieChart
 			data={chartData}

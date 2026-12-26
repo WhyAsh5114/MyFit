@@ -47,7 +47,7 @@ test('an expired session keeps the app usable and offers an optional login', asy
 	await page.reload();
 
 	await expect(page.getByText(expiredToast)).toBeVisible();
-	await expect(page).toHaveURL(/\/dashboard/);
+	await expect(page).toHaveURL(/\/food-diary\//);
 	await expect(page.getByRole('button', { name: new RegExp(email) })).toBeVisible();
 
 	// The sync indicator says why nothing syncs instead of staying on "Connecting".
