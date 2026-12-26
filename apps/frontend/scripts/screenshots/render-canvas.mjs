@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const template = readFileSync(join(import.meta.dirname, 'canvas.template.html'), 'utf8');
 
 /** Areas appear in this order, then any others in the order they were captured. */
-const ORDER = ['Account', 'Home', 'Food diary', 'Goals', 'Add food', 'Chat'];
+const ORDER = ['Account', 'Home', 'Food diary', 'Goal', 'Add food', 'Chat'];
 
 const escape = (value) =>
 	String(value).replace(

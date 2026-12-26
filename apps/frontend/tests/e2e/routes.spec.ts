@@ -34,10 +34,6 @@ test('every signed-in page opens without an error', async ({ page }) => {
 		'/food-diary/goal/activity',
 		'/food-diary/goal/weight-change',
 		'/food-diary/goal/macros',
-		'/food-diary/goals',
-		'/food-diary/goals/activity',
-		'/food-diary/goals/metrics',
-		'/food-diary/goals/targets',
 		'/food-diary/meals',
 		'/privacy-policy',
 		'/terms-of-service'

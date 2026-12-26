@@ -479,32 +479,32 @@ test('capture every screen', async ({ page }, testInfo) => {
 		'Diary, no goal yet',
 		'First visit, before any goals are set'
 	);
-	await go('/food-diary/goals');
-	await shot('goals', 'Goals', 'Goals', '/food-diary/goals');
-	await go('/food-diary/goals/metrics');
-	await shot('metrics-empty', 'Goals', 'Metrics', 'Empty form');
+	await go('/food-diary/goal');
+	await shot('goal-empty', 'Goal', 'Goal, not set yet', '/food-diary/goal');
+	await go('/food-diary/goal/body');
+	await shot('goal-body-empty', 'Goal', 'Body, not filled in', 'Set goal on the diary opens it');
 	await page.getByLabel('Bodyweight').fill('80');
 	await page.getByLabel('Height').fill('180');
 	await page.getByLabel('Age').fill('30');
 	await page.getByLabel('Body fat').fill('18');
 	await page.getByText('Male', { exact: true }).click();
 	await settle(page);
-	await shot('metrics-filled', 'Goals', 'Metrics, filled', 'BMR is calculated as you type');
+	await shot('goal-body', 'Goal', 'Body, filled in', 'The goal is calculated as you type');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await page.waitForURL(/goals$/);
+	await page.waitForURL(/food-diary\/goal$/);
 	await settle(page);
-	await shot(
-		'goals-saved',
-		'Goals',
-		'Goals after saving',
-		'The card you changed shows Saved and highlights'
-	);
-	await go('/food-diary/goals/targets');
-	await shot('targets', 'Goals', 'Targets', '/food-diary/goals/targets');
-	await page.getByRole('button', { name: 'Save' }).click();
-	await page.waitForURL(/goals$/);
-	await go('/food-diary/goals/activity');
-	await shot('activity', 'Goals', 'Activity calories', '/food-diary/goals/activity');
+	await shot('goal', 'Goal', 'Goal', 'Each part opens its own page');
+	await go('/food-diary/goal/activity');
+	await page.getByRole('radio', { name: 'From my phone' }).click();
+	await settle(page);
+	await shot('goal-activity-phone', 'Goal', 'Activity, From my phone', 'No Health in the browser');
+	await page.getByRole('radio', { name: 'A fixed amount' }).click();
+	await settle(page);
+	await shot('goal-activity', 'Goal', 'Activity, A fixed amount', 'The chosen option opens');
+	await go('/food-diary/goal/weight-change');
+	await shot('goal-weight-change', 'Goal', 'Weight change', '0.1 kg a step');
+	await go('/food-diary/goal/macros');
+	await shot('goal-macros', 'Goal', 'Macros', 'The split in grams follows');
 	await go('/food-diary/meals');
 	await shot('meals', 'Food diary', 'Meals', 'Drag the handle to reorder');
 	await go('/food-diary/recipes');

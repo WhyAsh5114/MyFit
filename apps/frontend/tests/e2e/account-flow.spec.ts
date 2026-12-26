@@ -15,7 +15,7 @@ test('a background session refetch keeps the page and what was typed on it', asy
 	let sessionRequests = 0;
 	page.on('request', (request) => request.url().includes('/get-session') && sessionRequests++);
 	await signUp(page);
-	await page.goto('/food-diary/goals/metrics');
+	await page.goto('/food-diary/goal/body');
 	await page.getByLabel('Bodyweight').fill('77');
 	await page.evaluate(
 		() => ((window as unknown as { main: unknown }).main = document.querySelector('main'))
@@ -103,14 +103,14 @@ test('a signed-out visit to a protected page comes back to it after login', asyn
 	await page.waitForTimeout(800);
 	await expect(page.getByText('Log in to continue')).toHaveCount(0);
 
-	await page.goto('/food-diary/goals');
+	await page.goto('/food-diary/goal');
 	await expect(page).toHaveURL(/\/login\?redirect=/);
 	await expect(page.getByText('Log in to continue')).toBeVisible();
 
 	await page.getByLabel('Email').fill(email);
 	await page.getByRole('button', { name: 'Continue' }).click();
 	await enterCode(page, email);
-	await expect(page).toHaveURL(/\/food-diary\/goals/);
+	await expect(page).toHaveURL(/\/food-diary\/goal/);
 });
 
 test('a signed-in visit to login redirects without rendering the form or a toast', async ({
@@ -139,7 +139,7 @@ test('a signed-in visit to login redirects without rendering the form or a toast
 	).toEqual({ sawLoginForm: false, sawToast: false });
 
 	// Direct navigation with a redirect target also skips the form and goes straight there.
-	await page.goto('/login?redirect=/food-diary/goals');
-	await expect(page).toHaveURL(/\/food-diary\/goals/);
+	await page.goto('/login?redirect=/food-diary/goal');
+	await expect(page).toHaveURL(/\/food-diary\/goal/);
 	await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 });
