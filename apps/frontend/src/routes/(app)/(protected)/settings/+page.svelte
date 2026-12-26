@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AppUpdater from './components/app-updater.svelte';
+	import GoalSetup from './components/goal-setup.svelte';
 	import LocaleSwitcher from './components/locale-switcher.svelte';
 	import OtaUpdater from './components/ota-updater.svelte';
 	import ThemeSwitcher from './components/theme-switcher.svelte';
@@ -7,5 +8,6 @@
 
 <ThemeSwitcher />
 <LocaleSwitcher />
+<GoalSetup />
 <AppUpdater />
 <OtaUpdater />

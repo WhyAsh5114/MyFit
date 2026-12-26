@@ -44,7 +44,8 @@
 				// A name that is missing or too short isn't saved, so the next login asks for it again.
 				const name = setupAccountFormSchema.safeParse({ name: $formData.name });
 				await setUpAccount(name.success ? name.data.name : null);
-				await onboarding.finishStep(null, { skip: true });
+				if ($formData.gender) onboarding.draft.gender = $formData.gender;
+				await onboarding.finishStep(onboarding.bodyChange, { skip: true });
 			},
 			onUpdate: async ({ form }) => {
 				if (!form.valid) return;

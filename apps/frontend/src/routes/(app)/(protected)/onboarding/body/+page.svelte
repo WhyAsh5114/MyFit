@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { CM_PER_IN, heightInCm, KG_PER_LB } from '#lib/domain/nutrition/units.js';
@@ -8,7 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { MinusIcon, PersonStandingIcon, PlusIcon } from '@lucide/svelte';
 	import { onMount, tick } from 'svelte';
-	import { getOnboarding, type Measure } from '../components/onboarding.svelte.js';
+	import { getOnboarding, MEASURES, type Measure } from '../components/onboarding.svelte.js';
 	import Ruler from '../components/ruler.svelte';
 	import StepForm from '../components/step-form.svelte';
 
@@ -16,7 +15,6 @@
 	const body = $derived(onboarding.draft.body);
 	const measured = $derived(onboarding.draft.measured);
 
-	const MEASURES = ['bodyweight', 'height', 'age'] as const;
 	const LABELS = {
 		bodyweight: m['onboarding.weight'],
 		height: m['foodDiary.metrics.height'],
@@ -50,7 +48,7 @@
 
 	onMount(() => {
 		// A link straight here skips the step that asks for the gender.
-		if (onboarding.draft.gender === null) void goto(resolve('onboarding'), { replace: true });
+		if (onboarding.draft.gender === null) void goto(onboarding.stepHref(0), { replace: true });
 	});
 
 	function set(value: number) {
@@ -89,12 +87,11 @@
 	}
 
 	function onSubmit({ skip }: { skip: boolean }) {
-		// Set up later leaves the goal for another day.
-		if (skip) return onboarding.finishStep(null, { skip });
+		if (skip) return onboarding.finishStep(onboarding.bodyChange, { skip });
 		confirm();
 		const next = MEASURES.find((measure) => !measured.includes(measure));
 		if (next) return open(next);
-		return onboarding.finishStep(onboarding.goal.body && { body: onboarding.goal.body });
+		return onboarding.finishStep(onboarding.bodyChange);
 	}
 </script>
 

@@ -65,6 +65,8 @@ export const PLACEHOLDERS = {
 	next: m['onboarding.next'],
 	openDiary: m['onboarding.openDiary'],
 	setUpLater: m['onboarding.setUpLater'],
+	settings: m['nav.settings'],
+	goalSetup: m['onboarding.redoTitle'],
 	backToDiary: m['foodDiary.backToDiary'],
 	body: m['foodDiary.goal.body'],
 	save: m['foodDiary.metrics.save'],

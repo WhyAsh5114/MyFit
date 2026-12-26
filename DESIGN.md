@@ -234,11 +234,12 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 
 ## Onboarding
 
-- **Five short steps, and none is required after the first** (decided 2026-12-26): About you, Body, Activity, Weight change, Macros. A new step has to earn its place, because a long onboarding loses people. Set up later, in the header, leaves without a goal. After Body it reads Skip the rest: the choice on screen is kept if it can be saved, and later parts get their defaults.
+- **Five short steps, and none is required after the first** (decided 2026-12-26): About you, Body, Activity, Weight change, Macros. A new step has to earn its place, because a long onboarding loses people. Set up later, in the header, leaves without a goal. Once the body is set it reads Skip the rest: the choice on screen is kept if it can be saved, and later parts keep what they had, or get their defaults.
 - **It fills the screen**, without the menu and breadcrumbs, so nothing leads away from it. The header has Back, the progress and the skip button. Next stays in view at the bottom, however tall the step is. No other screen does this.
 - **The gauge is the thread.** It starts empty and gains a piece on each step: calories at rest, activity, the weight change, then the macros. It moves aside when a step has its own graphic, and turns into the diary's gauge at the end. With reduced motion it changes place at once.
 - Body has one ruler, shared by weight, height and age. Dragging it, − and +, the arrow keys and typing in the chosen tile all set the value. A measure not looked at yet is muted, and Next opens it, so no starting value is saved by accident.
 - Weight change draws the next 12 weeks with the pace usually advised in gray. A pace past it turns the line amber and shows the same note as the goal page.
+- Goal setup in Settings runs it again (`/onboarding?redo`), starting from the saved goal. Only then does the first step have Back, which returns to Settings.
 - Each step saves its own part as it closes. The fields and notes come from the goal pages (`lib/components/goal`), so both change together.
 
 ## Adding food

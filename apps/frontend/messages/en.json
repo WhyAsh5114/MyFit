@@ -105,6 +105,8 @@
 	"onboarding.openDiary": "Open diary",
 	"onboarding.aboutTitle": "Let's set your calorie goal",
 	"onboarding.aboutDescription": "Five short steps. You can change any of it later.",
+	"onboarding.redoTitle": "Goal setup",
+	"onboarding.redoDescription": "Go through the setup steps again, starting from your current goal.",
 	"onboarding.nameLabel": "Name",
 	"onboarding.bodyTitle": "Your body",
 	"onboarding.bodyDescription": "What you burn at rest is where the goal starts.",

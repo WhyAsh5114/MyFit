@@ -30,3 +30,5 @@ You can also log a single activity, such as a run, with any of these. In the dia
 ## Change your goal later
 
 Change any part and tap {{save}}. The change counts from today, and earlier days keep the goal they had. Update your bodyweight as it changes, so the goal stays right.
+
+To go through all the parts in one go, as when you joined, open {{settings}} and tap {{start}} next to {{goalSetup}}. The steps begin with your current goal.

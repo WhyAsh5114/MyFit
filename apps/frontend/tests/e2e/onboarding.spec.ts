@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { newEmail, signIn, signUp } from './support/auth.js';
-import { countRows, GOAL, part } from './support/goal.js';
+import { countRows, GOAL, part, setGoal } from './support/goal.js';
 
 const DIARY = /food-diary\/\d{4}-\d\d-\d\d$/;
 
@@ -184,4 +184,59 @@ test('a step opened before the first one is done goes back to it', async ({ page
 	await page.goto('/onboarding/body');
 	await expect(page).toHaveURL(/onboarding$/);
 	await expect(page.getByLabel('Name')).toHaveValue('E2E User');
+});
+
+/** Opens onboarding again from Settings. */
+async function redo(page: Page) {
+	await page.goto('/settings');
+	await page.getByRole('main').getByRole('link', { name: 'Start' }).click();
+	await expect(title(page)).toHaveText("Let's set your calorie goal");
+}
+
+test('Settings runs onboarding again from the saved goal', async ({ page }) => {
+	await signUp(page);
+	await setGoal(page);
+	await redo(page);
+	await expect(page.getByLabel('Name')).toHaveValue('E2E User');
+	await expect(page.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
+
+	// Back leaves without changing anything.
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/settings$/);
+	expect(await countRows(page, 'macroMetrics')).toBe(1);
+
+	await redo(page);
+	await page.getByRole('button', { name: 'Start' }).click();
+	await type(page, 'Weight', '75');
+	// A reload on a later step still knows the way back to Settings.
+	await page.getByRole('button', { name: 'Next' }).click();
+	await expect(title(page)).toHaveText('Activity');
+	await page.reload();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(page.getByRole('slider', { name: 'Weight' })).toHaveAttribute('aria-valuenow', '75');
+
+	// Skip the rest keeps the change on screen, even on the Body step.
+	await type(page, 'Weight', '74');
+	await page.getByRole('button', { name: 'Skip the rest' }).click();
+	await expect(page).toHaveURL(DIARY);
+	await page.goto(GOAL);
+	await expect(part(page, 'Body')).toContainText('74 kg · 180 cm');
+});
+
+test('running onboarding again does not bring back deleted meals', async ({ page }) => {
+	await signUp(page);
+	await page.goto('/food-diary/meals');
+	const remove = page.getByRole('button', { name: 'Delete meal' });
+	for (let left = 4; left > 0; left--) {
+		await expect(remove).toHaveCount(left);
+		await remove.first().click();
+	}
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(DIARY);
+	await redo(page);
+	// Without a goal yet, there is still nothing to skip to.
+	await page.getByRole('button', { name: 'Set up later' }).click();
+	await expect(page).toHaveURL(DIARY);
+	await page.goto('/food-diary/meals');
+	await expect(page.getByText('No meals')).toBeVisible();
 });

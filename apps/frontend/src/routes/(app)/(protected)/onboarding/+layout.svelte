@@ -31,9 +31,12 @@
 	];
 
 	function back() {
-		// Opened directly, there is no step behind this one in the history.
+		// Opened directly, there is no page behind this one in the history.
 		if (history.length > 1) history.back();
-		else void goto(resolve(STEPS[step - 1].path), { replace: true });
+		else {
+			const behind = step === 0 ? resolve('settings') : onboarding.stepHref(step - 1);
+			void goto(behind, { replace: true });
+		}
 	}
 
 	// The gauge turns into the diary's own, which has the same `view-transition-name`.
@@ -56,7 +59,7 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			class={['size-11', step === 0 && 'invisible']}
+			class={['size-11', step === 0 && !onboarding.redo && 'invisible']}
 			aria-label={m['common.back']()}
 			onclick={back}
 		>
@@ -89,7 +92,7 @@
 			class="h-11 text-muted-foreground"
 			disabled={onboarding.isPending}
 		>
-			{step < 2 ? m['onboarding.setUpLater']() : m['onboarding.skipRest']()}
+			{onboarding.bodyChange ? m['onboarding.skipRest']() : m['onboarding.setUpLater']()}
 		</Button>
 	</header>
 

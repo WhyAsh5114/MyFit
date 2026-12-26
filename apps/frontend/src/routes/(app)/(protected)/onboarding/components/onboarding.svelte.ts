@@ -16,7 +16,8 @@ export const STEPS = [
 ] as const;
 
 type Body = NonNullable<Goal['body']>;
-export type Measure = 'bodyweight' | 'height' | 'age';
+export const MEASURES = ['bodyweight', 'height', 'age'] as const;
+export type Measure = (typeof MEASURES)[number];
 
 /** Where the ruler starts for someone who hasn't set their body yet. */
 const FIRST_BODY = {
@@ -41,7 +42,7 @@ type Draft = {
 function draftOf({ body, ...rest }: Goal): Draft {
 	if (!body) return { ...rest, gender: null, body: { ...FIRST_BODY }, measured: [] };
 	const { gender, ...measures } = body;
-	return { ...rest, gender, body: measures, measured: ['bodyweight', 'height', 'age'] };
+	return { ...rest, gender, body: measures, measured: [...MEASURES] };
 }
 
 /**
@@ -67,14 +68,29 @@ class Onboarding {
 		)
 	);
 
+	/** Whether Settings opened it again. In the URL of every step, so a reload keeps it. */
+	redo = $derived(page.url.searchParams.has('redo'));
+
 	/** The draft as a goal. It has no body until the gender is chosen, which the BMR needs. */
 	goal = $derived.by((): Goal => {
 		const { gender, body, activity, weightChange, macros } = this.draft;
 		return { body: gender && { ...body, gender }, activity, weightChange, macros };
 	});
 
+	/** The body to save, once every measure is set. Until then there is no goal to keep. */
+	bodyChange = $derived(
+		this.goal.body && MEASURES.every((measure) => this.draft.measured.includes(measure))
+			? { body: this.goal.body }
+			: null
+	);
+
 	get isPending() {
 		return this.#saveGoal.isPending || this.#leaving;
+	}
+
+	stepHref(step: number) {
+		const { path } = STEPS[step];
+		return this.redo ? resolve(`${path}?redo`) : resolve(path);
 	}
 
 	/** Saves this step's part, then opens the next step, or the diary after the last one or a skip. */
@@ -82,11 +98,14 @@ class Onboarding {
 		const step = this.step;
 		if (changes) await this.#saveGoal.mutateAsync({ changes, userId: this.#userId });
 
-		const next = STEPS.at(step + 1);
-		if (next && !skip) return goto(resolve(next.path));
+		if (step + 1 < STEPS.length && !skip) return goto(this.stepHref(step + 1));
 
 		this.#leaving = true;
-		posthog.capture('onboarding_completed', { last_step: STEPS[step].name, skipped: skip });
+		posthog.capture('onboarding_completed', {
+			last_step: STEPS[step].name,
+			skipped: skip,
+			redo: this.redo
+		});
 		await goto(resolve('food-diary'), { replace: true });
 	}
 }
