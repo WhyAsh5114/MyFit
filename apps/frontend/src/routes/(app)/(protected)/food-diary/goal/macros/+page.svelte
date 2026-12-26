@@ -73,10 +73,11 @@
 											<nutrient.icon />
 											{nutrientLabel(nutrient.key)}
 										</InputGroup.Addon>
+										<!-- The group tightens an input after a label, but here a divider sits between them. -->
 										<InputGroup.Input
 											type="number"
 											inputmode="decimal"
-											class="border-l"
+											class="border-l pl-3!"
 											min={0}
 											step={0.1}
 											{...props}

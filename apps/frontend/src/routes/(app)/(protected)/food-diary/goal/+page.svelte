@@ -70,8 +70,9 @@
 
 {#each parts as { part, detail, value } (part)}
 	<Item.Root
+		variant="outline"
 		class={[
-			'flex-nowrap gap-3 rounded-xl bg-card px-3 ring-1 ring-foreground/5',
+			'flex-nowrap gap-3 rounded-xl bg-card px-3',
 			isRecentChange(part) && 'animate-highlight'
 		]}
 	>
