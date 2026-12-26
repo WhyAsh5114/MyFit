@@ -51,6 +51,8 @@ lib/features/{domain}/{resource}/
     create.ts  update.ts  save.ts (upsert)  delete.ts
 ```
 
+A concept the user sees as one thing but that is stored as several resources gets a folder of its own, with its schemas and mutation: `food-diary/goal/` reads the body metrics, activity preferences and macro targets as one goal and saves its changed parts in one transaction. It owns no rows, so it has no `keys.ts` and invalidates the keys of the resources it wrote.
+
 Name files after the operation. One exported reader or hook per file.
 
 A domain with only one resource skips the resource level: `user/`, `ota/` and `capacitor-health/` hold `keys.ts`, `queries/` and `mutations/` directly. Add the level when a second resource arrives.
