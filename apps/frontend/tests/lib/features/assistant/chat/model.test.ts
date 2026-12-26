@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatTitle, messagesToRetry } from '#lib/features/assistant/chat/model.js';
+import { chatTitle, messagesToRetry, messageVersion } from '#lib/features/assistant/chat/model.js';
 
 const user = (...parts: object[]) => ({ id: 'u', role: 'user', parts }) as never;
 
@@ -48,5 +48,22 @@ describe('messagesToRetry', () => {
 	it('keeps a tool call that failed, which the model has to hear about', () => {
 		const failed = card('output-error');
 		expect(messagesToRetry([question, reply(failed)])).toEqual([question, reply(failed)]);
+	});
+});
+
+describe('messageVersion', () => {
+	it('is the same after Postgres reorders the keys', () => {
+		const sent = user({ type: 'tool-x', input: { name: 'Oats', kcal: 380 }, state: 'done' });
+		const back = user({ state: 'done', type: 'tool-x', input: { kcal: 380, name: 'Oats' } });
+		expect(messageVersion(back)).toBe(messageVersion(sent));
+	});
+
+	it('changes with the content and with the order of the parts', () => {
+		const [a, b] = [
+			{ type: 'text', text: 'a' },
+			{ type: 'text', text: 'b' }
+		];
+		expect(messageVersion(user(a))).not.toBe(messageVersion(user(b)));
+		expect(messageVersion(user(a, b))).not.toBe(messageVersion(user(b, a)));
 	});
 });

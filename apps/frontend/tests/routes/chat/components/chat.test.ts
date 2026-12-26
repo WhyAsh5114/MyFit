@@ -121,6 +121,25 @@ it('shows messages another device added, and keeps saving after them', async () 
 		.toEqual(['I ate yogurt', 'Logged.', 'And a banana']);
 });
 
+it('shows a card another device answered as answered, so it is not confirmed twice', async () => {
+	const card = (state: object): MyUIMessage[] => [
+		{
+			id: 'm1',
+			role: 'assistant',
+			parts: [
+				{ type: 'tool-createActivityEntry', toolCallId: 'a', input: { name: 'Run' }, ...state }
+			]
+		} as unknown as MyUIMessage
+	];
+	const asking = card({ state: 'input-available' });
+	const answered = card({ state: 'output-available', output: { logged: true } });
+	openChat('c1', 'u1', asking, () => []);
+
+	const session = openChat('c1', 'u1', answered, () => []);
+
+	expect(session.chat.messages[0]?.parts[0]).toMatchObject({ state: 'output-available' });
+});
+
 it('starts empty when another device deleted the open chat', async () => {
 	const question = message('m1', 'user', 'I ate yogurt');
 	await saveElsewhere('c1', [question]);

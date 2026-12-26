@@ -43,3 +43,15 @@ export function messagesToRetry(messages: MyUIMessage[]): MyUIMessage[] {
 export function storedParts(message: MyUIMessage): unknown {
 	return JSON.parse(JSON.stringify(message.parts));
 }
+
+/**
+ * Identifies a message with its content. The keys are sorted, because Postgres reorders them, so a
+ * message that comes back from the server is still the same version.
+ */
+export function messageVersion(message: MyUIMessage): string {
+	return JSON.stringify([message.id, message.parts], (_key, value: unknown) =>
+		value !== null && typeof value === 'object' && !Array.isArray(value)
+			? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+			: value
+	);
+}

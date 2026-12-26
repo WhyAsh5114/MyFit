@@ -6,7 +6,11 @@ import { createContext } from 'svelte';
 import { PUBLIC_API_URL } from '$app/env/public';
 import type { AppTool, MyUIMessage, MyUITools } from '@myfit/api';
 import { useSaveChat } from '#lib/features/assistant/chat/mutations/save.js';
-import { messagesToRetry, storedParts } from '#lib/features/assistant/chat/model.js';
+import {
+	messagesToRetry,
+	messageVersion,
+	storedParts
+} from '#lib/features/assistant/chat/model.js';
 import { requestChatTitle } from '#lib/features/assistant/chat/request-title.js';
 import { answerToolCall, isAppToolCall } from '#lib/features/assistant/tools/app-tools.js';
 import { onAccountChange } from '#lib/services/account/account-session.svelte.js';
@@ -29,7 +33,7 @@ export class ChatSession {
 	readonly #saved: Map<string, string>;
 	readonly #save = useSaveChat();
 	#saving: Promise<unknown> = Promise.resolve();
-	/** Every message this session has held, so one that another device added stands out. */
+	/** Every version of a message this session has held, so one from another device stands out. */
 	readonly #known: Set<string>;
 	/** Whether the page has loaded this chat from the database, so finding it gone means it was deleted. */
 	#wasStored: boolean;
@@ -48,7 +52,7 @@ export class ChatSession {
 		this.#wasStored = stored !== null;
 		// Bookkeeping for saves, never rendered, so it needn't be reactive.
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		this.#known = new Set(messages.map((message) => message.id));
+		this.#known = new Set(messages.map(messageVersion));
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
 		this.#saved = new Map(
 			messages.map((message) => [message.id, JSON.stringify(storedParts(message))])
@@ -123,7 +127,7 @@ export class ChatSession {
 		// The snapshot's inferred type is too deep for TypeScript; it is the same messages, unproxied.
 		const messages = $state.snapshot(this.chat.messages) as MyUIMessage[];
 		if (messages.length === 0) return;
-		for (const { id } of messages) this.#known.add(id);
+		for (const message of messages) this.#known.add(messageVersion(message));
 		this.#saving = this.#saving
 			.then(async () => {
 				if (this.#discarded) return;
@@ -140,12 +144,14 @@ export class ChatSession {
 	}
 
 	/**
-	 * Whether another device changed the saved chat: it added a message or deleted the chat. Not while
-	 * a response is in progress, which would be lost; a derived caller runs again once it finishes.
+	 * Whether another device changed the saved chat: it added a message, answered a card or deleted the
+	 * chat. An older version of this session's own messages, from a load that a save overtook, doesn't
+	 * count. Not while a response is in progress, which would be lost; a derived caller runs again once
+	 * it finishes.
 	 */
 	isOutdated(stored: MyUIMessage[] | null) {
 		const changed = stored
-			? stored.some((message) => !this.#known.has(message.id))
+			? stored.some((message) => !this.#known.has(messageVersion(message)))
 			: this.#wasStored;
 		if (stored) this.#wasStored = true;
 		return changed && !this.#isResponding();
