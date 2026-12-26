@@ -155,36 +155,38 @@
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
-		<Form.Field {form} name="mealId">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>
-						<GroupIcon class="size-4" />
-						{m['foodDiary.entryMeal']()}
-					</Form.Label>
-					<Select.Root
-						type="single"
-						value={$formData.mealId ?? undefined}
-						onValueChange={(value) => ($formData.mealId = value === '' ? null : value)}
-						allowDeselect
-						{...props}
-					>
-						<Select.Trigger class="w-full">
-							{meals.find((meal) => meal.id === $formData.mealId)?.name ??
-								m['foodDiary.noMealFilter']()}
-						</Select.Trigger>
-						<Select.Content>
-							<Select.Group>
-								{#each meals as meal (meal.id)}
-									<Select.Item value={meal.id} label={meal.name}>{meal.name}</Select.Item>
-								{/each}
-							</Select.Group>
-						</Select.Content>
-					</Select.Root>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
+		{#if meals.length > 0}
+			<Form.Field {form} name="mealId">
+				<Form.Control>
+					{#snippet children({ props })}
+						<Form.Label>
+							<GroupIcon class="size-4" />
+							{m['foodDiary.entryMeal']()}
+						</Form.Label>
+						<Select.Root
+							type="single"
+							value={$formData.mealId ?? undefined}
+							onValueChange={(value) => ($formData.mealId = value === '' ? null : value)}
+							allowDeselect
+							{...props}
+						>
+							<Select.Trigger class="w-full">
+								{meals.find((meal) => meal.id === $formData.mealId)?.name ??
+									m['foodDiary.noMealFilter']()}
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Group>
+									{#each meals as meal (meal.id)}
+										<Select.Item value={meal.id} label={meal.name}>{meal.name}</Select.Item>
+									{/each}
+								</Select.Group>
+							</Select.Content>
+						</Select.Root>
+					{/snippet}
+				</Form.Control>
+				<Form.FieldErrors />
+			</Form.Field>
+		{/if}
 	</div>
 
 	{@render submit({ form })}

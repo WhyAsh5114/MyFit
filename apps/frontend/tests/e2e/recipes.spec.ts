@@ -284,6 +284,42 @@ test('a recipe logged from All recipes goes in the meal that was opened', async 
 	await expect(page).toHaveURL(new RegExp(`/food-diary/${day(1)}$`));
 });
 
+test('without meals, logging a food or a recipe does not ask for one', async ({ page }) => {
+	await signUp(page);
+	await logFood(page, yogurt);
+	await page.goto(`${recipesPath}/new`);
+	await pickFoods(page, (sheet) =>
+		sheet.getByRole('button', { name: 'Add Greek yogurt to the recipe' }).click()
+	);
+	await page.getByLabel('Name').fill('Yogurt bowl');
+	await page.getByRole('button', { name: 'Save recipe' }).click();
+	await expect(page).toHaveURL(ON_RECIPES);
+
+	await page.goto('/food-diary/meals');
+	const remove = page.getByRole('button', { name: 'Delete meal' });
+	await expect(remove).toHaveCount(4);
+	for (let left = 3; left >= 0; left--) {
+		await remove.first().click();
+		await expect(remove).toHaveCount(left);
+	}
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/food-diary\/\d{4}-\d\d-\d\d$/);
+
+	// The time is the field beside the meal, so once it shows, the form is there.
+	await page.goto(`/food-diary/${day()}/add-food/manual`);
+	await expect(page.getByLabel('Eaten at')).toBeVisible();
+	await expect.soft(page.getByRole('combobox')).toHaveCount(0);
+
+	await page.goto(recipesPath);
+	await recipeRow(page, 'Yogurt bowl').click();
+	await expect(page.getByLabel('Eaten at')).toBeVisible();
+	await expect.soft(page.getByRole('combobox')).toHaveCount(0);
+
+	await page.goto(`/food-diary/${day()}/add-food`);
+	await expect(recipeRow(page, 'Yogurt bowl')).toBeVisible();
+	await expect.soft(page.getByRole('button', { name: 'No meal' })).toHaveCount(0);
+});
+
 test('a recipe deleted after it was logged reaches another device, and its entries stay', async ({
 	browser
 }) => {

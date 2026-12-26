@@ -120,28 +120,30 @@
 				placeholder={m['foodDiary.searchPlaceholder']()}
 				bind:value={search}
 			/>
-			<InputGroup.Addon align="inline-end">
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<InputGroup.Button {...props} variant="ghost" class="pe-1.5! text-xs">
-								{searchParamMeal?.name ?? m['foodDiary.noMealFilter']()}
-								<ChevronDownIcon class="size-3" />
-							</InputGroup.Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end">
-						{#each data.meals as meal (meal.id)}
-							<DropdownMenu.Item onclick={() => params.set('meal-id', meal.id)}>
-								{meal.name}
+			{#if data.meals.length > 0}
+				<InputGroup.Addon align="inline-end">
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger>
+							{#snippet child({ props })}
+								<InputGroup.Button {...props} variant="ghost" class="pe-1.5! text-xs">
+									{searchParamMeal?.name ?? m['foodDiary.noMealFilter']()}
+									<ChevronDownIcon class="size-3" />
+								</InputGroup.Button>
+							{/snippet}
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="end">
+							{#each data.meals as meal (meal.id)}
+								<DropdownMenu.Item onclick={() => params.set('meal-id', meal.id)}>
+									{meal.name}
+								</DropdownMenu.Item>
+							{/each}
+							<DropdownMenu.Item onclick={() => params.delete('meal-id')}>
+								{m['foodDiary.noMealFilter']()}
 							</DropdownMenu.Item>
-						{/each}
-						<DropdownMenu.Item onclick={() => params.delete('meal-id')}>
-							{m['foodDiary.noMealFilter']()}
-						</DropdownMenu.Item>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-			</InputGroup.Addon>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				</InputGroup.Addon>
+			{/if}
 		</InputGroup.Root>
 	</Label>
 	<Button
