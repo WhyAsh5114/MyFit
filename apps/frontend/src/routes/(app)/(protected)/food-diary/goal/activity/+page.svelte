@@ -83,14 +83,10 @@
 		{#each options as option (option.type)}
 			<!-- The chosen option opens to hold its own settings. -->
 			<div
-				class="rounded-lg border bg-muted/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5"
+				class="rounded-lg border bg-card has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5"
 			>
 				<Label for="activity-{option.type}" class="flex min-h-11 items-start gap-3 p-3">
-					<RadioGroup.Item
-						value={option.type}
-						id="activity-{option.type}"
-						class="mt-0.5 not-data-checked:bg-card"
-					/>
+					<RadioGroup.Item value={option.type} id="activity-{option.type}" class="mt-0.5" />
 					<span class="flex flex-col gap-1">
 						{ACTIVITY_LABELS[option.type]()}
 						<span class="text-xs font-normal text-muted-foreground">{option.description()}</span>

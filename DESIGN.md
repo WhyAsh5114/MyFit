@@ -101,6 +101,8 @@ Every interactive element has a **hit area of at least 44×44px**. The drawn siz
 
 The static app shell applies the saved theme before first paint and follows the system if no preference is set. ModeWatcher handles changes after startup. The browser's theme color, which fills the status bar of the installed web app, matches `--background` in the theme on screen. When that token changes, update the hex values in `app.html`, `account-root.svelte` and `static/manifest.json`.
 
+The page is a step darker than what sits on it, in both themes: cards, inputs and outline buttons are `--card` in light mode, on a `0.97` page. Keep that step visible. `--muted`, `--secondary` and `--accent` are a step darker again, so a gray button shows on the page and on a card.
+
 All colors come from the tokens in `apps/frontend/src/routes/layout.css`. Don't introduce literal colors in components.
 
 The landing page has one primary action. Open app leads directly to login. On wide screens, center the headline and action vertically in the hero, independently of the navigation. Group the MyFit logo and name with the headline. The copy and gauge segments appear once on entry. Each example fades in once, about a quarter of the way into the viewport (up to 220px). The text and chat slide up. The breakfast controls stay in place so a tap lands where it started. Keyboard focus reveals it immediately. Skip these entrances for reduced motion. Keep the photo bright in light mode. Shade the area behind the gauge so its labels stay readable in both themes.
@@ -114,7 +116,7 @@ The landing page uses two examples in a continuous two-column grid that extends 
 
 ### Panels and selection
 
-- A boxed area inside a card or a form (a slider readout, a note, an option card) is `rounded-lg border bg-muted/50`. Don't use `bg-secondary` for it: `--secondary` is navy in dark mode and clashes with the neutral card.
+- A boxed area inside a card or a form (a slider readout, a note) is `rounded-lg border bg-muted/50`. An option to choose is `bg-card`, like a card, because it is tapped. Don't use `bg-secondary` for it: `--secondary` is navy in dark mode and clashes with the neutral card.
 - Blue marks only what is on or chosen. A checked option card gets `border-primary bg-primary/5`. A badge inside an option card is `outline`; one that needs emphasis adds `border-primary/45 text-primary` instead of a solid blue fill.
 
 ### Identity colors (what a thing is)
@@ -189,6 +191,7 @@ Re-adding or reinstalling a component with the CLI overwrites these edits, so re
 - **`dialog-content` and `sheet-content`:** a `closeLabel` prop for the close button, defaulting to `m['common.close']()`.
 - **Safe-area insets:** `sheet-content`, `drawer-content` and desktop `sidebar` pad every screen edge they touch with `env(safe-area-inset-*, 0px)`, and `sheet-content` offsets its close button by the top and right insets on edges that meet the screen. Mobile `sidebar` drops `p-0` so `sheet-content`'s safe-area padding applies without duplicating it on `Sidebar.Header` or `Sidebar.Footer`.
 - **`sidebar/context.svelte.ts`:** `openMobile` is a `HistoryOverlay`, so Back closes the phone sidebar.
+- **Light fill:** `input`, `input-group`, `textarea`, `select-trigger`, `radio-group-item`, `input-otp-slot`, `questionnaire-choice`, `questionnaire-input` and the outline `button` have `bg-card`. The generated versions show the page through, which reads as disabled on our gray page.
 - **`slider`:** `aria-label` goes on the thumb, which is the element with the slider role. Give a slider `class="h-11"` for its hit area.
 - **`empty-media`:** the icon tile is `rounded-xl`.
 - **Toast buttons:** `layout.css` gives sonner's action buttons the same hit area.

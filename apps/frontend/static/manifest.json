@@ -7,7 +7,7 @@
 	"scope": "/",
 	"display": "standalone",
 	"background_color": "#ffffff",
-	"theme_color": "#fcfcfc",
+	"theme_color": "#f5f5f5",
 	"categories": ["health", "fitness", "food"],
 	"icons": [
 		{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

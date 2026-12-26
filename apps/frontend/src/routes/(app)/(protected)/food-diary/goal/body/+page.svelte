@@ -162,7 +162,7 @@
 					{#snippet children({ props })}
 						<Form.Label
 							for="gender-male"
-							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
+							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input bg-card px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
 						>
 							<RadioGroup.Item
 								value="Male"
@@ -178,7 +178,7 @@
 					{#snippet children({ props })}
 						<Form.Label
 							for="gender-female"
-							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
+							class="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-input bg-card px-4 py-3 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10 has-data-[state=checked]:text-primary dark:bg-input/30 dark:has-data-[state=checked]:bg-primary/10"
 						>
 							<RadioGroup.Item
 								value="Female"

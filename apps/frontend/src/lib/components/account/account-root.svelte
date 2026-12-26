@@ -26,7 +26,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 
 	/** `--background` in each theme as hex, for the browser's theme color. `app.html` repeats them. */
-	const THEME_COLORS = { light: '#fcfcfc', dark: '#0a0a0a' };
+	const THEME_COLORS = { light: '#f5f5f5', dark: '#0a0a0a' };
 
 	const session = authClient.useSession();
 	// Derived so an effect that reads them reruns only when they change. Reading `$session` itself

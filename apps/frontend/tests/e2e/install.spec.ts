@@ -39,7 +39,7 @@ test('the status bar color follows the theme chosen in the app, not the device',
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/login');
 	const color = page.locator('meta[name="theme-color"]').first();
-	await expect(color).toHaveAttribute('content', '#fcfcfc');
+	await expect(color).toHaveAttribute('content', '#f5f5f5');
 
 	await page.evaluate(() => localStorage.setItem('mode-watcher-mode', 'dark'));
 	await page.reload();
