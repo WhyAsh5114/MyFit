@@ -107,3 +107,11 @@ test('the diary shows an amount in the unit it was logged in', async ({ page }) 
 	await page.locator('button[type=submit]').click();
 	await expect(entry).toContainText('1.5 • 1 slice');
 });
+
+test('a food entry that no longer exists offers to add one by hand', async ({ page }) => {
+	await signUp(page);
+	await page.goto(`/food-diary/${today()}/edit-food/${crypto.randomUUID()}`);
+	await page.getByRole('link', { name: 'Add manually' }).click();
+
+	await expect(page).toHaveURL(new RegExp(`${today()}/add-food/manual$`));
+});
