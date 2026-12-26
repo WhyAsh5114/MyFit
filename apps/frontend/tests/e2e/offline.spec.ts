@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ serviceWorkers: 'allow' });
+
 test('the app loads offline once the service worker has cached it', async ({ page, context }) => {
 	await page.goto('/login');
 	await page.evaluate(() => navigator.serviceWorker.ready);

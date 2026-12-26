@@ -21,8 +21,11 @@ export async function init() {
 	startNative();
 
 	// The native apps bundle their files, so only the web build needs the worker to work offline.
+	// The app starts without waiting for it: a browser that blocks site data refuses to register one.
 	if (!dev && 'serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
-		await registerServiceWorker();
+		registerServiceWorker().catch((error) =>
+			console.warn('Could not register the service worker', error)
+		);
 	}
 }
 

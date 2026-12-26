@@ -23,7 +23,16 @@ export default defineConfig({
 	expect: { timeout: 15_000 },
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? 'list' : 'html',
-	use: { baseURL: WEB, locale: 'en-US', timezoneId: TIMEZONE, trace: 'retain-on-failure' },
+	use: {
+		baseURL: WEB,
+		locale: 'en-US',
+		timezoneId: TIMEZONE,
+		trace: 'retain-on-failure',
+		// Every test starts with an empty cache, so each one would download the whole app for the
+		// service worker. The tests about offline use and updates allow it. It also means the rest
+		// check that the app runs in a browser that refuses to register one.
+		serviceWorkers: 'block'
+	},
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 	webServer: [
 		{
