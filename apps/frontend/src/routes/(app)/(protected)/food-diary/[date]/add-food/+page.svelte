@@ -18,6 +18,7 @@
 	import FoodSearchResults from '#lib/components/food/food-search-results.svelte';
 	import FoodRow from '#lib/components/food/food-row.svelte';
 	import { databaseFoodDetail } from '#lib/components/food/food-detail.js';
+	import SectionHeading from './components/section-heading.svelte';
 	import YourFoods from './components/your-foods.svelte';
 	import RecipeRows from '#lib/components/food/recipe-rows.svelte';
 	import { goto } from '$app/navigation';
@@ -107,15 +108,6 @@
 	});
 </script>
 
-<!-- Every heading in the list is a 44px row like this one, whose link needs that height to tap. -->
-{#snippet recipesHeading(href: string, label: string, Icon: typeof PlusIcon)}
-	<div class="flex items-center justify-between">
-		<h2 class="text-sm font-medium text-muted-foreground">{m['foodDiary.recipesTitle']()}</h2>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the callers -->
-		<Button variant="ghost" size="sm" class="h-11" {href}>{label}<Icon /></Button>
-	</div>
-{/snippet}
-
 <div class="grid grid-cols-2 gap-2">
 	<Label class="col-span-2 flex flex-col items-start">
 		{m['foodDiary.searchForFoods']()}
@@ -167,7 +159,10 @@
 
 <ScrollArea type="scroll" class="min-h-0 grow basis-0" viewportClass="*:flex *:flex-col *:gap-2">
 	{#if recipes.length > 0}
-		{@render recipesHeading(recipesHref(), m['foodDiary.recipes.all'](), ChevronRightIcon)}
+		<SectionHeading
+			title={m['foodDiary.recipesTitle']()}
+			link={{ label: m['foodDiary.recipes.all'](), href: recipesHref(), icon: ChevronRightIcon }}
+		/>
 		<RecipeRows
 			{recipes}
 			mealTimes={data.history.mealTimes}
@@ -179,7 +174,10 @@
 	{/if}
 	{#if yourFoods.length > 0}
 		{#if typed.length === 0 && data.recipes.length === 0}
-			{@render recipesHeading(recipesHref('/new'), m['foodDiary.recipes.create'](), PlusIcon)}
+			<SectionHeading
+				title={m['foodDiary.recipesTitle']()}
+				link={{ label: m['foodDiary.recipes.create'](), href: recipesHref('/new'), icon: PlusIcon }}
+			/>
 			<Item.Root variant="outline" class="flex-nowrap border-dashed text-muted-foreground">
 				<SaladIcon class="size-4 shrink-0" />
 				{m['foodDiary.recipesDescription']()}
@@ -209,9 +207,7 @@
 	{#if typed.length > 0 && urlSearch.length > 0}
 		{@const compact = yourFoods.length + recipes.length > 0}
 		{#if compact}
-			<h2 class="flex h-11 items-center text-sm font-medium text-muted-foreground">
-				{m['foodDiary.foodDatabase']()}
-			</h2>
+			<SectionHeading title={m['foodDiary.foodDatabase']()} />
 		{/if}
 		<FoodSearchResults search={urlSearch} {compact}>
 			{#snippet row(food)}

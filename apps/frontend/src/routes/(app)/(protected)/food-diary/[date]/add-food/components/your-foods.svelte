@@ -14,6 +14,7 @@
 	import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 	import FoodRow from '#lib/components/food/food-row.svelte';
 	import type { PageData } from '../$types';
+	import SectionHeading from './section-heading.svelte';
 
 	type History = PageData['history'];
 	type HistoryFood = History['foods'][number];
@@ -77,9 +78,7 @@
 	}
 </script>
 
-<h2 class="flex h-11 items-center text-sm font-medium text-muted-foreground">
-	{m['foodDiary.yourFoods']()}
-</h2>
+<SectionHeading title={m['foodDiary.yourFoods']()} />
 {#each foods as food (food.key)}
 	<FoodRow
 		name={food.latest.productName}
