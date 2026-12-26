@@ -13,7 +13,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-	StorageHashBase<'5989cbf9fdeafef36e5cb62d7edb69eaf08cf8924db9991ad93bad2242ff7263'>;
+	StorageHashBase<'904af239baca4317d19a1c34fa71d57d14302ae90f7e2039259353bc48fc9a28'>;
 export type ExecutionHash =
 	ExecutionHashBase<'a78dbf318e2b17d15ecf497e8ff3418ada272134e169ebe71ebaa4c5295b8ba2'>;
 export type ProfileHash =
@@ -106,7 +106,7 @@ export type FieldOutputTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['idb/int32@1']['output'];
-			readonly bodyFatPercentage: CodecTypes['idb/double@1']['output'];
+			readonly bodyFatPercentage: CodecTypes['idb/double@1']['output'] | null;
 			readonly bodyweight: CodecTypes['idb/double@1']['output'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['idb/date@1']['output'];
@@ -282,7 +282,7 @@ export type FieldInputTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['idb/int32@1']['input'];
-			readonly bodyFatPercentage: CodecTypes['idb/double@1']['input'];
+			readonly bodyFatPercentage: CodecTypes['idb/double@1']['input'] | null;
 			readonly bodyweight: CodecTypes['idb/double@1']['input'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['idb/date@1']['input'];
@@ -471,7 +471,7 @@ export namespace Models {
 	};
 	export type unbound_MacroMetrics = {
 		age: CodecTypes['idb/int32@1']['output'];
-		bodyFatPercentage: CodecTypes['idb/double@1']['output'];
+		bodyFatPercentage: CodecTypes['idb/double@1']['output'] | null;
 		bodyweight: CodecTypes['idb/double@1']['output'];
 		bodyweightUnit: 'kg' | 'lb';
 		effectiveFrom: CodecTypes['idb/date@1']['output'];
@@ -985,7 +985,7 @@ type ContractBase = Omit<
 							readonly type: { readonly codecId: 'idb/int32@1'; readonly kind: 'scalar' };
 						};
 						readonly bodyFatPercentage: {
-							readonly nullable: false;
+							readonly nullable: true;
 							readonly type: { readonly codecId: 'idb/double@1'; readonly kind: 'scalar' };
 						};
 						readonly bodyweight: {
@@ -1883,7 +1883,7 @@ type ContractBase = Omit<
 								readonly type: { readonly kind: 'scalar'; readonly codecId: 'idb/int32@1' };
 							};
 							readonly bodyFatPercentage: {
-								readonly nullable: false;
+								readonly nullable: true;
 								readonly type: { readonly kind: 'scalar'; readonly codecId: 'idb/double@1' };
 							};
 							readonly bodyweight: {

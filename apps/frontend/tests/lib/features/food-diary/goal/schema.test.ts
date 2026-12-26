@@ -20,14 +20,19 @@ describe('body metrics', () => {
 		expect(bodySchema.parse(body)).toEqual(body);
 	});
 
-	it.each(['bodyweight', 'height', 'gender', 'age', 'bodyFatPercentage'])(
-		'ask for %s while it is empty',
-		(field) => {
-			expect(errorsOf(bodySchema.safeParse({ ...body, [field]: '' }))).toEqual([
-				[field, 'Required']
-			]);
-		}
-	);
+	it.each(['bodyweight', 'height', 'gender', 'age'])('ask for %s while it is empty', (field) => {
+		expect(errorsOf(bodySchema.safeParse({ ...body, [field]: '' }))).toEqual([[field, 'Required']]);
+	});
+
+	it('can leave body fat empty', () => {
+		expect(bodySchema.parse({ ...body, bodyFatPercentage: null })).toEqual({
+			...body,
+			bodyFatPercentage: null
+		});
+		expect(
+			bodySchema.parse({ ...body, bodyFatPercentage: undefined }).bodyFatPercentage
+		).toBeNull();
+	});
 });
 
 describe('activity', () => {

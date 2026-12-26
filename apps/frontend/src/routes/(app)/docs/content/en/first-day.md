@@ -7,7 +7,7 @@ summary: Set a calorie goal, log a breakfast and see how the two fit together.
 
 1. Log in with your email and the 6-digit code MyFit sends you. If it asks for your name, enter it.
 2. Open {{diary}} from the menu and tap {{setGoal}}.
-3. Fill in every field, then tap {{save}}. Your best guess for body fat is fine; you can change it later.
+3. Fill in your details, then tap {{save}}. You can leave body fat empty.
 4. Your goal opens. Tap {{backToDiary}}.
 
 The gauge now shows how many calories you have left today.

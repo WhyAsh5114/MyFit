@@ -7,9 +7,9 @@ Open {{diary}} and tap {{setGoal}} under the gauge. If you already have a goal, 
 
 ## Enter your metrics
 
-Open {{body}}, fill in every field and tap {{save}}. {{setGoal}} opens it for you the first time. This alone gives you a calorie goal that keeps your weight steady.
+Open {{body}}, fill in your details and tap {{save}}. {{setGoal}} opens it for you the first time. This alone gives you a calorie goal that keeps your weight steady.
 
-Body fat doesn't change your goal at the moment, so a rough guess is fine.
+Body fat is optional. It doesn't change your goal.
 
 ## Choose how activity counts
 

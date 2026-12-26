@@ -140,7 +140,7 @@ model MacroMetrics {
   bodyweightUnit    WeightUnit
   height            Float
   heightUnit        HeightUnit
-  bodyFatPercentage Float
+  bodyFatPercentage Float?
   age               Int
   gender            Gender
 

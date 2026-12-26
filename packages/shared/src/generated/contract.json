@@ -805,7 +805,7 @@
 								}
 							},
 							"bodyFatPercentage": {
-								"nullable": false,
+								"nullable": true,
 								"type": {
 									"codecId": "idb/double@1",
 									"kind": "scalar"
@@ -1648,7 +1648,7 @@
 				"id": "__unbound__"
 			}
 		},
-		"storageHash": "5989cbf9fdeafef36e5cb62d7edb69eaf08cf8924db9991ad93bad2242ff7263",
+		"storageHash": "904af239baca4317d19a1c34fa71d57d14302ae90f7e2039259353bc48fc9a28",
 		"stores": {
 			"activityEntry": {
 				"indexes": {
@@ -2272,7 +2272,7 @@
 							}
 						},
 						"bodyFatPercentage": {
-							"nullable": false,
+							"nullable": true,
 							"type": {
 								"codecId": "idb/double@1",
 								"kind": "scalar"

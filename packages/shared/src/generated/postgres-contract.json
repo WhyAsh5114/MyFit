@@ -1292,7 +1292,7 @@
 								}
 							},
 							"bodyFatPercentage": {
-								"nullable": false,
+								"nullable": true,
 								"type": {
 									"codecId": "pg/float8@1",
 									"kind": "scalar"
@@ -3727,7 +3727,7 @@
 								"bodyFatPercentage": {
 									"codecId": "pg/float8@1",
 									"dataType": "pg/float8",
-									"nullable": false
+									"nullable": true
 								},
 								"bodyweight": {
 									"codecId": "pg/float8@1",
@@ -4925,7 +4925,7 @@
 				"kind": "postgres-schema"
 			}
 		},
-		"storageHash": "4844acffaaca9081956fb7e71acfc61ec7f59811b94ec8c26695b0d848f9a69c"
+		"storageHash": "33152a575f38a966470561698b216306a19227acd0cdd03679a80d085a9ed103"
 	},
 	"execution": {
 		"executionHash": "c9fb90183ece9e7ea953d974041915d68e4cf5bbc98b22d8571a04999d82014d",

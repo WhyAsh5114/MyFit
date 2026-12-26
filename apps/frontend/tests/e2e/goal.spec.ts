@@ -17,14 +17,13 @@ test('a new user sets a goal from the diary, and nothing is chosen for them', as
 	const pending = page.getByText('Fill in Body to see your goal');
 
 	await page.getByRole('button', { name: 'Save' }).click();
-	// Weight, height, age, body fat and gender.
-	await expect(required).toHaveCount(5);
+	// Weight, height, age and gender. Body fat is optional.
+	await expect(required).toHaveCount(4);
 	await expect(page.getByLabel('Bodyweight')).toBeFocused();
 
 	await page.getByLabel('Bodyweight').fill('70.5');
 	await page.getByLabel('Height').fill('175.5');
 	await page.getByLabel('Age').fill('30');
-	await page.getByLabel('Body fat').fill('22.5');
 	await expect(pending).toBeVisible();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(required).toHaveCount(1);

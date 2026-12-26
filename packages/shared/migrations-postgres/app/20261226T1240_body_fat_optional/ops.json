@@ -1,0 +1,36 @@
+[
+	{
+		"id": "alterNullability.dropNotNull.MacroMetrics.bodyFatPercentage",
+		"label": "Drop NOT NULL on \"MacroMetrics\".\"bodyFatPercentage\"",
+		"operationClass": "widening",
+		"target": {
+			"id": "postgres",
+			"details": {
+				"schema": "public",
+				"objectType": "column",
+				"name": "bodyFatPercentage",
+				"table": "MacroMetrics"
+			}
+		},
+		"precheck": [
+			{
+				"description": "ensure column \"bodyFatPercentage\" exists",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+				"params": ["public", "MacroMetrics", "bodyFatPercentage"]
+			}
+		],
+		"execute": [
+			{
+				"description": "drop NOT NULL on \"bodyFatPercentage\"",
+				"sql": "ALTER TABLE \"public\".\"MacroMetrics\" ALTER COLUMN \"bodyFatPercentage\" DROP NOT NULL"
+			}
+		],
+		"postcheck": [
+			{
+				"description": "verify column \"bodyFatPercentage\" is nullable",
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+				"params": ["public", "MacroMetrics", "bodyFatPercentage", "YES"]
+			}
+		]
+	}
+]

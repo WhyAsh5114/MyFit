@@ -25,11 +25,13 @@ export const bodySchema = z.object({
 		.number({ error: required })
 		.min(0, { error: () => m['validation.nonNegative']() })
 		.default(EMPTY_NUMBER),
+	/** Optional: no calculation uses it. */
 	bodyFatPercentage: z
-		.number({ error: required })
+		.number()
 		.min(0, { error: () => m['validation.nonNegative']() })
 		.max(100, { error: () => m['validation.percentMax']() })
-		.default(EMPTY_NUMBER)
+		.nullable()
+		.default(null)
 });
 
 export const activitySchema = z

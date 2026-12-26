@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-	StorageHashBase<'4844acffaaca9081956fb7e71acfc61ec7f59811b94ec8c26695b0d848f9a69c'>;
+	StorageHashBase<'33152a575f38a966470561698b216306a19227acd0cdd03679a80d085a9ed103'>;
 export type ExecutionHash =
 	ExecutionHashBase<'c9fb90183ece9e7ea953d974041915d68e4cf5bbc98b22d8571a04999d82014d'>;
 export type ProfileHash =
@@ -340,7 +340,7 @@ export type FieldOutputTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['pg/int4@1']['output'];
-			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['output'];
+			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['output'] | null;
 			readonly bodyweight: CodecTypes['pg/float8@1']['output'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['pg/timestamptz-date@1']['output'];
@@ -604,7 +604,7 @@ export type FieldInputTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['pg/int4@1']['input'];
-			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['input'];
+			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['input'] | null;
 			readonly bodyweight: CodecTypes['pg/float8@1']['input'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['pg/timestamptz-date@1']['input'];
@@ -868,7 +868,7 @@ export type StorageColumnTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['pg/int4@1']['output'];
-			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['output'];
+			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['output'] | null;
 			readonly bodyweight: CodecTypes['pg/float8@1']['output'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['pg/timestamptz-date@1']['output'];
@@ -1132,7 +1132,7 @@ export type StorageColumnInputTypes = {
 		};
 		readonly MacroMetrics: {
 			readonly age: CodecTypes['pg/int4@1']['input'];
-			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['input'];
+			readonly bodyFatPercentage: CodecTypes['pg/float8@1']['input'] | null;
 			readonly bodyweight: CodecTypes['pg/float8@1']['input'];
 			readonly bodyweightUnit: 'kg' | 'lb';
 			readonly effectiveFrom: CodecTypes['pg/timestamptz-date@1']['input'];
@@ -1412,7 +1412,7 @@ export namespace Models {
 	};
 	export type public_MacroMetrics = {
 		age: CodecTypes['pg/int4@1']['output'];
-		bodyFatPercentage: CodecTypes['pg/float8@1']['output'];
+		bodyFatPercentage: CodecTypes['pg/float8@1']['output'] | null;
 		bodyweight: CodecTypes['pg/float8@1']['output'];
 		bodyweightUnit: 'kg' | 'lb';
 		effectiveFrom: CodecTypes['pg/timestamptz-date@1']['output'];
@@ -2423,7 +2423,7 @@ type ContractBase = Omit<
 								readonly bodyFatPercentage: {
 									readonly dataType: 'pg/float8';
 									readonly codecId: 'pg/float8@1';
-									readonly nullable: false;
+									readonly nullable: true;
 									readonly many: false;
 								};
 								readonly bodyweight: {
@@ -4236,7 +4236,7 @@ type ContractBase = Omit<
 								readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
 							};
 							readonly bodyFatPercentage: {
-								readonly nullable: false;
+								readonly nullable: true;
 								readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
 							};
 							readonly bodyweight: {

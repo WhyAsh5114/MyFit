@@ -57,6 +57,12 @@ describe('saveGoal', () => {
 		expect(await saved()).toEqual(goal);
 	});
 
+	it('saves a body without body fat', async () => {
+		const body = { ...goal.body, bodyFatPercentage: null };
+		await save({ body });
+		expect((await saved()).body).toEqual(body);
+	});
+
 	it('fills in the other parts with their defaults the first time', async () => {
 		await save({ body: goal.body });
 		expect(await counts()).toEqual([1, 1, 1]);
