@@ -76,6 +76,8 @@ test('an amount that is cleared again is asked for, not saved', async ({ page })
 
 	await expect(page.getByText('Required', { exact: true })).toBeVisible();
 	await expect(page).toHaveURL(/add-food\/manual$/);
+	// The form puts the rejected values back, then focuses the first error. Typing before that is lost.
+	await expect(quantity).toBeFocused();
 
 	// The same holds when a saved entry is edited. Typed key by key: "1." is not a number yet.
 	await quantity.pressSequentially('1.5');

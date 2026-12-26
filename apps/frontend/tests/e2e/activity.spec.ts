@@ -31,11 +31,14 @@ test('an activity is logged on the open day, edited, deleted and put back', asyn
 	expect(await kcalOf(page, 'After')).toBe(now);
 	await page.getByRole('button', { name: 'Log activity' }).click();
 	await expect(page.getByText('Required')).toHaveCount(2);
+	// The form puts the rejected values back, then focuses the first error. Typing before that is lost.
+	await expect(page.getByLabel('Name')).toBeFocused();
 
 	await page.getByLabel('Name').fill('Morning run');
 	await page.getByLabel('Calories burned').fill('320.5');
 	await page.getByRole('button', { name: 'Log activity' }).click();
 	await expect(page.getByText('Must be a whole number')).toBeVisible();
+	await expect(page.getByLabel('Calories burned')).toBeFocused();
 	await page.getByLabel('Calories burned').fill('320');
 	await expect.poll(() => kcalOf(page, 'After')).toBe(now + 320);
 	expect(await kcalOf(page, 'Now')).toBe(now);
