@@ -1,14 +1,16 @@
+import { toast } from 'svelte-sonner';
+import { m } from '#lib/paraglide/messages.js';
+
 type Options<Variables, Data> = {
 	mutationFn: (variables: Variables) => Promise<Data>;
 	/** Awaited before the mutation settles, so a returned reload finishes before the caller continues. */
 	onSuccess?: (data: Data, variables: Variables) => unknown;
-	onError?: (error: unknown, variables: Variables) => void;
 };
 
 /**
- * A write with the state a button needs: `isPending` while any call is in flight. `mutateAsync`
- * rejects after `onError` has reported the failure, so callers can stay on their form; `mutate`
- * leaves the failure to `onError`. A call is never retried.
+ * A write with the state a button needs: `isPending` while any call is in flight. A failure shows an
+ * error toast and is logged here, so no caller reports it again. `mutateAsync` then rejects, so
+ * callers can stay on their form; `mutate` doesn't. A call is never retried.
  */
 export function useMutation<Variables, Data>(options: Options<Variables, Data>) {
 	let pending = $state(0);
@@ -20,7 +22,8 @@ export function useMutation<Variables, Data>(options: Options<Variables, Data>) 
 			await options.onSuccess?.(data, variables);
 			return data;
 		} catch (error) {
-			options.onError?.(error, variables);
+			toast.error(m['unknownErrorOccurred']());
+			console.error('A write failed:', error);
 			throw error;
 		} finally {
 			pending--;

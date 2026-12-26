@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import type { MealsFormSchema } from '../schema.js';
 import { mealKeys } from '../keys.js';
@@ -15,9 +13,5 @@ export const useSaveMeals = () =>
 			await db.transaction(['meal'], (tx) => saveMeals(tx, userId, meals));
 			return { userId };
 		},
-		onSuccess: ({ userId }) => invalidateKeys(mealKeys.byUser(userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to save meals:', error);
-		}
+		onSuccess: ({ userId }) => invalidateKeys(mealKeys.byUser(userId))
 	});

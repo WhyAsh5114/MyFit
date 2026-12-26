@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { activityEntryKeys } from '../keys.js';
 
@@ -18,9 +16,5 @@ export const useDeleteActivityEntries = () =>
 				.where((entry) => entry.id.in(ids))
 				.deleteAll();
 		},
-		onSuccess: (_deleted, { userId }) => invalidateKeys(activityEntryKeys.byUser(userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to delete activity entries:', error);
-		}
+		onSuccess: (_deleted, { userId }) => invalidateKeys(activityEntryKeys.byUser(userId))
 	});

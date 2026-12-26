@@ -3,7 +3,6 @@ import { getDb } from '#lib/clients/idb-client.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { m } from '#lib/paraglide/messages.js';
-import { toast } from 'svelte-sonner';
 import { chatKeys } from '../keys.js';
 import { chatTitle, storedParts } from '../model.js';
 
@@ -73,10 +72,5 @@ export const useSaveChat = () =>
 		},
 
 		// Reloads the history list. The open chat isn't rebuilt from its reloaded data.
-		onSuccess: ({ userId, changed }) => changed && invalidateKeys(chatKeys.byUser(userId)),
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to save chat:', error);
-		}
+		onSuccess: ({ userId, changed }) => changed && invalidateKeys(chatKeys.byUser(userId))
 	});

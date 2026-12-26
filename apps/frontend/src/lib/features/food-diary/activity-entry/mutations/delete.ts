@@ -23,10 +23,5 @@ export const useDeleteActivityEntry = () =>
 				return invalidateKeys(activityEntryKeys.byUser(userId));
 			}
 			return invalidateKeys(activityEntryKeys.byDate(userId, localDay(entry.performedAt)));
-		},
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to delete activity entry:', error);
 		}
 	});

@@ -1,8 +1,6 @@
 import { getDb } from '#lib/clients/idb-client.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { useMutation } from '#lib/data/mutation.svelte.js';
-import { m } from '#lib/paraglide/messages.js';
-import { toast } from 'svelte-sonner';
 import { chatKeys } from '../keys.js';
 import type { useDeleteChat } from './delete.js';
 
@@ -19,9 +17,5 @@ export const useCreateChat = () =>
 			});
 			return chat;
 		},
-		onSuccess: (chat) => invalidateKeys(chatKeys.byUser(chat.userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to restore chat:', error);
-		}
+		onSuccess: (chat) => invalidateKeys(chatKeys.byUser(chat.userId))
 	});

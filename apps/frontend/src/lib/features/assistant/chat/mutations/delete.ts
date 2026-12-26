@@ -1,8 +1,6 @@
 import { getDb } from '#lib/clients/idb-client.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { useMutation } from '#lib/data/mutation.svelte.js';
-import { m } from '#lib/paraglide/messages.js';
-import { toast } from 'svelte-sonner';
 import { chatKeys } from '../keys.js';
 
 /**
@@ -25,9 +23,5 @@ export const useDeleteChat = () =>
 		},
 		// The history list, not the chat's own page: that one would show an empty chat while the
 		// caller navigates away.
-		onSuccess: (_deleted, { userId }) => invalidateKeys(chatKeys.byUser(userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to delete chat:', error);
-		}
+		onSuccess: (_deleted, { userId }) => invalidateKeys(chatKeys.byUser(userId))
 	});

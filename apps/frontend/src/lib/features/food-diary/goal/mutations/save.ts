@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { activityPreferencesKeys } from '../../activity-preferences/keys.js';
 import { macroMetricsKeys } from '../../macro-metrics/keys.js';
@@ -24,9 +22,5 @@ export const useSaveGoal = () =>
 				macroMetricsKeys.byUser(userId),
 				activityPreferencesKeys.byUser(userId),
 				macroTargetsKeys.byUser(userId)
-			),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to save goal:', error);
-		}
+			)
 	});

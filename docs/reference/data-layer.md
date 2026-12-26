@@ -73,19 +73,15 @@ export const useCreateFoodEntry = () =>
 			return await orm.foodEntry.create(foodEntryFormSchemaToFoodEntry(data, userId));
 		},
 		// Waits for the pages to reload, so the caller returns to a diary that already has the entry.
-		onSuccess: (data) => invalidateKeys(foodEntryKeys.byUser(data.userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to create food entry:', error);
-		}
+		onSuccess: (data) => invalidateKeys(foodEntryKeys.byUser(data.userId))
 	});
 ```
 
-- `useMutation` gives `isPending`, `mutate` and `mutateAsync`. `mutateAsync` rejects after `onError` has run; `mutate` doesn't.
+- `useMutation` gives `isPending`, `mutate` and `mutateAsync`. `mutateAsync` rejects when the write fails; `mutate` doesn't.
 - **`onSuccess` returns `invalidateKeys(...)`**, so `mutateAsync` resolves once the pages have the new data.
 - **Invalidate `byUser`**, unless a page would flash a stale state. Deleting an entry reloads its day (`byDate`), not `byId`, because the edit page would show "not found" while it navigates away.
 - **A day key is the local day** (`localDay`), never `toISOString()`.
-- **`onError` always shows `m['unknownErrorOccurred']()`** in a toast and calls `console.error` with context.
+- **`useMutation` reports a failure itself**, with an error toast and a `console.error`. Don't report it again in the hook or its caller. A success toast is only for the cases [DESIGN.md](../../DESIGN.md) lists, such as Undo.
 - **Call `invalidateKeys` only from** a mutation's `onSuccess`, from sync (`services/sync/sync-invalidation.ts`, which maps each pulled model to its key prefixes), and from the account root's `publishOwner`, which reruns every `load` that read another account.
 
 ## TanStack Query (remote and device reads)

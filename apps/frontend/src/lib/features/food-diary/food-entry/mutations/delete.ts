@@ -30,10 +30,5 @@ export const useDeleteFoodEntry = () =>
 				return invalidateKeys(foodEntryKeys.byUser(userId));
 			}
 			return invalidateKeys(foodEntryKeys.byDate(userId, localDay(entry.eatenAt)));
-		},
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to delete food entry:', error);
 		}
 	});

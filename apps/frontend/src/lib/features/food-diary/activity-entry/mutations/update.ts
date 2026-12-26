@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import type { ActivityFormSchema } from '../model/schema.js';
 import { activityEntryKeys } from '../keys.js';
@@ -22,10 +20,5 @@ export const useUpdateActivityEntry = () =>
 			return updated;
 		},
 
-		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId)),
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to update activity entry:', error);
-		}
+		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId))
 	});

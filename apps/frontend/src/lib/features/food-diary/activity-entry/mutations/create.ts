@@ -3,8 +3,6 @@ import { getDb } from '#lib/clients/idb-client.js';
 import type { NewRow } from '@myfit/shared/client';
 import { activityEntryKeys } from '../keys.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 
 export const useCreateActivityEntry = () =>
 	useMutation({
@@ -13,10 +11,5 @@ export const useCreateActivityEntry = () =>
 			return await orm.activityEntry.create(data);
 		},
 
-		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId)),
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to create activity entry:', error);
-		}
+		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId))
 	});

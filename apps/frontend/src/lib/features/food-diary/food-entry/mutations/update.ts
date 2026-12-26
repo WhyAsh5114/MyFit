@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import type { FoodEntryFormSchema } from '#lib/features/food-diary/food-entry/model/schema.js';
 import { foodEntryFormSchemaToFoodEntry } from '#lib/features/food-diary/food-entry/model/mapper.js';
@@ -24,10 +22,5 @@ export const useUpdateFoodEntry = () =>
 			return updated;
 		},
 
-		onSuccess: (data) => invalidateKeys(foodEntryKeys.byUser(data.userId)),
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to update food entry:', error);
-		}
+		onSuccess: (data) => invalidateKeys(foodEntryKeys.byUser(data.userId))
 	});

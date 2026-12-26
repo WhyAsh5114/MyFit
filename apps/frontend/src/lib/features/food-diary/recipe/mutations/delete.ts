@@ -1,7 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { foodEntryKeys } from '../../food-entry/keys.js';
 import { recipeKeys } from '../keys.js';
@@ -22,9 +20,5 @@ export const useDeleteRecipe = () =>
 		// The lists, not the recipe's own page: that one would show "not found" while the caller
 		// navigates away. The entries reload too, since the ranking of recipes reads them.
 		onSuccess: (_deleted, { userId }) =>
-			invalidateKeys(recipeKeys.list(userId), foodEntryKeys.byUser(userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to delete recipe:', error);
-		}
+			invalidateKeys(recipeKeys.list(userId), foodEntryKeys.byUser(userId))
 	});

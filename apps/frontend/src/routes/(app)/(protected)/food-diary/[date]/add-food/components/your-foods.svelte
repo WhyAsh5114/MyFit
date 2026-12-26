@@ -71,7 +71,7 @@
 			markRecentChange(created.id);
 			await goto(resolve(`food-diary/${date}`));
 		} catch {
-			// The mutation's onError has already told the user.
+			// The mutation has already told the user.
 		} finally {
 			loggingKey = null;
 		}

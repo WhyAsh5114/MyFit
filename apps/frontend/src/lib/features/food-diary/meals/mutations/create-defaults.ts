@@ -1,6 +1,5 @@
 import { useMutation } from '#lib/data/mutation.svelte.js';
 import { getDb } from '#lib/clients/idb-client.js';
-import { toast } from 'svelte-sonner';
 import { m } from '#lib/paraglide/messages.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
 import { mealKeys } from '../keys.js';
@@ -30,9 +29,5 @@ export const useCreateDefaultMeals = () =>
 			});
 			return { userId };
 		},
-		onSuccess: ({ userId }) => invalidateKeys(mealKeys.byUser(userId)),
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to create the default meals:', error);
-		}
+		onSuccess: ({ userId }) => invalidateKeys(mealKeys.byUser(userId))
 	});

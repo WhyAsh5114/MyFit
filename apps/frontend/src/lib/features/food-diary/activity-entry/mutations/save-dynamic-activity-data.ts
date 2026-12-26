@@ -4,8 +4,6 @@ import type { CalendarDate } from '@internationalized/date';
 import type { NewRow } from '@myfit/shared/client';
 import { activityEntryKeys } from '../keys.js';
 import { invalidateKeys } from '#lib/data/dependencies.js';
-import { toast } from 'svelte-sonner';
-import { m } from '#lib/paraglide/messages.js';
 import { generatedActivityId } from '#lib/domain/nutrition/generated-activity.js';
 
 export const useSaveDynamicActivityData = () =>
@@ -25,10 +23,5 @@ export const useSaveDynamicActivityData = () =>
 			});
 		},
 
-		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId)),
-
-		onError: (error) => {
-			toast.error(m['unknownErrorOccurred']());
-			console.error('Failed to create activity entry:', error);
-		}
+		onSuccess: (data) => invalidateKeys(activityEntryKeys.byUser(data.userId))
 	});
