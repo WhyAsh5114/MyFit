@@ -117,6 +117,8 @@ test('analytics follow a person by id and never see their food, words, photos or
 	const identifiedBefore = named(events, '$identify').length;
 	await page.goto('/dashboard');
 	await expect.poll(() => named(events, '$identify').length).toBeGreaterThan(identifiedBefore);
+	// The recorder holds a replay back until someone uses the page.
+	await page.getByRole('button', { name: 'Menu' }).click();
 	await expect.poll(() => named(events, '$snapshot').length).toBeGreaterThan(replaysBefore);
 
 	// The journey belongs to the account…

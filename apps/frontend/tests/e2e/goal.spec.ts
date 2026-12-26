@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signUp } from './support/auth.js';
+import { blockApi, signUp } from './support/auth.js';
 import { countRows, fillBody, GOAL, part, savePart, setGoal } from './support/goal.js';
 
 const DIARY = /food-diary\/\d{4}-\d\d-\d\d$/;
@@ -195,7 +195,8 @@ test('a pace faster than advised shows why, and never stops the user', async ({ 
 });
 
 test('the weight change moves by 0.1 kg, and an older 0.25 kg goal is kept until changed', async ({
-	page
+	page,
+	context
 }) => {
 	await signUp(page);
 	await setGoal(page);
@@ -211,6 +212,8 @@ test('the weight change moves by 0.1 kg, and an older 0.25 kg goal is kept until
 	await savePart(page);
 
 	// Goals used to be set in steps of 0.25 kg, which the form can no longer make.
+	// The edit isn't queued to sync, so a sync would bring the server's goal back.
+	await blockApi(context);
 	await page.evaluate(
 		() =>
 			new Promise<void>((resolve, reject) => {
@@ -253,6 +256,9 @@ test('macro targets that miss 100% say so, and thirds of 100% are saved', async 
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(error).toBeVisible();
 
+	// The error shows as the field loses focus, before Save is done. Save then puts its values back
+	// over anything typed meanwhile, so start again from the saved goal.
+	await page.reload();
 	await page.locator('input[name=proteinG]').fill('33.3');
 	await page.locator('input[name=carbsG]').fill('33.4');
 	await page.locator('input[name=fatG]').fill('33.3');
