@@ -8,12 +8,13 @@
 	const stats = $derived(goalStats(goal));
 </script>
 
-<!-- The steps come on top, by an amount nobody knows yet. -->
 {#if stats}
-	<span class="tabular-nums">
-		{formatNumber(stats.calorieGoal)}{goal.activity.adjustmentType === 'Dynamic' ? '+' : ''}
+	<span class="tabular-nums">{formatNumber(stats.calorieGoal)}</span>
+	<span class="text-base font-normal text-muted-foreground">
+		kcal
+		<!-- The steps come on top, by an amount nobody knows yet. -->
+		{#if goal.activity.adjustmentType === 'Dynamic'}{m['foodDiary.goal.plusSteps']()}{/if}
 	</span>
-	<span class="text-base font-normal text-muted-foreground">kcal</span>
 {:else}
 	{m['foodDiary.goal.pending']()}
 {/if}

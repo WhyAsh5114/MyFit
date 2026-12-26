@@ -44,7 +44,7 @@
 			detail: ACTIVITY_LABELS[goal.activity.adjustmentType](),
 			value:
 				goal.activity.adjustmentType === 'Dynamic'
-					? m['foodDiary.goal.varies']()
+					? m['foodDiary.goal.plusSteps']()
 					: formatSignedKcal(goal.activity.staticCalories ?? 0)
 		},
 		{

@@ -495,9 +495,14 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await settle(page);
 	await shot('goal', 'Goal', 'Goal', 'Each part opens its own page');
 	await go('/food-diary/goal/activity');
-	await page.getByRole('radio', { name: 'From my phone' }).click();
+	await page.getByRole('radio', { name: 'Steps from my phone' }).click();
 	await settle(page);
-	await shot('goal-activity-phone', 'Goal', 'Activity, From my phone', 'No Health in the browser');
+	await shot(
+		'goal-activity-phone',
+		'Goal',
+		'Activity, Steps from my phone',
+		'No Health in the browser'
+	);
 	await page.getByRole('radio', { name: 'A fixed amount' }).click();
 	await settle(page);
 	await shot('goal-activity', 'Goal', 'Activity, A fixed amount', 'The chosen option opens');

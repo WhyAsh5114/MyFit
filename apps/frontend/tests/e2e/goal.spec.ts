@@ -133,10 +133,13 @@ test('tapping Save twice saves the goal once', async ({ page }) => {
 	expect(await countRows(page, 'macroMetrics')).toBe(1);
 });
 
-test("steps can't be chosen without Health", async ({ page }) => {
+test("steps show what they would add, and can't be chosen without Health", async ({ page }) => {
 	await signUp(page);
+	await setGoal(page);
 	await page.goto(`${GOAL}/activity`);
-	await page.getByRole('radio', { name: 'From my phone' }).click();
+	await page.getByRole('radio', { name: 'Steps from my phone' }).click();
+	await expect(page.getByText('10,000 steps would add about 350 kcal for you.')).toBeVisible();
+	await expect(page.getByTestId('goal-result')).toContainText(/1,854\s*kcal\s*\+ your steps/);
 	await expect(page.getByText('Health data is not available on this device.')).toBeVisible();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('To use this, allow MyFit')).toBeVisible();

@@ -5,6 +5,8 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import type { ComponentProps } from 'svelte';
 	import { MinusIcon, PlusIcon } from '@lucide/svelte';
+	import { calculateActivityCalories } from '#lib/domain/nutrition/activity-calories.js';
+	import { formatNumber } from '#lib/format.js';
 	import { ACTIVITY_LABELS } from '#lib/features/food-diary/goal/labels.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import HealthAccess from './components/health-access.svelte';
@@ -51,6 +53,14 @@
 		{ type: 'Static', description: m['foodDiary.activityGoal.staticDescription'] },
 		{ type: 'Dynamic', description: m['foodDiary.activityGoal.dynamicDescription'] }
 	] as const;
+
+	const EXAMPLE_STEPS = 10_000;
+	/** What the example steps add for this body, to the nearest 10. Null until the body is filled in. */
+	const exampleKcal = $derived(
+		data.goal.body &&
+			Math.round(calculateActivityCalories({ ...data.goal.body, stepCount: EXAMPLE_STEPS }) / 10) *
+				10
+	);
 
 	const kcal = $derived($formData.staticCalories ?? 0);
 
@@ -138,7 +148,12 @@
 				{:else if option.type === 'Dynamic' && $formData.adjustmentType === 'Dynamic'}
 					<div class="flex flex-col gap-2 px-3 pb-3">
 						<p class="mb-0! text-xs text-muted-foreground">
-							{m['foodDiary.activityGoal.dynamicNote']()}
+							{exampleKcal === null
+								? m['foodDiary.activityGoal.dynamicNote']()
+								: m['foodDiary.activityGoal.dynamicExample']({
+										steps: formatNumber(EXAMPLE_STEPS),
+										kcal: formatNumber(exampleKcal)
+									})}
 						</p>
 						<HealthAccess bind:status={healthStatus} />
 						{#if $errors.adjustmentType}
