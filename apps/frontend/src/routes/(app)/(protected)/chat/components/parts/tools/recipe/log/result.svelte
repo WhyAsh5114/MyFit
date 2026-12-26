@@ -41,17 +41,19 @@
 		</Card.Action>
 	</Card.Header>
 	{#if output.totals}
-		<FoodCard
-			food={{
-				productName: output.recipeName ?? '',
-				brands: null,
-				energyKcal_100g: output.totals.kcal,
-				carbohydratesG_100g: output.totals.carbsG,
-				fatG_100g: output.totals.fatG,
-				proteinsG_100g: output.totals.proteinG
-			}}
-			quantityG={100}
-		/>
+		<Card.Content>
+			<FoodCard
+				food={{
+					productName: output.recipeName ?? '',
+					brands: null,
+					energyKcal_100g: output.totals.kcal,
+					carbohydratesG_100g: output.totals.carbsG,
+					fatG_100g: output.totals.fatG,
+					proteinsG_100g: output.totals.proteinG
+				}}
+				quantityG={100}
+			/>
+		</Card.Content>
 	{/if}
 	{#if output.foods.length > 0}
 		<Card.Content>

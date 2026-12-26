@@ -1,5 +1,4 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
 	import {
 		ChevronDownIcon,
 		ClockIcon,
@@ -19,6 +18,7 @@
 		foodEntryFormSchema,
 		type FoodEntryFormSchema
 	} from '#lib/features/food-diary/food-entry/model/schema.js';
+	import FormHeader from '#lib/components/form-header.svelte';
 	import ModifyNutritionalInfoSheet from './modify-nutritional-info-sheet.svelte';
 	import { toast } from 'svelte-sonner';
 	import { m } from '#lib/paraglide/messages.js';
@@ -96,159 +96,158 @@
 	}
 </script>
 
-<form use:enhance id={formId} class="contents">
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>{$formData.productName || m['foodDiary.noName']()}</Card.Title>
-			<Card.Description>{$formData.brands ?? m['foodDiary.noBrand']()}</Card.Description>
-			<Card.Action>
-				<ModifyNutritionalInfoSheet {form} />
-			</Card.Action>
-		</Card.Header>
-		<FoodCard food={$formData} quantityG={$formData.quantityG} />
-		<Card.Content class="grid grid-cols-2 gap-2">
-			{#if allowProductEdit}
-				<Form.Field {form} name="productName">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>
-								<FolderPenIcon class="size-4" />
-								{m['foodDiary.entryProductName']()}
-							</Form.Label>
-							<InputGroup.Root>
-								<InputGroup.Input {...props} type="text" bind:value={$formData.productName} />
-							</InputGroup.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-				<Form.Field {form} name="brands">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>
-								<HexagonIcon class="size-4" />
-								{m['foodDiary.entryBrands']()}
-							</Form.Label>
-							<InputGroup.Root>
-								<InputGroup.Input {...props} type="text" bind:value={$formData.brands} />
-							</InputGroup.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			{/if}
-			<Form.Field {form} name="quantityG" class="col-span-full">
+<form use:enhance id={formId} class="flex grow flex-col gap-6">
+	<FormHeader
+		title={$formData.productName || m['foodDiary.noName']()}
+		description={$formData.brands ?? m['foodDiary.noBrand']()}
+	>
+		{#snippet action()}
+			<ModifyNutritionalInfoSheet {form} />
+		{/snippet}
+	</FormHeader>
+	<FoodCard food={$formData} quantityG={$formData.quantityG} />
+	<div class="grid grid-cols-2 gap-2">
+		{#if allowProductEdit}
+			<Form.Field {form} name="productName">
 				<Form.Control>
 					{#snippet children({ props })}
 						<Form.Label>
-							<WeightTildeIcon class="size-4" />
-							{m['foodDiary.entryQuantity']()}
+							<FolderPenIcon class="size-4" />
+							{m['foodDiary.entryProductName']()}
 						</Form.Label>
 						<InputGroup.Root>
-							<InputGroup.Input
-								{...props}
-								type="number"
-								inputmode="decimal"
-								step={0.01}
-								value={displayQuantityG}
-								oninput={handleQuantityGChange}
-							/>
-							<InputGroup.Addon align="inline-end">
-								{#if oneServingG !== null}
-									<!-- Like the unit pickers in the metrics form. -->
-									<DropdownMenu.Root>
-										<DropdownMenu.Trigger>
-											{#snippet child({ props })}
-												<InputGroup.Button
-													{...props}
-													variant="ghost"
-													aria-label={m['foodDiary.metrics.unit']()}
-												>
-													{unitLabel(unit)}
-													<ChevronDownIcon />
-												</InputGroup.Button>
-											{/snippet}
-										</DropdownMenu.Trigger>
-										<DropdownMenu.Content align="end">
-											<DropdownMenu.Item onclick={() => ($formData.preferredUnit = 'g')}>
-												{unitLabel('g')}
-											</DropdownMenu.Item>
-											<DropdownMenu.Item onclick={() => ($formData.preferredUnit = 'serving')}>
-												{unitLabel('serving')}
-											</DropdownMenu.Item>
-										</DropdownMenu.Content>
-									</DropdownMenu.Root>
-								{:else}
-									{unitLabel('g')}
-								{/if}
-							</InputGroup.Addon>
+							<InputGroup.Input {...props} type="text" bind:value={$formData.productName} />
 						</InputGroup.Root>
 					{/snippet}
 				</Form.Control>
-				{#if oneServingG !== null}
-					<Form.Description>
-						{#if unit === 'g'}
-							{@const servings = round($formData.quantityG / oneServingG)}
-							{servings === 1
-								? m['foodDiary.aboutOneServing']()
-								: m['foodDiary.aboutServings']({ count: servings })}
-							<br />
-						{/if}
-						<p class={cn({ 'text-xs': unit === 'g' })}>
-							{m['foodDiary.oneServing']({
-								size: $formData.servingSize || `${formatAmount(oneServingG)} g`
-							})}
-						</p>
-					</Form.Description>
-				{/if}
 				<Form.FieldErrors />
 			</Form.Field>
-			<Form.Field {form} name="eatenAt" class="col-span-full">
+			<Form.Field {form} name="brands">
 				<Form.Control>
 					{#snippet children({ props })}
 						<Form.Label>
-							<ClockIcon class="size-4" />
-							{m['foodDiary.entryEatenAt']()}
+							<HexagonIcon class="size-4" />
+							{m['foodDiary.entryBrands']()}
 						</Form.Label>
-						<Input {...props} type="datetime-local" bind:value={$eatenAt} />
+						<InputGroup.Root>
+							<InputGroup.Input {...props} type="text" bind:value={$formData.brands} />
+						</InputGroup.Root>
 					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
 			</Form.Field>
-			<Form.Field {form} name="mealId" class="col-span-full">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>
-							<GroupIcon class="size-4" />
-							{m['foodDiary.entryMeal']()}
-						</Form.Label>
-						<Select.Root
-							type="single"
-							value={$formData.mealId ?? undefined}
-							onValueChange={(value) => ($formData.mealId = value === '' ? null : value)}
-							allowDeselect
+		{/if}
+		<Form.Field {form} name="quantityG" class="col-span-full">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>
+						<WeightTildeIcon class="size-4" />
+						{m['foodDiary.entryQuantity']()}
+					</Form.Label>
+					<InputGroup.Root>
+						<InputGroup.Input
 							{...props}
-						>
-							<Select.Trigger class="w-full">
-								{meals.find((meal) => meal.id === $formData.mealId)?.name ??
-									m['foodDiary.noMealFilter']()}
-							</Select.Trigger>
-							<Select.Content>
-								<Select.Group>
-									{#each meals as meal (meal.id)}
-										<Select.Item value={meal.id} label={meal.name}>
-											{meal.name}
-										</Select.Item>
-									{/each}
-								</Select.Group>
-							</Select.Content>
-						</Select.Root>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-		</Card.Content>
-	</Card.Root>
+							type="number"
+							inputmode="decimal"
+							step={0.01}
+							value={displayQuantityG}
+							oninput={handleQuantityGChange}
+						/>
+						<InputGroup.Addon align="inline-end">
+							{#if oneServingG !== null}
+								<!-- Like the unit pickers in the metrics form. -->
+								<DropdownMenu.Root>
+									<DropdownMenu.Trigger>
+										{#snippet child({ props })}
+											<InputGroup.Button
+												{...props}
+												variant="ghost"
+												aria-label={m['foodDiary.metrics.unit']()}
+											>
+												{unitLabel(unit)}
+												<ChevronDownIcon />
+											</InputGroup.Button>
+										{/snippet}
+									</DropdownMenu.Trigger>
+									<DropdownMenu.Content align="end">
+										<DropdownMenu.Item onclick={() => ($formData.preferredUnit = 'g')}>
+											{unitLabel('g')}
+										</DropdownMenu.Item>
+										<DropdownMenu.Item onclick={() => ($formData.preferredUnit = 'serving')}>
+											{unitLabel('serving')}
+										</DropdownMenu.Item>
+									</DropdownMenu.Content>
+								</DropdownMenu.Root>
+							{:else}
+								{unitLabel('g')}
+							{/if}
+						</InputGroup.Addon>
+					</InputGroup.Root>
+				{/snippet}
+			</Form.Control>
+			{#if oneServingG !== null}
+				<Form.Description>
+					{#if unit === 'g'}
+						{@const servings = round($formData.quantityG / oneServingG)}
+						{servings === 1
+							? m['foodDiary.aboutOneServing']()
+							: m['foodDiary.aboutServings']({ count: servings })}
+						<br />
+					{/if}
+					<p class={cn({ 'text-xs': unit === 'g' })}>
+						{m['foodDiary.oneServing']({
+							size: $formData.servingSize || `${formatAmount(oneServingG)} g`
+						})}
+					</p>
+				</Form.Description>
+			{/if}
+			<Form.FieldErrors />
+		</Form.Field>
+		<Form.Field {form} name="eatenAt" class="col-span-full">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>
+						<ClockIcon class="size-4" />
+						{m['foodDiary.entryEatenAt']()}
+					</Form.Label>
+					<Input {...props} type="datetime-local" bind:value={$eatenAt} />
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+		<Form.Field {form} name="mealId" class="col-span-full">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>
+						<GroupIcon class="size-4" />
+						{m['foodDiary.entryMeal']()}
+					</Form.Label>
+					<Select.Root
+						type="single"
+						value={$formData.mealId ?? undefined}
+						onValueChange={(value) => ($formData.mealId = value === '' ? null : value)}
+						allowDeselect
+						{...props}
+					>
+						<Select.Trigger class="w-full">
+							{meals.find((meal) => meal.id === $formData.mealId)?.name ??
+								m['foodDiary.noMealFilter']()}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Group>
+								{#each meals as meal (meal.id)}
+									<Select.Item value={meal.id} label={meal.name}>
+										{meal.name}
+									</Select.Item>
+								{/each}
+							</Select.Group>
+						</Select.Content>
+					</Select.Root>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
 
 	{@render submit({ form })}
 </form>

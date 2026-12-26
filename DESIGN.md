@@ -107,9 +107,14 @@ The landing page has one primary action. Open app leads directly to login. On wi
 
 The landing page uses two examples in a continuous two-column grid that extends the hero's center divider on wide screens and stacks on phones, followed by a short closing band with the same Open app action, then the steps to install the web app on iPhone and Android, just before the footer. The installed app and the store apps hide those steps. Visitors can try adding foods to a sample breakfast without changing their diary. The chat example uses a screenshot of the app asking about preparation and portion size before showing an estimate. Capture both themes in each language when the chat changes.
 
-### Panels and selection inside a card
+### Forms and cards
 
-- A boxed area inside a card (a slider readout, a note, an option card) is `rounded-lg border bg-muted/50`. Don't use `bg-secondary` for it: `--secondary` is navy in dark mode and clashes with the neutral card.
+- **A form sits directly on the page, never in a card** (decided 2026-12-26). `FormHeader` gives it a title, a line of description and an optional icon or action; its fields follow, and its Save button sits at the bottom. A card is for something the user reads, taps or moves: a goal part, a food, a meal, a chat proposal.
+- Exceptions: settings that apply at once (theme, language) and account setup.
+
+### Panels and selection
+
+- A boxed area inside a card or a form (a slider readout, a note, an option card) is `rounded-lg border bg-muted/50`. Don't use `bg-secondary` for it: `--secondary` is navy in dark mode and clashes with the neutral card.
 - Blue marks only what is on or chosen. A checked option card gets `border-primary bg-primary/5`. A badge inside an option card is `outline`; one that needs emphasis adds `border-primary/45 text-primary` instead of a solid blue fill.
 
 ### Identity colors (what a thing is)

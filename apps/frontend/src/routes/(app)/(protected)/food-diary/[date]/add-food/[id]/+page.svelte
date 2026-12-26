@@ -54,7 +54,7 @@
 		</Empty.Content>
 	</Empty.Root>
 {:else if nutritionDataById.data === undefined}
-	<Skeleton class="h-115 w-full" />
+	<Skeleton class="h-108 w-full" />
 	<Skeleton class="mt-auto h-9 w-full" />
 {:else if nutritionDataById.data === null}
 	<Empty.Root>

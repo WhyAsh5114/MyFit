@@ -6,7 +6,6 @@
 	import { toast } from 'svelte-sonner';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import { dayBalance } from '#lib/domain/nutrition/day-balance.js';
@@ -16,6 +15,7 @@
 	} from '#lib/features/food-diary/activity-entry/model/schema.js';
 	import { formatDate } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import FormHeader from '#lib/components/form-header.svelte';
 	import DayBalanceBars from './day-balance-bars.svelte';
 
 	type Props = {
@@ -76,72 +76,66 @@
 	};
 </script>
 
-<form use:enhance id={formId} class="contents">
-	<Card.Root>
-		<Card.Header>
-			<Card.Title class="wrap-anywhere">
-				{$formData.name.trim() || m['foodDiary.newActivity']()}
-			</Card.Title>
-			<Card.Description>{formatDate(day.toDate(getLocalTimeZone()), 'short')}</Card.Description>
-		</Card.Header>
-		<Card.Content class="flex flex-col gap-4">
-			<!-- Without a calorie goal there is nothing to compare with. -->
-			{#if before && after}
-				<DayBalanceBars
-					{before}
-					{after}
-					beforeLabel={initialData
-						? m['foodDiary.balance.without']()
-						: m['foodDiary.balance.now']()}
-				/>
+<form use:enhance id={formId} class="flex grow flex-col gap-6">
+	<FormHeader
+		title={$formData.name.trim() || m['foodDiary.newActivity']()}
+		description={formatDate(day.toDate(getLocalTimeZone()), 'short')}
+	/>
+	<div class="flex flex-col gap-4">
+		<!-- Without a calorie goal there is nothing to compare with. -->
+		{#if before && after}
+			<DayBalanceBars
+				{before}
+				{after}
+				beforeLabel={initialData ? m['foodDiary.balance.without']() : m['foodDiary.balance.now']()}
+			/>
+		{/if}
+		<Form.Field {form} name="name">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>
+						<ActivityIcon class="size-4" />
+						{m['foodDiary.activityName']()}
+					</Form.Label>
+					<InputGroup.Root>
+						<InputGroup.Input
+							{...props}
+							type="text"
+							autocomplete="off"
+							bind:value={$formData.name}
+							{@attach focusWhenNew}
+						/>
+					</InputGroup.Root>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+		<Form.Field {form} name="calories">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>
+						<FlameIcon class="size-4" />
+						{m['foodDiary.activityCalories']()}
+					</Form.Label>
+					<!-- With a whole step, the browser would cover our message with its own, in its language. -->
+					<InputGroup.Root>
+						<InputGroup.Input
+							{...props}
+							type="number"
+							inputmode="numeric"
+							step="any"
+							bind:value={$formData.calories}
+						/>
+						<InputGroup.Addon align="inline-end">kcal</InputGroup.Addon>
+					</InputGroup.Root>
+				{/snippet}
+			</Form.Control>
+			{#if activityPreferences?.adjustmentType === 'Dynamic'}
+				<Form.Description>{m['foodDiary.activityStepsCounted']()}</Form.Description>
 			{/if}
-			<Form.Field {form} name="name">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>
-							<ActivityIcon class="size-4" />
-							{m['foodDiary.activityName']()}
-						</Form.Label>
-						<InputGroup.Root>
-							<InputGroup.Input
-								{...props}
-								type="text"
-								autocomplete="off"
-								bind:value={$formData.name}
-								{@attach focusWhenNew}
-							/>
-						</InputGroup.Root>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-			<Form.Field {form} name="calories">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>
-							<FlameIcon class="size-4" />
-							{m['foodDiary.activityCalories']()}
-						</Form.Label>
-						<!-- With a whole step, the browser would cover our message with its own, in its language. -->
-						<InputGroup.Root>
-							<InputGroup.Input
-								{...props}
-								type="number"
-								inputmode="numeric"
-								step="any"
-								bind:value={$formData.calories}
-							/>
-							<InputGroup.Addon align="inline-end">kcal</InputGroup.Addon>
-						</InputGroup.Root>
-					{/snippet}
-				</Form.Control>
-				{#if activityPreferences?.adjustmentType === 'Dynamic'}
-					<Form.Description>{m['foodDiary.activityStepsCounted']()}</Form.Description>
-				{/if}
-				<Form.FieldErrors />
-			</Form.Field>
-		</Card.Content>
-	</Card.Root>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
 
 	{@render submit()}
 </form>

@@ -119,17 +119,19 @@
 				</Card.Action>
 			{/if}
 		</Card.Header>
-		<FoodCard
-			food={{
-				productName: part.input.name,
-				brands: null,
-				energyKcal_100g: part.input.energyKcal_100g,
-				carbohydratesG_100g: part.input.carbohydratesG_100g,
-				fatG_100g: part.input.fatG_100g,
-				proteinsG_100g: part.input.proteinsG_100g
-			}}
-			quantityG={part.input.quantityG}
-		/>
+		<Card.Content>
+			<FoodCard
+				food={{
+					productName: part.input.name,
+					brands: null,
+					energyKcal_100g: part.input.energyKcal_100g,
+					carbohydratesG_100g: part.input.carbohydratesG_100g,
+					fatG_100g: part.input.fatG_100g,
+					proteinsG_100g: part.input.proteinsG_100g
+				}}
+				quantityG={part.input.quantityG}
+			/>
+		</Card.Content>
 		{#if part.state === 'input-available' && !skipped}
 			{#if meals.length > 0}
 				<Card.Content>

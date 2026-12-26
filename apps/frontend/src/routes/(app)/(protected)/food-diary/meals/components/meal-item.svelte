@@ -27,7 +27,7 @@
 	}: Props = $props();
 </script>
 
-<Item.Root class={cn('bg-card p-2', className)}>
+<Item.Root variant="outline" class={cn('bg-card p-2', className)}>
 	<Item.Actions>
 		<div {@attach gripAttachment} class="tap relative">
 			<Button

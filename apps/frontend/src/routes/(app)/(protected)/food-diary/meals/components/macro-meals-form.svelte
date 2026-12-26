@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Row } from '@myfit/shared/client';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { DragDropProvider, DragOverlay } from '@dnd-kit/svelte';
 	import { move } from '@dnd-kit/helpers';
@@ -11,6 +10,7 @@
 	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import FormHeader from '#lib/components/form-header.svelte';
 	import MealSortableItem from './meal-sortable-item.svelte';
 	import MealItem from './meal-item.svelte';
 
@@ -66,47 +66,39 @@
 	}
 </script>
 
-<form use:enhance class="contents">
+<form use:enhance class="flex grow flex-col gap-6">
 	<DragDropProvider {onDragStart} {onDragOver} {onDragEnd}>
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{m['foodDiary.mealsTitle']()}</Card.Title>
-				<Card.Description>{m['foodDiary.mealsDescription']()}</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				{#if sortableMeals.length === 0}
-					<Empty.Root class="border border-dashed">
-						<Empty.Header>
-							<Empty.Media variant="icon">
-								<UtensilsIcon />
-							</Empty.Media>
-							<Empty.Title>{m['foodDiary.noMeals']()}</Empty.Title>
-							<Empty.Description>{m['foodDiary.noMealsDescription']()}</Empty.Description>
-						</Empty.Header>
-						<Empty.Content>
-							<Button type="button" onclick={addMeal}>
-								<PlusIcon />
-								{m['foodDiary.addMeal']()}
-							</Button>
-						</Empty.Content>
-					</Empty.Root>
-				{:else}
-					<div class="flex flex-col gap-2 rounded-lg border p-2">
-						{#each sortableMeals as meal, index (meal.id)}
-							<MealSortableItem {form} id={meal.id} {index} onDelete={() => deleteMeal(index)} />
-						{/each}
-					</div>
-				{/if}
-			</Card.Content>
-			{#if sortableMeals.length > 0}
-				<Card.Footer>
-					<Button type="button" class="w-full" variant="secondary" onclick={addMeal}>
-						{m['foodDiary.addAnotherMeal']()}
+		<FormHeader
+			title={m['foodDiary.mealsTitle']()}
+			description={m['foodDiary.mealsDescription']()}
+		/>
+		{#if sortableMeals.length === 0}
+			<Empty.Root class="border border-dashed">
+				<Empty.Header>
+					<Empty.Media variant="icon">
+						<UtensilsIcon />
+					</Empty.Media>
+					<Empty.Title>{m['foodDiary.noMeals']()}</Empty.Title>
+					<Empty.Description>{m['foodDiary.noMealsDescription']()}</Empty.Description>
+				</Empty.Header>
+				<Empty.Content>
+					<Button type="button" onclick={addMeal}>
 						<PlusIcon />
+						{m['foodDiary.addMeal']()}
 					</Button>
-				</Card.Footer>
-			{/if}
-		</Card.Root>
+				</Empty.Content>
+			</Empty.Root>
+		{:else}
+			<div class="flex flex-col gap-2">
+				{#each sortableMeals as meal, index (meal.id)}
+					<MealSortableItem {form} id={meal.id} {index} onDelete={() => deleteMeal(index)} />
+				{/each}
+				<Button type="button" class="mt-2 w-full" variant="secondary" onclick={addMeal}>
+					{m['foodDiary.addAnotherMeal']()}
+					<PlusIcon />
+				</Button>
+			</div>
+		{/if}
 
 		<DragOverlay>
 			{#snippet children(source)}

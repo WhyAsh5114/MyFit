@@ -8,6 +8,7 @@
 	import { SaveIcon } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
+	import FormHeader from '#lib/components/form-header.svelte';
 	import GoalKcal from './goal-kcal.svelte';
 	import { GOAL_PARTS, type GoalPart } from './goal-parts.js';
 	import MacroSplit from './macro-split.svelte';
@@ -27,13 +28,11 @@
 </script>
 
 <form use:enhance id="goal-{part}-form" class="flex grow flex-col gap-6" novalidate>
-	<div class="flex items-center gap-3">
-		<PartIcon {part} />
-		<div class="flex min-w-0 flex-col gap-0.5">
-			<h1 class="text-lg font-semibold">{GOAL_PARTS[part].title()}</h1>
-			<p class="text-sm text-muted-foreground">{GOAL_PARTS[part].description()}</p>
-		</div>
-	</div>
+	<FormHeader title={GOAL_PARTS[part].title()} description={GOAL_PARTS[part].description()}>
+		{#snippet media()}
+			<PartIcon {part} />
+		{/snippet}
+	</FormHeader>
 
 	{@render children()}
 

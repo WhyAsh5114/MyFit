@@ -92,10 +92,12 @@
 					</Card.Action>
 				{/if}
 			</Card.Header>
-			<FoodCard
-				food={{ ...mix, productName: recipe.name, brands: null }}
-				quantityG={mix.quantityG}
-			/>
+			<Card.Content>
+				<FoodCard
+					food={{ ...mix, productName: recipe.name, brands: null }}
+					quantityG={mix.quantityG}
+				/>
+			</Card.Content>
 			<Card.Content class="flex flex-col gap-2.5">
 				<Item.Group class="border-t pt-2">
 					{#each recipe.ingredients as ingredient (ingredient.id)}

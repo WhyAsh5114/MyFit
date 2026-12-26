@@ -137,7 +137,12 @@
 			</Card.Action>
 		{/if}
 	</Card.Header>
-	<FoodCard food={{ ...mix, productName: recipe.name, brands: null }} quantityG={scaledQuantityG} />
+	<Card.Content>
+		<FoodCard
+			food={{ ...mix, productName: recipe.name, brands: null }}
+			quantityG={scaledQuantityG}
+		/>
+	</Card.Content>
 	<Card.Content class="flex flex-col gap-2">
 		<Table.Root class="text-xs">
 			<Table.Body>

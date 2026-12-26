@@ -1,5 +1,4 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
@@ -91,34 +90,28 @@
 	}
 </script>
 
-<form use:enhance id={formId} class="contents">
-	<Card.Root>
-		<Card.Content>
-			<Form.Field {form} name="name">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m['foodDiary.recipes.name']()}</Form.Label>
-						<Input
-							{...props}
-							type="text"
-							placeholder={m['foodDiary.recipes.namePlaceholder']()}
-							bind:value={$formData.name}
-						/>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-		</Card.Content>
-		{#if ingredients.length > 0}
-			<FoodCard
-				food={{ ...mix, productName: $formData.name, brands: null }}
-				quantityG={mix.quantityG}
-			/>
-		{/if}
-		<Card.Content>
-			<AddFoodsSheet {history} {ingredients} onadd={add} onremove={remove} />
-		</Card.Content>
-	</Card.Root>
+<form use:enhance id={formId} class="flex grow flex-col gap-6">
+	<Form.Field {form} name="name">
+		<Form.Control>
+			{#snippet children({ props })}
+				<Form.Label>{m['foodDiary.recipes.name']()}</Form.Label>
+				<Input
+					{...props}
+					type="text"
+					placeholder={m['foodDiary.recipes.namePlaceholder']()}
+					bind:value={$formData.name}
+				/>
+			{/snippet}
+		</Form.Control>
+		<Form.FieldErrors />
+	</Form.Field>
+	{#if ingredients.length > 0}
+		<FoodCard
+			food={{ ...mix, productName: $formData.name, brands: null }}
+			quantityG={mix.quantityG}
+		/>
+	{/if}
+	<AddFoodsSheet {history} {ingredients} onadd={add} onremove={remove} />
 
 	<section class="flex flex-col gap-2">
 		<h2 class="flex items-baseline justify-between text-sm font-medium">
