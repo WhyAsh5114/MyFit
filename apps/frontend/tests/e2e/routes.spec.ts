@@ -31,9 +31,9 @@ test('every signed-in page opens without an error', async ({ page }) => {
 		`/food-diary/${date}/add-activity`,
 		'/food-diary/goals',
 		'/food-diary/goals/activity',
-		'/food-diary/goals/meals',
 		'/food-diary/goals/metrics',
 		'/food-diary/goals/targets',
+		'/food-diary/meals',
 		'/privacy-policy',
 		'/terms-of-service'
 	];

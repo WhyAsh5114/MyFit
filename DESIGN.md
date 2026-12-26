@@ -277,7 +277,7 @@ Run `pnpm --filter @myfit/frontend screenshots` to see every screen in light and
 
 Screens that break a rule above and need design work to fix. They are bugs, not examples: don't copy them. Delete an item when its fix lands.
 
-- **A gesture is the only way** (Never): meals reorder only by dragging the handle (`food-diary/goals/meals/components/meal-item.svelte`). Add Move up and Move down to a row menu.
+- **A gesture is the only way** (Never): meals reorder only by dragging the handle (`food-diary/meals/components/meal-item.svelte`). Add Move up and Move down to a row menu.
 - **Touch targets** were checked at mobile width in a browser, not on a real device. Check the header first.
 
 ## Open questions

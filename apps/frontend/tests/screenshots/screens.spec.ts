@@ -505,8 +505,8 @@ test('capture every screen', async ({ page }, testInfo) => {
 	await page.waitForURL(/goals$/);
 	await go('/food-diary/goals/activity');
 	await shot('activity', 'Goals', 'Activity calories', '/food-diary/goals/activity');
-	await go('/food-diary/goals/meals');
-	await shot('meals', 'Goals', 'Meals', 'Drag the handle to reorder');
+	await go('/food-diary/meals');
+	await shot('meals', 'Food diary', 'Meals', 'Drag the handle to reorder');
 	await go('/food-diary/recipes');
 	await shot('recipes-empty', 'Recipes', 'Recipes, none yet', '/food-diary/recipes');
 	await go(diary);

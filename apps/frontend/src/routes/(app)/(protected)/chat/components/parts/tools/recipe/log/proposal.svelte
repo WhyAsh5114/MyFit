@@ -214,7 +214,7 @@
 					<Button
 						variant="link"
 						class="h-11 px-0"
-						href={resolve('/(app)/(protected)/food-diary/goals/meals')}
+						href={resolve('/(app)/(protected)/food-diary/meals')}
 					>
 						{m['chat.setUpMeals']()}
 					</Button>

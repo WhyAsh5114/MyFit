@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { markRecentChange } from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import MacroMealsForm from './components/macro-meals-form.svelte';
 	import { useSaveMeals } from '#lib/features/food-diary/meals/mutations/save.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -17,8 +16,7 @@
 
 	async function handleSubmit(form: MealsFormSchema) {
 		await saveMeals.mutateAsync({ meals: form.meals, userId: data.ownerId });
-		markRecentChange('meals');
-		await goto(resolve('food-diary/goals'));
+		await goto(resolve(`food-diary/${data.date}`));
 	}
 </script>
 
