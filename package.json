@@ -12,9 +12,11 @@
 		"agents:sync": "node scripts/sync-agent-files.mjs",
 		"agents:check": "node scripts/sync-agent-files.mjs --check",
 		"lint": "pnpm agents:check && oxfmt --check && turbo run lint",
+		"lint:types": "LINT_TYPES=1 eslint 'apps/frontend/src/**/*.svelte' 'apps/frontend/src/**/*.svelte.ts'",
 		"format": "oxfmt",
 		"check": "turbo run check",
 		"test": "turbo run test",
+		"verify": "pnpm lint && turbo run check @myfit/frontend#test",
 		"prepare": "husky"
 	},
 	"devDependencies": {

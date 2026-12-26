@@ -2,6 +2,19 @@
 
 Which test to write is in [Testing](../reference/testing.md). This page is how to run each suite.
 
+## Everything fast
+
+```bash
+pnpm verify
+```
+
+It checks formatting (oxfmt), then runs ESLint, the type checks and the frontend unit tests at the same time. Turbo skips each part whose files haven't changed since it last passed. The `source` task in `turbo.json` runs nothing: it makes a cached test result also depend on the code of the packages the frontend imports.
+
+Two choices keep it fast. Don't undo them by accident:
+
+- **ESLint runs without type information.** With it, ESLint rebuilds the TypeScript program for every component and takes about a minute. Two Svelte rules are off for that reason: `svelte/no-unused-props` and `svelte/no-navigation-without-resolve`. CI runs them with `pnpm lint:types`; run it yourself when you change props or links and want the answer sooner.
+- **Icons are imported one file at a time** (`@lucide/svelte/icons/plus`). The package's index loads all of its icons into every test that reaches it. ESLint enforces this.
+
 ## Unit tests
 
 ```bash

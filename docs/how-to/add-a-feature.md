@@ -15,6 +15,6 @@ How to add a new kind of user data, from schema to screen. The folder layout is 
 8. **Add the route** under `routes/(app)/(protected)/`. Its `+page.ts` takes `ownerId` from `await parent()` and calls the readers. Components only that route uses go in `components/` beside it.
 9. **Build the UI** following [`DESIGN.md`](../../DESIGN.md) and the steps in `apps/frontend/AGENTS.md`. Add every string to `messages/en.json` and `messages/hi.json`.
 10. **Test it** at the layers [Testing](../reference/testing.md) names for each part, and add the screen to the screenshot spec.
-11. **Check it**: from the repo root, run `pnpm lint`, `pnpm check` and `pnpm --filter @myfit/frontend test`. Run the API and e2e suites too when the change touches them ([Run the tests](run-tests.md)).
+11. **Check it**: from the repo root, run `pnpm verify`. Run the API and e2e suites too when the change touches them ([Run the tests](run-tests.md)).
 
 You are done when the screen reads its data in a `load`, a save updates every page that shows the data, a sync pull from another device does the same, and the checks pass.

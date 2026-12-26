@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   ci:
-    name: Lint / Check / Test / Build
+    name: Lint / Check / Test
     runs-on: ubuntu-latest
     outputs:
       # The OTA channel of this build: the bundle is published where only apps built for the
@@ -48,25 +48,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Paraglide messages
-        run: pnpm --filter @myfit/frontend exec paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide
+      # Every package, so a change to the API or the shared package is linted and checked here too.
+      - name: Lint, type check and unit tests
+        run: pnpm verify
 
-      # Formats are checked for the whole repository, docs and API included.
-      - name: Format check
-        run: pnpm exec oxfmt --check
-
-      - name: Lint
-        run: pnpm --filter @myfit/frontend run lint
-
-      - name: Type check
-        run: pnpm --filter @myfit/frontend run check
-
-      - name: Test
-        run: pnpm --filter @myfit/frontend run test
-
-      - name: Build
-        if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/v4-turborepo'
-        run: pnpm --filter @myfit/frontend run build
+      # The rules that need type information, which `pnpm verify` leaves out because they are slow.
+      - name: Lint with types
+        run: pnpm lint:types
 
       - name: Build API-backed artifact
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v4-turborepo'

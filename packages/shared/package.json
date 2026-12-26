@@ -36,7 +36,7 @@
 		"migration:postgres:status": "prisma migration status --config prisma.config.postgres.ts",
 		"db:migrate": "prisma db migrate --config prisma.config.postgres.ts",
 		"check": "tsc --noEmit",
-		"lint": "eslint ."
+		"lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ ."
 	},
 	"dependencies": {
 		"@prisma-idb/client-idb": "^0.16.0",

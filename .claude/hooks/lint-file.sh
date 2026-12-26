@@ -11,7 +11,7 @@ case "$file" in "$root"/apps/* | "$root"/packages/*) ;; *) exit 0 ;; esac
 case "$file" in *.ts | *.js | *.svelte) ;; *) exit 0 ;; esac
 
 cd "$root" || exit 0
-if ! output=$(pnpm exec eslint --no-warn-ignored "$file" 2>&1); then
+if ! output=$(node_modules/.bin/eslint --no-warn-ignored "$file" 2>&1); then
 	{
 		echo "ESLint found problems in ${file#"$root"/}. Fix them; each message says what to do instead."
 		echo "$output"

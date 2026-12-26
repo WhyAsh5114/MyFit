@@ -44,10 +44,10 @@ ESLint enforces the mechanical rules (readers and query names, IDB access from r
 Run from the repository root, and report anything that fails:
 
 ```bash
-pnpm lint      # oxfmt + ESLint
-pnpm check     # svelte-check and tsc
-pnpm --filter @myfit/frontend test
+pnpm verify    # format, lint, type check and unit tests
 ```
+
+It takes a few seconds and skips what hasn't changed, so run it once per change rather than its parts (`pnpm lint`, `pnpm check`, `pnpm --filter @myfit/frontend test`).
 
 Run the API, e2e or screenshot suites when your change touches them ([`docs/how-to/run-tests.md`](docs/how-to/run-tests.md)).
 

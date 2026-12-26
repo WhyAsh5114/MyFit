@@ -8,11 +8,9 @@
 	},
 	"scripts": {
 		"dev": "bun --watch run src/index.ts",
-		"build": "bun build src/index.ts --outdir dist --target bun",
-		"start": "bun dist/index.js",
 		"seed:off": "bun run prisma/seed/open-food-facts/main.ts",
 		"check": "tsc --noEmit",
-		"lint": "eslint .",
+		"lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ .",
 		"test": "vitest run",
 		"bench:nutrition-search": "node tests/features/nutrition-data/search-foods.bench.ts"
 	},

@@ -5,26 +5,29 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"outputs": [".svelte-kit/**", "build/**", "dist/**"],
-			"env": [
-				"DATABASE_URL",
-				"BETTER_AUTH_SECRET",
-				"BETTER_AUTH_URL",
-				"RESEND_API_KEY",
-				"TRUSTED_ORIGINS"
-			]
+			"outputs": ["build/**"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**", ".env"],
+			"env": ["PUBLIC_*"]
 		},
 		"check": {
-			"dependsOn": ["^check"]
+			"dependsOn": ["^check"],
+			"env": ["PUBLIC_*"],
+			"inputs": ["$TURBO_DEFAULT$", ".env"]
 		},
 		"test": {
 			"dependsOn": ["^test"],
 			"env": ["TEST_DATABASE_URL"],
 			"cache": false
 		},
-		"lint": {
-			"dependsOn": ["^lint"]
+		"@myfit/frontend#test": {
+			"dependsOn": ["^source"],
+			"env": ["PUBLIC_*"],
+			"inputs": ["$TURBO_DEFAULT$", ".env"]
 		},
+		"source": {
+			"dependsOn": ["^source"]
+		},
+		"lint": {},
 		"dev": {
 			"persistent": true,
 			"cache": false

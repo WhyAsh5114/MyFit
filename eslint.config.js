@@ -10,6 +10,11 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 const frontendGitignorePath = path.resolve(import.meta.dirname, 'apps/frontend/.gitignore');
 const apiGitignorePath = path.resolve(import.meta.dirname, 'apps/api/.gitignore');
 
+// Type information for components makes ESLint about 25 times slower, because it rebuilds the TypeScript
+// program for every `.svelte` file. Only a few Svelte rules use it, so `pnpm lint` and the edit hook
+// go without, and CI runs `lint:types` as well.
+const LINT_TYPES = !!process.env.LINT_TYPES;
+
 // `no-restricted-imports` set by a later config replaces an earlier one for the same file, so each
 // file group below lists every restriction that applies to it.
 const FRONTEND = 'apps/frontend/src';
@@ -160,6 +165,8 @@ export default defineConfig(
 		basePath: 'packages/shared',
 		ignores: ['migrations/**', 'migrations-postgres/**', 'src/generated/**']
 	},
+	// A directive for a rule that only runs with types looks unused without them.
+	{ linterOptions: { reportUnusedDisableDirectives: LINT_TYPES ? 'error' : 'off' } },
 	js.configs.recommended,
 	...ts.configs.recommended,
 	...svelte.configs.recommended,
@@ -210,10 +217,18 @@ export default defineConfig(
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 		languageOptions: {
 			parserOptions: {
-				projectService: true,
+				...(LINT_TYPES && { projectService: true }),
 				extraFileExtensions: ['.svelte'],
 				parser: ts.parser
 			}
-		}
+		},
+		rules: LINT_TYPES
+			? {}
+			: {
+					// Without types it reports nothing.
+					'svelte/no-unused-props': 'off',
+					// Without types it reports links built by a function that calls `resolve()`.
+					'svelte/no-navigation-without-resolve': 'off'
+				}
 	}
 );

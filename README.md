@@ -60,7 +60,9 @@ Run these from the root:
 ```bash
 pnpm dev       # Start all dev servers
 pnpm build     # Build all packages
+pnpm verify    # Format check, lint, type check and unit tests
 pnpm lint      # Check formatting and lint all packages
+pnpm lint:types # The ESLint rules that need type information (slow; CI runs it)
 pnpm format    # Format with oxfmt
 pnpm check     # Type-check all packages
 ```
@@ -129,8 +131,7 @@ Copy `.env.example` to `.env` in each app directory (`apps/api` and `apps/fronte
 # Build all packages
 pnpm build
 
-# API outputs to apps/api/dist/
-# Frontend outputs to apps/frontend/build/
+# Frontend outputs to apps/frontend/build/. The API needs no build: Bun runs its TypeScript.
 ```
 
 ## 🤝 Contributing
@@ -139,7 +140,7 @@ Start with [`docs/`](docs/README.md): how the app is built, where code goes, and
 
 1. Branch from `v4-turborepo`.
 2. Make your change, with its tests and docs.
-3. Run `pnpm lint`, `pnpm check` and `pnpm --filter @myfit/frontend test`.
+3. Run `pnpm verify`.
 4. Push and open a PR.
 
 ## 📚 Tech Stack

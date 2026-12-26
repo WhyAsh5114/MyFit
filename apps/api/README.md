@@ -19,8 +19,6 @@ Copy `.env.example` to `.env` and fill in the values. `DATABASE_URL`, `TRUSTED_O
 
 ```bash
 pnpm dev      # Start dev server with auto-reload
-pnpm build    # Build to dist/
-pnpm start    # Run production build
 ```
 
 ## API Structure
@@ -68,5 +66,4 @@ pnpm --filter @myfit/shared db:migrate     # Apply the on-disk Postgres migratio
 pnpm --filter @myfit/shared schema:sync <name>     # After editing schema.prisma: emit contracts and plan both migrations
 ```
 
-- `pnpm start` - Run compiled app
 - `pnpm lint` - ESLint
