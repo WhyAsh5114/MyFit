@@ -49,4 +49,5 @@ const toolCards: { [K in keyof MyUITools]: Component<CardProps<K>> } = {
 export const cardFor = (part: ToolPart) =>
 	// TypeScript can't tie the card found by a part's name to that part's own type.
 	toolCards[getStaticToolName<MyUITools>(part)] as
-		Component<CardProps<keyof MyUITools>> | undefined;
+		| Component<CardProps<keyof MyUITools>>
+		| undefined;

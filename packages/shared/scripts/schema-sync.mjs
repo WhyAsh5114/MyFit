@@ -51,5 +51,4 @@ const latestPostgresMigration = readdirSync(POSTGRES_MIGRATIONS_DIR, { withFileT
 	.sort()
 	.at(-1);
 pnpm(['run', 'migration:postgres:plan', '--name', name, '--from', latestPostgresMigration]);
-// `.prettierignore` skips these files so `lint` leaves them alone, hence `--ignore-path`.
-pnpm(['exec', 'prettier', '--write', '--ignore-path', '/dev/null', GENERATED_DIR]);
+pnpm(['exec', 'oxfmt', GENERATED_DIR]);

@@ -60,8 +60,8 @@ Run these from the root:
 ```bash
 pnpm dev       # Start all dev servers
 pnpm build     # Build all packages
-pnpm lint      # Lint all packages
-pnpm format    # Format with Prettier
+pnpm lint      # Check formatting and lint all packages
+pnpm format    # Format with oxfmt
 pnpm check     # Type-check all packages
 ```
 
@@ -147,7 +147,7 @@ Start with [`docs/`](docs/README.md): how the app is built, where code goes, and
 - **Frontend** - SvelteKit, Tailwind CSS, Capacitor, Paraglide (i18n)
 - **Backend** - Hono, Better Auth, Prisma 8
 - **Database** - PostgreSQL
-- **Tooling** - TypeScript, Turbo, pnpm, ESLint, Prettier
+- **Tooling** - TypeScript, Turbo, pnpm, ESLint, oxfmt
 
 ## 📖 Learn More
 

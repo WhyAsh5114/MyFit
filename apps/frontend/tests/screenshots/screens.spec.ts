@@ -114,7 +114,8 @@ async function mockChat(page: Page) {
 			.join(' ');
 		// The entry a name picks out of what the app read from the device, so the card names real ids.
 		const read = last.parts.find((part) => part.type === 'tool-readFoodEntries')?.output as
-			{ days: { entries: { id: string; name: string }[] }[] } | undefined;
+			| { days: { entries: { id: string; name: string }[] }[] }
+			| undefined;
 		const idOf = (name: RegExp) =>
 			read?.days.flatMap((day) => day.entries).find((entry) => name.test(entry.name))?.id;
 		const readCall = (id: string) =>

@@ -41,9 +41,9 @@
 							{#if privacy.hideCalories}
 								<span class="text-muted-foreground">{formatNumber(meal.percent * 100)}%</span>
 							{:else}
-								{formatNumber(meal.kcal)}<span class="text-muted-foreground"
-									>{m['foodDiary.kcalUnit']()}</span
-								>
+								{formatNumber(meal.kcal)}<span class="text-muted-foreground">
+									{m['foodDiary.kcalUnit']()}
+								</span>
 							{/if}
 						</span>
 					</div>

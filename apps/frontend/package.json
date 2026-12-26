@@ -10,12 +10,11 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p src/service-worker/tsconfig.json --noEmit",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "prettier --check . && eslint .",
+		"lint": "eslint .",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
 		"screenshots": "node scripts/screenshots/run.mjs",
 		"screenshots:serve": "node scripts/screenshots/serve.mjs",
-		"format": "prettier --write .",
 		"ota:channel": "node --input-type=module -e \"import { otaChannel } from './scripts/ota-channel.js'; console.log(otaChannel())\"",
 		"ota:upload": "bash scripts/ota-upload.sh"
 	},

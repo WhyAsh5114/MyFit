@@ -70,4 +70,3 @@ pnpm --filter @myfit/shared schema:sync <name>     # After editing schema.prisma
 
 - `pnpm start` - Run compiled app
 - `pnpm lint` - ESLint
-- `pnpm format` - Prettier formatting

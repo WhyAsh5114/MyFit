@@ -45,7 +45,7 @@ Two Claude Code behaviors shape how a rule is written (checked on 2.1.325):
 
 `.claude/settings.json` holds the shared setup:
 
-- **After every Edit or Write**, `.claude/hooks/format-file.sh` runs Prettier on the file, and `.claude/hooks/lint-file.sh` runs ESLint on it in the background. Lint errors wake the agent with the report, so it fixes them before moving on. A `.svelte` file takes about 8 seconds to lint (type-aware), which is why that hook runs in the background.
+- **After every Edit or Write**, `.claude/hooks/format-file.sh` runs oxfmt on the file, and `.claude/hooks/lint-file.sh` runs ESLint on it in the background. Lint errors wake the agent with the report, so it fixes them before moving on. A `.svelte` file takes about 8 seconds to lint (type-aware), which is why that hook runs in the background.
 - **`git commit` and `git push` always ask**, even when another settings file allows them.
 - **`MYFIT_LOG_INSTRUCTIONS=1`** makes `.claude/hooks/log-instructions.sh` append each loaded instruction file, and why it loaded, to `.claude/instructions.log`. Use it to check that a rule fires.
 

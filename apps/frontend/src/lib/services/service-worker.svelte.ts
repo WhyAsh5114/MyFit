@@ -15,7 +15,13 @@ const TAKEOVER_MS = 3000;
  * for the user to accept it.
  */
 type UpdateStatus =
-	'unavailable' | 'idle' | 'checking' | 'upToDate' | 'ready' | 'applying' | 'failed';
+	| 'unavailable'
+	| 'idle'
+	| 'checking'
+	| 'upToDate'
+	| 'ready'
+	| 'applying'
+	| 'failed';
 
 export const appUpdate = $state<{ status: UpdateStatus }>({ status: 'unavailable' });
 

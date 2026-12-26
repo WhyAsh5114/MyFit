@@ -11,8 +11,8 @@
 		"build": "turbo run build",
 		"agents:sync": "node scripts/sync-agent-files.mjs",
 		"agents:check": "node scripts/sync-agent-files.mjs --check",
-		"lint": "pnpm agents:check && turbo run lint",
-		"format": "turbo run format",
+		"lint": "pnpm agents:check && oxfmt --check && turbo run lint",
+		"format": "oxfmt",
 		"check": "turbo run check",
 		"test": "turbo run test",
 		"prepare": "husky"
@@ -21,22 +21,19 @@
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^10.0.1",
 		"eslint": "^10.13.0",
-		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.23.1",
 		"globals": "^17.13.0",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.6.0",
-		"prettier": "^3.9.10",
-		"prettier-plugin-svelte": "^4.1.1",
-		"prettier-plugin-tailwindcss": "^0.8.1",
+		"oxfmt": "0.84.0",
 		"turbo": "^2.11.10",
 		"typescript-eslint": "^8.72.1"
 	},
 	"lint-staged": {
 		"*.{ts,js,svelte}": [
-			"prettier --write",
+			"oxfmt --no-error-on-unmatched-pattern",
 			"eslint --fix"
 		],
-		"*.{json,css,md}": "prettier --write"
+		"*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
 	}
 }

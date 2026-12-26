@@ -44,7 +44,7 @@ ESLint enforces the mechanical rules (readers and query names, IDB access from r
 Run from the repository root, and report anything that fails:
 
 ```bash
-pnpm lint      # Prettier + ESLint
+pnpm lint      # oxfmt + ESLint
 pnpm check     # svelte-check and tsc
 pnpm --filter @myfit/frontend test
 ```

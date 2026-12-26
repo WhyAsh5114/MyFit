@@ -4,17 +4,14 @@ on:
   push:
     paths:
       - 'apps/api/**'
-      # The root ESLint config reads the frontend's ignore file, and the root Prettier
-      # config reads the frontend's Tailwind stylesheet.
+      # The root ESLint config reads the frontend's ignore file.
       - 'apps/frontend/.gitignore'
-      - 'apps/frontend/src/routes/layout.css'
       - 'packages/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
       - 'eslint.config.js'
-      - '.prettierrc'
       - '.gitignore'
       - '.github/workflows/api.yml'
 
@@ -62,7 +59,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint & format check
+      - name: Lint
         run: pnpm --filter @myfit/api run lint
 
       - name: Type check

@@ -17,7 +17,7 @@
 				"bradlc.vscode-tailwindcss",
 				"prisma.prisma",
 				"ms-playwright.playwright",
-				"esbenp.prettier-vscode"
+				"oxc.oxc-vscode"
 			],
 			"settings": {
 				"js/ts.preferences.includePackageJsonAutoImports": "on",

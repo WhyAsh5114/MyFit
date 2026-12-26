@@ -31,7 +31,8 @@ export const advisedKgPerWeek = (body: Bodyweight, direction: 'loss' | 'gain') =
 	Math.floor(Math.round(limitKg(body, direction) * 100) / 10) / 10;
 
 export type PaceAdvice =
-	{ kind: 'very-low-goal' | 'low-goal' | 'gallstones' } | { kind: 'fast'; advisedKg: number };
+	| { kind: 'very-low-goal' | 'low-goal' | 'gallstones' }
+	| { kind: 'fast'; advisedKg: number };
 
 /**
  * What to tell someone whose weight change is faster than guidelines advise, or null. Only the most

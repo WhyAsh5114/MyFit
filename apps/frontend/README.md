@@ -22,8 +22,7 @@ pnpm dev           # Start dev server
 pnpm build         # Build for web
 pnpm preview       # Preview production build
 pnpm check         # Type-check
-pnpm lint          # ESLint + Prettier check
-pnpm format        # Format code
+pnpm lint          # ESLint
 ```
 
 ## Project structure

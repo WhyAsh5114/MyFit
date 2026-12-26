@@ -148,7 +148,8 @@
 		resending={sendOTPMutation.isPending}
 		onverify={(otp) => verifyOTPMutation.mutate(otp)}
 		onresend={() =>
-			sendOTPMutation.mutate(email, { onSuccess: () => toast.success(m['login.otpResent']()) })}
+			sendOTPMutation.mutate(email, { onSuccess: () => toast.success(m['login.otpResent']()) })
+		}
 		onchangeemail={() => (otpMailSent = false)}
 	/>
 {/if}

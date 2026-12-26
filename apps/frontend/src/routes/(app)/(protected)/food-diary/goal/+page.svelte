@@ -81,9 +81,9 @@
 				<PartIcon {part} />
 				<Item.Content class="min-w-0">
 					<Item.Title>{GOAL_PARTS[part].title()}</Item.Title>
-					<Item.Description class="text-xs whitespace-pre-line tabular-nums"
-						>{detail}</Item.Description
-					>
+					<Item.Description class="text-xs whitespace-pre-line tabular-nums">
+						{detail}
+					</Item.Description>
 				</Item.Content>
 				<Item.Actions class="shrink-0 tabular-nums">
 					{value}

@@ -1,7 +1,7 @@
 {
 	"$schema": "https://turborepo.dev/schema.json",
 	"ui": "tui",
-	"globalDependencies": ["eslint.config.js", ".prettierrc", ".prettierignore"],
+	"globalDependencies": ["eslint.config.js"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
@@ -24,10 +24,6 @@
 		},
 		"lint": {
 			"dependsOn": ["^lint"]
-		},
-		"format": {
-			"dependsOn": ["^format"],
-			"cache": false
 		},
 		"dev": {
 			"persistent": true,

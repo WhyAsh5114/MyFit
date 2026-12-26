@@ -12,7 +12,7 @@ on:
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
       - 'eslint.config.js'
-      - '.prettierrc'
+      - '.oxfmtrc.json'
       - '.gitignore'
       - '.github/workflows/frontend.yml'
 
@@ -51,7 +51,11 @@ jobs:
       - name: Generate Paraglide messages
         run: pnpm --filter @myfit/frontend exec paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide
 
-      - name: Lint & format check
+      # Formats are checked for the whole repository, docs and API included.
+      - name: Format check
+        run: pnpm exec oxfmt --check
+
+      - name: Lint
         run: pnpm --filter @myfit/frontend run lint
 
       - name: Type check

@@ -238,7 +238,8 @@ test('the chat logs an activity, reads it back, changes it and deletes it', asyn
 		const last = messages.at(-1)!;
 		const asked = JSON.stringify(messages.findLast((message) => message.role === 'user'));
 		const read = last.parts.find((part) => part.type === 'tool-readActivityEntries')?.output as
-			Read | undefined;
+			| Read
+			| undefined;
 
 		const start = [{ type: 'start' }, { type: 'start-step' }];
 		const end = [{ type: 'finish-step' }, { type: 'finish' }];

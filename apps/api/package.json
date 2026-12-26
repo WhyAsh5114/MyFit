@@ -12,8 +12,7 @@
 		"start": "bun dist/index.js",
 		"seed:off": "bun run prisma/seed/open-food-facts/main.ts",
 		"check": "tsc --noEmit",
-		"lint": "prettier --check . && eslint .",
-		"format": "prettier --write .",
+		"lint": "eslint .",
 		"test": "vitest run",
 		"bench:nutrition-search": "node tests/features/nutrition-data/search-foods.bench.ts"
 	},
