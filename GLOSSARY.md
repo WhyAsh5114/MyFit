@@ -25,7 +25,7 @@ A food the user ate, with its amount, time and nutrition per 100 g.
 _Avoid_: log, item, food (alone)
 
 **Activity entry**:
-Something that burned calories on a diary day. The user logs one with a name and its calories; the app generates one a day from steps or a fixed amount, as set in Goals. They add up.
+Something that burned calories on a diary day. The user logs one with a name and its calories; the app generates one a day from steps or a fixed amount, as set on the goal page. They add up.
 _Avoid_: exercise, workout
 
 ## Foods
@@ -61,7 +61,7 @@ The user's daily amounts for carbs, fat and protein, and their weekly weight cha
 _Avoid_: macro goals, plan
 
 **Metrics**:
-The user's bodyweight, height, body fat, age and sex. All but body fat are used to estimate the calories they burn at rest.
+The user's bodyweight, height, body fat, age and sex, under Body on the goal page. All but body fat are used to estimate the calories they burn at rest.
 _Avoid_: body stats, profile
 
 **On target / Off target**:

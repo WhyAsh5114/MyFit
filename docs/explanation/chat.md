@@ -10,7 +10,7 @@ The user's diary lives on the device (see [Local-first data](local-first.md)), s
 - `createFoodEntry` waits for the user to confirm its card and pick the meal. The entry is logged at `eatenAt` (the model's local time) or now.
 - `deleteFoodEntries` shows the entries it names, read from the device, for one confirm.
 - `updateFoodEntries` shows each entry with its old and new values, for one confirm.
-- `readActivityEntries` reads each day's activity from `onToolCall`. What Goals add for the day (a fixed amount or steps) is listed apart as `daily`, without an id, because only Goals can change it. `stepsCounted` tells the model that a walk or a run is already in the day's steps.
+- `readActivityEntries` reads each day's activity from `onToolCall`. What the goal adds for the day (a fixed amount or steps) is listed apart as `daily`, without an id, because only the goal page can change it. `stepsCounted` tells the model that a walk or a run is already in the day's steps.
 - `createActivityEntry` shows the name and the calories for one confirm. When steps count on that day, the card shows the same reminder as Add activity.
 - `updateActivityEntries` and `deleteActivityEntries` work like the food ones, on activities the user logged.
 - `readRecipes` reads the user's saved recipes (with ingredient ids and scaled macros) from `onToolCall`.

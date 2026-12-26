@@ -214,6 +214,15 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 - Rewards celebrate the day, not a streak. No countdowns, no loss framing.
 - Don't animate layout for long lists; animate only the item that changed.
 
+## Setting the goal
+
+- **An overview, and a page for each part** (decided 2026-12-26): `/food-diary/goal` shows the goal before food is logged, its macros in grams, and a card for each part: Body, Activity, Weight change and Macros. A card has the part's icon, its current setting and what it adds to the goal, and opens the part's page (`/food-diary/goal/body` and so on). The whole card is the button, so it has no chevron, and its outline is fainter than the goal card's above. A part's page holds nothing about the others, so there is one thing to think about at a time. The extra tap is worth it.
+- A part's page opens with the same icon and title as its card and a line saying what the part does. Its fields follow. Above Save, one line shows the goal the change would give, and Macros adds the split in grams. With From my phone chosen, the number ends in `+`, because the steps aren't known yet.
+- Save keeps that part only and lands on the overview, where its card is highlighted. Coming from the overview, saving is a step back; coming from the breakdown, the overview takes the form's place. Back never returns to a form already saved.
+- Body is required, because there is no calorie goal without it. Without one, Set goal on the diary opens Body straight away. The other parts have defaults, which the first save writes too.
+- Options that need settings are cards that open to hold them when chosen (Activity). A fixed amount has − and + beside its input, 50 kcal each.
+- Meals aren't part of the goal. Edit meals, at the bottom of the diary, opens them and returns to that day.
+
 ## Adding food
 
 - **Add food leads with Your foods** (decided 2026-11-13): foods from the diary in one list, ranked by frequency and recency together. Each entry counts 1, and its weight halves every 14 days (`lib/domain/food-history/rank.ts`).
@@ -226,7 +235,7 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 
 ## Feedback
 
-- **Inline confirmation by default.** After a create or edit, land on the result and highlight the changed row briefly, scrolled into view. When the user stays on the page (a goals form), the save button changes to `Saved ✓` for about two seconds.
+- **Inline confirmation by default.** After a create or edit, land on the result and highlight the changed row briefly, scrolled into view. When the user stays on the page, the save button changes to `Saved ✓` for about two seconds.
 - **Toasts are for what can't be shown in place:** errors, undo after a destructive action, and system events (update ready, session expired). Copying text is one more: nothing on screen changes, so "Copied" is a short toast.
 - **Delete shows an Undo toast.** Deleting is quiet but reversible.
 - Optimistic by default: writes are local and instant, so never show a spinner for them.

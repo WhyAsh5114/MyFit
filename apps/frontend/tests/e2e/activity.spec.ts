@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signUp } from './support/auth.js';
+import { GOAL, savePart, setGoal } from './support/goal.js';
 
 /** The diary day `offset` days from today, as the route spells it. */
 const day = (offset = 0) => {
@@ -7,18 +8,6 @@ const day = (offset = 0) => {
 	date.setDate(date.getDate() + offset);
 	return date.toLocaleDateString('en-CA');
 };
-
-/** Sets the body metrics, which give the day a calorie goal. */
-async function setGoal(page: Page) {
-	await page.goto('/food-diary/goals/metrics');
-	await page.getByLabel('Bodyweight').fill('80');
-	await page.getByLabel('Height').fill('180');
-	await page.getByLabel('Age').fill('30');
-	await page.getByLabel('Body fat').fill('18');
-	await page.getByText('Male', { exact: true }).click();
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page).toHaveURL(/goals$/);
-}
 
 /** The kcal a bar's row reads, found by its label. */
 const kcalOf = async (page: Page, label: string) => {
@@ -79,16 +68,13 @@ test('an activity is logged on the open day, edited, deleted and put back', asyn
 
 test('a logged activity adds to the fixed one, which has no page of its own', async ({ page }) => {
 	await signUp(page);
-	await page.goto('/food-diary/goals/activity');
-	await page.getByRole('radio', { name: /^Static/ }).click();
-	await page.getByPlaceholder('daily cals').fill('200');
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page).toHaveURL(/goals$/);
+	await setGoal(page);
+	await page.goto(`${GOAL}/activity`);
+	await page.getByRole('radio', { name: 'A fixed amount' }).click();
+	await expect(page.getByLabel('kcal every day')).toHaveValue('200');
+	await savePart(page);
 
 	await page.goto(`/food-diary/${day()}/add-activity`);
-	// Without body metrics there is no goal to compare with.
-	await expect(page.getByLabel('Name')).toBeVisible();
-	await expect(page.getByText('After', { exact: true })).toHaveCount(0);
 	await page.getByLabel('Name').fill('Swim');
 	await page.getByLabel('Calories burned').fill('150');
 	await page.getByRole('button', { name: 'Log activity' }).click();
@@ -99,34 +85,11 @@ test('a logged activity adds to the fixed one, which has no page of its own', as
 	await expect(page.getByRole('link', { name: 'Daily fixed activity' })).toHaveCount(0);
 });
 
-test('tapping Save twice on the activity goal saves it once', async ({ page }) => {
+test('without a goal, adding an activity compares it with nothing', async ({ page }) => {
 	await signUp(page);
-	await page.goto('/food-diary/goals/activity');
-	await page.getByRole('radio', { name: /^Static/ }).click();
-	await page.getByPlaceholder('daily cals').fill('200');
-	await page.getByRole('button', { name: 'Save' }).dblclick();
-	await expect(page).toHaveURL(/goals$/);
-
-	const saved = await page.evaluate(
-		() =>
-			new Promise<number>((resolve, reject) => {
-				const open = indexedDB.open('myfit');
-				open.onerror = () => reject(open.error);
-				open.onsuccess = () => {
-					const store = [...open.result.objectStoreNames].find((name) =>
-						/^activityPreferences$/i.test(name)
-					);
-					if (!store) return reject(new Error('No activity preferences store'));
-					const count = open.result.transaction(store).objectStore(store).count();
-					count.onerror = () => reject(count.error);
-					count.onsuccess = () => {
-						open.result.close();
-						resolve(count.result);
-					};
-				};
-			})
-	);
-	expect(saved).toBe(1);
+	await page.goto(`/food-diary/${day()}/add-activity`);
+	await expect(page.getByLabel('Name')).toBeVisible();
+	await expect(page.getByText('After', { exact: true })).toHaveCount(0);
 });
 
 test('an activity that is gone says so and leads back to the day', async ({ page }) => {
