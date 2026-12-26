@@ -54,7 +54,7 @@ Carbs, fat and protein, always in that order.
 **{{macroTargets}}**\
 The carbs, fat and protein you aim for each day, in grams or as a share of your calories.
 
-**{{metrics}}**\
+**{{body}}**\
 Your bodyweight, height, body fat, age and sex.
 
 **Deficit and surplus**\

@@ -7,9 +7,10 @@ summary: Set a calorie goal, log a breakfast and see how the two fit together.
 
 1. Log in with your email and the 6-digit code MyFit sends you. If it asks for your name, enter it.
 2. Open {{diary}} from the menu and tap {{setGoal}}.
-3. Tap {{metrics}}, fill in every field and tap {{save}}. Your best guess for body fat is fine; you can change it later.
+3. Fill in every field, then tap {{save}}. Your best guess for body fat is fine; you can change it later.
+4. Your goal opens. Tap {{backToDiary}}.
 
-Go back to {{diary}}. The gauge now shows how many calories you have left today.
+The gauge now shows how many calories you have left today.
 
 ## Log a food
 
@@ -36,6 +37,6 @@ A second 60 g is in the diary, and {{breakfast}} now adds up to 444 kcal.
 
 ## See where your goal comes from
 
-1. Under the gauge, tap {{breakdown}}.
+1. Under the gauge, tap {{goalButton}}.
 
 Each part of your calorie goal has its own line. {{tef}} is there because you logged food: digesting it burns a few calories, and MyFit adds them to your goal.

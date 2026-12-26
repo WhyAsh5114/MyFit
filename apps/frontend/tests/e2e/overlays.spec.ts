@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signUp } from './support/auth.js';
+import { setGoal } from './support/goal.js';
 
 // A drawer or sheet the user opens is one step in the history: Back (the system gesture, the
 // Android button, the browser) closes it and stays on the page, instead of leaving the page and
@@ -96,15 +97,7 @@ test('Back reopens the calorie goal breakdown after following a link from it', a
 	await page.setViewportSize({ width: 390, height: 844 });
 	await signUp(page);
 
-	// Set body metrics so the diary has a calorie goal and shows the Breakdown button.
-	await page.goto('/food-diary/goals/metrics');
-	await page.getByLabel('Bodyweight').fill('80');
-	await page.getByLabel('Height').fill('180');
-	await page.getByLabel('Age').fill('30');
-	await page.getByLabel('Body fat').fill('18');
-	await page.getByText('Male', { exact: true }).click();
-	await page.getByRole('button', { name: 'Save' }).click();
-	await page.waitForURL(/\/food-diary\/goals$/);
+	await setGoal(page);
 
 	const diary = `/food-diary/${today()}`;
 	await page.goto(diary);
@@ -112,8 +105,8 @@ test('Back reopens the calorie goal breakdown after following a link from it', a
 	const dialog = page.getByRole('dialog', { name: 'Calorie goal' });
 	await expect(dialog).toBeVisible();
 
-	await dialog.getByRole('link', { name: /BMR/ }).click();
-	await expect(page).toHaveURL('/food-diary/goals/metrics');
+	await dialog.getByRole('link', { name: /^Body/ }).click();
+	await expect(page).toHaveURL('/food-diary/goal/body');
 	await expect(page.getByLabel('Bodyweight')).toBeVisible();
 
 	// Back returns to the diary with the breakdown still open so the user can check another item.
@@ -123,7 +116,7 @@ test('Back reopens the calorie goal breakdown after following a link from it', a
 
 	// Following another link and pressing Back twice reopens the breakdown, then closes it on the diary.
 	await dialog.getByRole('link', { name: /Activity/ }).click();
-	await expect(page).toHaveURL('/food-diary/goals/activity');
+	await expect(page).toHaveURL('/food-diary/goal/activity');
 	await back(page);
 	await expect(page).toHaveURL(diary);
 	await expect(dialog).toBeVisible();

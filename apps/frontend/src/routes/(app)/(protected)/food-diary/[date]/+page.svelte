@@ -37,6 +37,7 @@
 			{selectedDay}
 			macroMetrics={data.macroMetrics}
 			macroTargets={data.macroTargets}
+			activityPreferences={data.activityPreferences}
 		/>
 		<div class="flex flex-col gap-2">
 			<FoodEntries foodEntries={data.foodEntries} meals={data.meals} />

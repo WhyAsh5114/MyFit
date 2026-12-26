@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signUp } from './support/auth.js';
+import { fillBody, savePart } from './support/goal.js';
 
 test('the docs open without an account', async ({ page }) => {
 	await page.goto('/docs');
@@ -47,14 +48,9 @@ test('the first-day tutorial works as written', async ({ page }) => {
 	// Set a calorie goal.
 	await page.getByRole('link', { name: 'Food diary' }).first().click();
 	await page.getByRole('link', { name: 'Set goal' }).click();
-	await page.getByRole('link', { name: /^Metrics/ }).click();
-	await page.getByLabel('Bodyweight').fill('80');
-	await page.getByLabel('Height').fill('180');
-	await page.getByLabel('Age').fill('30');
-	await page.getByLabel('Body fat').fill('20');
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page).toHaveURL(/goals$/);
-	await page.getByRole('link', { name: 'Food diary' }).first().click();
+	await fillBody(page);
+	await savePart(page);
+	await page.getByRole('link', { name: 'Back to diary' }).click();
 	await expect(page.getByText('kcal left')).toBeVisible();
 
 	// Log a food.

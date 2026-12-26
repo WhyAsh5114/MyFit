@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
-	import { BotMessageSquareIcon, PencilIcon, ShareIcon } from '@lucide/svelte';
+	import { BotMessageSquareIcon, ShareIcon } from '@lucide/svelte';
 	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
 	import {
 		calorieStatus,
@@ -25,15 +25,24 @@
 		selectedDay: CalendarDate;
 		macroMetrics: Row<'MacroMetrics'> | null;
 		macroTargets: Row<'MacroTargets'> | null;
+		activityPreferences: Row<'ActivityPreferences'> | null;
 	};
-	let { foodEntries, activityEntries, selectedDay, macroMetrics, macroTargets }: Props = $props();
+	let {
+		foodEntries,
+		activityEntries,
+		selectedDay,
+		macroMetrics,
+		macroTargets,
+		activityPreferences
+	}: Props = $props();
 
 	let weeklyCaloricChange = $derived(macroTargets?.weeklyCaloricChange ?? 0);
 
 	const breakdown = new HistoryOverlay('calorie-goal-breakdown');
 
 	// A day is finished once it is in the past; today is still in progress.
-	let finished = $derived(selectedDay.compare(today(getLocalTimeZone())) < 0);
+	let daysFromToday = $derived(selectedDay.compare(today(getLocalTimeZone())));
+	let finished = $derived(daysFromToday < 0);
 
 	// Null until the body metrics for a calorie goal are set.
 	let stats = $derived.by(() => {
@@ -96,10 +105,7 @@
 	/>
 
 	<!-- The day's actions sit between its summary and its meals, like Add manually and Scan barcode on Add food. -->
-	<div class="grid grid-cols-[1fr_1fr_auto] gap-2">
-		<Button variant="secondary" href={resolve('food-diary/goals')} class="h-11">
-			<PencilIcon />{stats ? m['foodDiary.editGoal']() : m['foodDiary.setGoal']()}
-		</Button>
+	<div class="grid grid-cols-[1fr_auto] gap-2">
 		<Button href={resolve('chat')} class="h-11">
 			{m['foodDiary.logWithChat']()}<BotMessageSquareIcon />
 		</Button>
@@ -115,9 +121,12 @@
 	</div>
 </div>
 
-{#if stats}
+{#if stats && macroMetrics}
 	<CalorieGoalBreakdown
 		bind:open={() => breakdown.open, (open) => (breakdown.open = open)}
 		{stats}
+		{macroMetrics}
+		activityType={activityPreferences?.adjustmentType ?? 'Manual'}
+		isToday={daysFromToday === 0}
 	/>
 {/if}

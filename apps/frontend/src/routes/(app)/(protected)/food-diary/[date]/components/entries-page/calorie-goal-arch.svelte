@@ -6,6 +6,7 @@
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
 	import type { DailyNutritionStats } from '#lib/domain/nutrition/stats.js';
+	import { formatSignedKcal } from '#lib/features/food-diary/goal/labels.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
@@ -164,16 +165,6 @@
 		const end = Math.min(END_ANGLE, sweepEndAngle);
 		return end - start > 0.01 ? { start, end } : null;
 	});
-
-	function formatSignedKcal(value: number) {
-		const rounded = Math.round(value);
-		if (rounded === 0) return `${formatNumber(0)}${m['foodDiary.kcalUnit']()}`;
-		const abs = formatNumber(Math.abs(value));
-		return rounded > 0
-			? m['foodDiary.goalBreakdown.plusKcal']({ kcal: abs })
-			: m['foodDiary.goalBreakdown.minusKcal']({ kcal: abs });
-	}
-
 	/** Full (un-tweened) labels, swatches and values shown in the tap/hover tooltip. */
 	let segmentInfo = $derived<
 		Record<SegmentKey, { label: string; formatted: string; swatchClass: string }>

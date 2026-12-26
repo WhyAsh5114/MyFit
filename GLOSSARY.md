@@ -53,7 +53,7 @@ The calories a user aims to eat in a day, derived from their metrics, activity, 
 _Avoid_: calorie target, budget, limit
 
 **Thermic effect (TEF)**:
-The energy spent digesting and processing food, calculated from the macros of logged food entries and added to the day's calorie goal.
+Shown as "Digesting food (TEF)". The energy spent digesting and processing food, calculated from the macros of logged food entries and added to the day's calorie goal.
 _Avoid_: digestion calories, DIT (in UI copy)
 
 **Macro targets**:

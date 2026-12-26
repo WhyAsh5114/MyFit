@@ -93,11 +93,11 @@ test('cold starts, day changes, deletes and account switches show the right data
 	await page.reload();
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 
-	await page.locator('.lucide-chevron-right').click();
+	await page.getByRole('button', { name: 'Next day' }).click();
 	await expect(page).toHaveURL(new RegExp(`${day(1)}$`));
 	await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
 	await expect(page.getByText('Greek yogurt')).toHaveCount(0);
-	await page.locator('.lucide-chevron-left').click();
+	await page.getByRole('button', { name: 'Previous day' }).click();
 	await expect(page).toHaveURL(new RegExp(`${day()}$`));
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 

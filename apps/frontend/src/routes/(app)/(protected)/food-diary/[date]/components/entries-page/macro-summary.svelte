@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
-	import { InfoIcon } from '@lucide/svelte';
+	import { ChevronRightIcon } from '@lucide/svelte';
 	import type { Row } from '@myfit/shared/client';
 	import type { NutritionStatus } from '#lib/domain/nutrition/status.js';
 	import type { Macros } from '#lib/domain/nutrition/portion.js';
@@ -17,6 +18,7 @@
 		target: number | null;
 		status: NutritionStatus;
 		macroTargets: Row<'MacroTargets'> | null;
+		/** Opens the breakdown. Left out without a goal, when the button sets one instead. */
 		onOpenBreakdown?: () => void;
 	};
 	let { eaten, target, status, macroTargets, onOpenBreakdown }: Props = $props();
@@ -67,23 +69,26 @@
 
 <!-- With large text the bars can't fit beside the gauge, so they wrap under it instead of shrinking. -->
 <div class="flex w-full flex-wrap items-center justify-center gap-4">
-	<!-- Keep the breakdown slot's height even without a goal, so the gauge never shifts. -->
 	<div class="flex shrink-0 flex-col items-center pb-2.5">
 		<CalorieGauge consumed={eaten.kcal} {target} {eaten} {status} />
+		<!-- Sits below the arc; pb-2.5 above keeps the 44px tap area inside the carousel slide. -->
 		{#if onOpenBreakdown}
-			<!-- Sits below the arc; pb-2.5 above keeps the 44px tap area inside the carousel slide. -->
 			<Button
 				variant="outline"
 				size="xs"
 				onclick={onOpenBreakdown}
 				aria-label={m['foodDiary.goalBreakdown.open']()}
-				class="-mt-2 rounded-full text-muted-foreground"
+				class="-mt-2 rounded-full"
 			>
-				<InfoIcon />
 				{m['foodDiary.goalBreakdown.button']()}
+				<ChevronRightIcon />
 			</Button>
 		{:else}
-			<div class="-mt-2 h-6" aria-hidden="true"></div>
+			<!-- Body is all a first goal needs, so it opens straight away. -->
+			<Button size="xs" href={resolve('food-diary/goal/body')} class="-mt-2 rounded-full">
+				{m['foodDiary.setGoal']()}
+				<ChevronRightIcon />
+			</Button>
 		{/if}
 	</div>
 	<div class="flex min-w-32 flex-1 flex-col gap-2.5">

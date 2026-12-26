@@ -2,12 +2,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { signUp } from './support/auth.js';
 import { countRows, fillBody, GOAL, part, savePart, setGoal } from './support/goal.js';
 
+const DIARY = /food-diary\/\d{4}-\d\d-\d\d$/;
+
 /** The goal the open part's form would give, above its Save button. */
 const result = (page: Page) => page.getByTestId('goal-result');
 
-test('a new user sets a goal, and nothing is chosen for them', async ({ page }) => {
+test('a new user sets a goal from the diary, and nothing is chosen for them', async ({ page }) => {
 	await signUp(page);
-	await page.goto(`${GOAL}/body`);
+	await page.goto('/food-diary');
+	await page.getByRole('link', { name: 'Set goal' }).click();
+	// Straight to Body, because there is no goal without it.
+	await expect(page).toHaveURL(`${GOAL}/body`);
 	const required = page.getByText('Required', { exact: true });
 	const pending = page.getByText('Fill in Body to see your goal');
 
@@ -78,7 +83,13 @@ test('each part has its own page, which shows the goal it would give', async ({ 
 	await expect(card).toContainText('1,994');
 	await expect(part(page, 'Weight change')).toContainText('−0.1 kg a week');
 
-	await part(page, 'Activity').click();
+	// The drawer explains the same goal, and its rows open their own page.
+	await page.getByRole('link', { name: 'Back to diary' }).click();
+	await page.getByRole('button', { name: 'Calorie goal breakdown' }).click();
+	const drawer = page.getByRole('dialog', { name: "Today's calorie goal" });
+	await expect(drawer.getByRole('link', { name: /^Body/ })).toContainText('80 kg · 180 cm');
+	await expect(drawer.getByRole('link', { name: /^Activity/ })).toContainText('A fixed amount');
+	await drawer.getByRole('link', { name: /^Activity/ }).click();
 	await expect(page.getByLabel('kcal every day')).toHaveValue('250');
 
 	// Only the part that changed is saved again: Activity three times, targets twice.
@@ -87,6 +98,29 @@ test('each part has its own page, which shows the goal it would give', async ({ 
 	expect(await countRows(page, 'activityPreferences')).toBe(3);
 	expect(await countRows(page, 'macroMetrics')).toBe(1);
 	expect(await countRows(page, 'macroTargets')).toBe(2);
+});
+
+test('Back after saving never returns to the saved form', async ({ page }) => {
+	await signUp(page);
+	await setGoal(page);
+	await page.goto('/food-diary');
+	await expect(page).toHaveURL(DIARY);
+	await page.getByRole('button', { name: 'Calorie goal breakdown' }).click();
+	const drawer = page.getByRole('dialog', { name: "Today's calorie goal" });
+
+	// From the goal page, saving is a step back to it.
+	await drawer.getByRole('link', { name: 'Edit goal' }).click();
+	await part(page, 'Macros').click();
+	await savePart(page);
+	await page.goBack();
+	await expect(page).toHaveURL(DIARY);
+
+	// From the breakdown, the goal page takes the form's place.
+	await expect(drawer).toBeVisible();
+	await drawer.getByRole('link', { name: /^Body/ }).click();
+	await savePart(page);
+	await page.goBack();
+	await expect(page).toHaveURL(DIARY);
 });
 
 test('tapping Save twice saves the goal once', async ({ page }) => {

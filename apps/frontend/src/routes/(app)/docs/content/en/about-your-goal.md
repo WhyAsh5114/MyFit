@@ -13,7 +13,7 @@ Eating counts because digestion burns calories, and protein takes far more than 
 
 The formulas describe an average person. Two people with the same metrics can burn noticeably different amounts, step counts are rough, and food labels are rounded.
 
-Your own weight is the better judge. Watch the trend over two or three weeks, since a single day mostly shows water. If it moves faster or slower than you planned, adjust the weekly change under {{targets}}.
+Your own weight is the better judge. Watch the trend over two or three weeks, since a single day mostly shows water. If it moves faster or slower than you planned, adjust the weekly change under {{weightChange}}.
 
 ## Why today isn't judged
 
