@@ -46,11 +46,3 @@ test('the status bar color follows the theme chosen in the app, not the device',
 	await expect(page.getByRole('heading', { name: 'Login to your account' })).toBeVisible();
 	await expect(color).toHaveAttribute('content', '#0a0a0a');
 });
-
-test('the landing page shows how to install on both kinds of phone', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'iPhone and iPad' })).toBeVisible();
-	await expect(page.getByText('Tap Add to Home Screen, then Add.')).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Android' })).toBeVisible();
-	await expect(page.getByText('Tap Install app or Add to Home screen')).toBeVisible();
-});

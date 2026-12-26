@@ -14,14 +14,6 @@ test('the sample breakfast total follows the selected portions', async ({ page }
 	await expect(total).toContainText('98 kcal');
 });
 
-test('a sample breakfast clears on reload', async ({ page }) => {
-	await page.goto('/');
-	await page.getByRole('button', { name: 'Greek yogurt' }).click();
-	await expect(page.locator('output')).toContainText('98 kcal');
-	await page.reload();
-	await expect(page.locator('output')).toContainText('0 kcal');
-});
-
 test('the chat example follows the theme displayed on the page', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/');

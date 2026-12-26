@@ -25,7 +25,8 @@ export default defineConfig({
 		viewport: { width: 390, height: 844 },
 		deviceScaleFactor: 2,
 		// Charts and transitions land in their final state instead of being caught mid-tween.
-		reducedMotion: 'reduce'
+		reducedMotion: 'reduce',
+		serviceWorkers: 'block'
 	},
 	projects: [
 		{ name: 'light', use: { colorScheme: 'light' } },
@@ -53,8 +54,8 @@ export default defineConfig({
 			}
 		},
 		{
-			// Always builds fresh, so the images show the current code.
-			command: 'pnpm exec vite build && node tests/e2e/support/static-server.ts',
+			// Turbo skips the build only when nothing in it changed, so the images show the current code.
+			command: 'pnpm turbo run build && node tests/e2e/support/static-server.ts',
 			url: WEB,
 			reuseExistingServer: false,
 			timeout: 240_000,

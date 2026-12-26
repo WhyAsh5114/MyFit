@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { API, clickLogout, newEmail, setUpName, signIn, signUp } from './support/auth.js';
+import {
+	API,
+	clickLogout,
+	newEmail,
+	setUpName,
+	signIn,
+	signUp,
+	syncNow,
+	waitForNameSynced
+} from './support/auth.js';
 import { WEB } from './support/env.js';
 
 const CORS = {
@@ -67,14 +76,20 @@ test('a pull from another device updates the open diary without a reload', async
 	await expect(firstPage.getByText('Today', { exact: true })).toBeVisible();
 	await expect(firstPage.getByText('Greek yogurt')).toHaveCount(0);
 
+	// Without the name, the second device would open onboarding.
+	await waitForNameSynced(firstPage);
 	const second = await browser.newContext();
 	const secondPage = await second.newPage();
 	await signIn(secondPage, email);
 	await expect(secondPage).toHaveURL(/dashboard/);
 	await logYogurt(secondPage);
 
-	// The sync worker pushes and pulls every ten seconds; a pull reruns the page's `load`.
-	await expect(firstPage.getByText('Greek yogurt')).toBeVisible({ timeout: 60_000 });
+	// A pull reruns the page's `load`.
+	await expect(async () => {
+		await syncNow(secondPage);
+		await syncNow(firstPage);
+		await expect(firstPage.getByText('Greek yogurt')).toBeVisible({ timeout: 1000 });
+	}).toPass({ timeout: 60_000 });
 	await first.close();
 	await second.close();
 });

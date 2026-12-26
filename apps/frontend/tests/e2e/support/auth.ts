@@ -45,9 +45,32 @@ export async function enterCode(page: Page, email: string) {
 	await page.getByRole('button', { name: 'Verify' }).click();
 }
 
+/** Signs in without the login form, which the tests of signing in cover, and opens onboarding. */
+async function signInByApi(page: Page, email: string) {
+	// The requests come from a page of the app, any file of it, because the session cookie belongs to
+	// the site that asked for it. One set through `page.request` would survive a logout.
+	await page.goto('/icons/icon-192.png');
+	const post = (path: string, body: object) =>
+		page.evaluate(
+			async ([url, body]) => {
+				const response = await fetch(url, {
+					method: 'POST',
+					credentials: 'include',
+					headers: { 'content-type': 'application/json' },
+					body
+				});
+				if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+			},
+			[`${API}/api/auth/${path}`, JSON.stringify(body)] as const
+		);
+	await post('email-otp/send-verification-otp', { email, type: 'sign-in' });
+	await post('sign-in/email-otp', { email, otp: await readCode(email) });
+	await page.goto('/onboarding');
+}
+
 /** Signs in as a new account and leaves the goal for later, ending on the diary. */
 export async function signUp(page: Page, email = newEmail(), name = 'E2E User') {
-	await signIn(page, email);
+	await signInByApi(page, email);
 	await setUpName(page, name);
 	return email;
 }
@@ -109,6 +132,10 @@ export async function localAccount(page: Page): Promise<{ database: boolean; use
 		}
 	});
 }
+
+/** Makes the sync worker run now instead of within ten seconds, as it does when a connection returns. */
+export const syncNow = (page: Page) =>
+	page.evaluate(() => window.dispatchEvent(new Event('online')));
 
 /** Waits until the server has the account's name, which means onboarding's edit has synced. */
 export async function waitForNameSynced(page: Page, name = 'E2E User') {

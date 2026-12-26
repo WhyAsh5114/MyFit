@@ -30,7 +30,7 @@ They need a migrated Postgres database. See [Run the API tests](../../apps/api/d
 
 ## End-to-end tests
 
-The Playwright specs in `apps/frontend/tests/e2e` run against the production build, a real API and Postgres. Playwright starts a mail stub (in place of Resend, so tests read sign-in codes without sending email), the API (needs `bun`) and the build itself.
+The Playwright specs in `apps/frontend/tests/e2e` run against the production build, a real API and Postgres. Playwright starts a mail stub (in place of Resend, so tests read sign-in codes without sending email), the API (needs `bun`) and the build itself. Turbo reuses the last build when the code hasn't changed.
 
 1. Start Postgres and apply the migrations:
 
@@ -42,7 +42,7 @@ The Playwright specs in `apps/frontend/tests/e2e` run against the production bui
 2. Install the browser once: `pnpm --filter @myfit/frontend exec playwright install chromium`.
 3. Run them: `pnpm --filter @myfit/frontend test:e2e`.
 
-Set `TEST_DATABASE_URL` to use another database.
+Set `TEST_DATABASE_URL` to use another database. The whole suite takes about a minute; name a spec to run part of it (`test:e2e goal`), and add `--trace=retain-on-failure` to record what a failing test did.
 
 The suite uses its own ports (API 3002, mail stub 4011, app 4373), so it can run beside `pnpm dev`. It fails if one is taken instead of using the server it finds there.
 

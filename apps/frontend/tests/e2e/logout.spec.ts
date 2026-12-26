@@ -87,10 +87,14 @@ test('logging out anyway discards unsynced edits, but only once sign-out succeed
 	await other.close();
 });
 
-test('logout keeps local data when the session check is unavailable, and a retry succeeds', async ({
+test('logout keeps local data until the session check says signed out, and a retry succeeds', async ({
 	page
 }) => {
 	const email = await signUp(page);
+	const session = await page.evaluate(
+		async (api) => (await fetch(`${api}/api/auth/get-session`, { credentials: 'include' })).json(),
+		API
+	);
 	await page.route(`${API}/api/auth/get-session*`, (route) =>
 		route.fulfill({ status: 503, json: { message: 'Session check unavailable' } })
 	);
@@ -99,25 +103,17 @@ test('logout keeps local data when the session check is unavailable, and a retry
 	await expect(failedDialog(page)).toBeVisible();
 	expect((await localAccount(page)).users).toBe(1);
 
+	// A session that is still active means signing out did not work.
 	await page.unroute(`${API}/api/auth/get-session*`);
-	await page.getByRole('button', { name: 'Try again' }).click();
-	await expect(page).toHaveURL(/\/login/);
-	expect((await localAccount(page)).users).toBe(0);
-});
-
-test('logout keeps local data while the session is still reported active', async ({ page }) => {
-	const email = await signUp(page);
-	const session = await page.evaluate(
-		async (api) => (await fetch(`${api}/api/auth/get-session`, { credentials: 'include' })).json(),
-		API
-	);
+	const answered = page.waitForResponse(`${API}/api/auth/get-session*`);
 	await page.route(`${API}/api/auth/get-session*`, (route) => route.fulfill({ json: session }));
-
-	await clickLogout(page, email);
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await answered;
 	await expect(failedDialog(page)).toBeVisible();
 	expect((await localAccount(page)).users).toBe(1);
 
 	await page.unroute(`${API}/api/auth/get-session*`);
 	await page.getByRole('button', { name: 'Try again' }).click();
 	await expect(page).toHaveURL(/\/login/);
+	expect((await localAccount(page)).users).toBe(0);
 });

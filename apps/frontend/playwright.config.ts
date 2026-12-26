@@ -27,7 +27,9 @@ export default defineConfig({
 		baseURL: WEB,
 		locale: 'en-US',
 		timezoneId: TIMEZONE,
-		trace: 'retain-on-failure',
+		// Recording every test takes a third of the suite's CPU. A failure still saves the page's content;
+		// add `--trace=retain-on-failure` to record a local run.
+		trace: process.env.CI ? 'retain-on-failure' : 'off',
 		// Every test starts with an empty cache, so each one would download the whole app for the
 		// service worker. The tests about offline use and updates allow it. It also means the rest
 		// check that the app runs in a browser that refuses to register one.
@@ -57,7 +59,8 @@ export default defineConfig({
 			}
 		},
 		{
-			command: 'pnpm exec vite build && node tests/e2e/support/static-server.ts',
+			// Turbo skips the build when neither the code nor the addresses changed.
+			command: 'pnpm turbo run build && node tests/e2e/support/static-server.ts',
 			url: WEB,
 			reuseExistingServer: false,
 			timeout: 180_000,

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { API, signIn, signUp } from './support/auth.js';
+import { API, signIn, signUp, syncNow } from './support/auth.js';
 import { WEB } from './support/env.js';
 
 const CORS = {
@@ -353,9 +353,12 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 	const other = await second.newPage();
 	await signIn(other, email);
 	await expect(other).toHaveURL(/dashboard/);
-	// The sync worker pushes and pulls every ten seconds.
 	await other.goto(`/food-diary/${day(1)}`);
-	await expect(other.getByText('Greek yogurt')).toBeVisible({ timeout: 60_000 });
+	await expect(async () => {
+		await syncNow(page);
+		await syncNow(other);
+		await expect(other.getByText('Greek yogurt')).toBeVisible({ timeout: 1000 });
+	}).toPass({ timeout: 60_000 });
 	await other.goto(recipesPath);
 	await expect(other.getByText('No recipes')).toBeVisible();
 	await first.close();

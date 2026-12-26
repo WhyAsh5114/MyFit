@@ -85,15 +85,14 @@ test('a logged activity adds to the fixed one, which has no page of its own', as
 	await expect(page.getByRole('link', { name: 'Daily fixed activity' })).toHaveCount(0);
 });
 
-test('without a goal, adding an activity compares it with nothing', async ({ page }) => {
+test('without a goal an activity is compared with nothing, and one that is gone says so', async ({
+	page
+}) => {
 	await signUp(page);
 	await page.goto(`/food-diary/${day()}/add-activity`);
 	await expect(page.getByLabel('Name')).toBeVisible();
 	await expect(page.getByText('After', { exact: true })).toHaveCount(0);
-});
 
-test('an activity that is gone says so and leads back to the day', async ({ page }) => {
-	await signUp(page);
 	await page.goto(`/food-diary/${day()}/edit-activity/${crypto.randomUUID()}`);
 	await expect(page.getByText('Activity not found')).toBeVisible();
 	await page.getByRole('link', { name: 'Back to diary' }).click();

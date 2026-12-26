@@ -56,7 +56,12 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 
 	await signUp(page);
 	await page.goto('/chat');
-	await page.getByPlaceholder('Tell me what you ate...').fill('I ate a sandwich');
+	// Enter adds a line instead of sending.
+	const box = page.getByPlaceholder('Tell me what you ate...');
+	await box.fill('I ate');
+	await box.press('Enter');
+	await box.pressSequentially('a sandwich');
+	await expect(box).toHaveValue('I ate\na sandwich');
 	await page.getByRole('button', { name: 'Send' }).click();
 
 	await expect(page.getByText('Which size?')).toBeVisible();
@@ -70,17 +75,6 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 	expect(
 		answered.some((part) => part.type === 'tool-requireClarification' && part.output === 'Large')
 	).toBe(true);
-});
-
-test('Enter adds a line to the message instead of sending it', async ({ page }) => {
-	await signUp(page);
-	await page.goto('/chat');
-	const box = page.getByPlaceholder('Tell me what you ate...');
-	await box.fill('Two eggs');
-	await box.press('Enter');
-	await box.pressSequentially('and toast');
-
-	await expect(box).toHaveValue('Two eggs\nand toast');
 });
 
 test('the chat reads the diary on the device and answers from it', async ({ page }) => {

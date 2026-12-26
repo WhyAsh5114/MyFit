@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { API, signUp } from './support/auth.js';
+import { API, newEmail, setUpName, signIn } from './support/auth.js';
 import { WEB } from './support/env.js';
 import { collectAnalytics, type AnalyticsEvent } from './support/posthog.js';
 
@@ -58,7 +58,9 @@ test('analytics follow a person by id and never see their food, words, photos or
 		})
 	);
 
-	const email = await signUp(page, undefined, NAME);
+	const email = newEmail();
+	await signIn(page, email);
+	await setUpName(page, NAME);
 	const id = await userId(page);
 	await sent('user_signed_up');
 	await sent('onboarding_completed');
@@ -92,8 +94,9 @@ test('analytics follow a person by id and never see their food, words, photos or
 	// A new page view while the search is in the address and the referrer.
 	await page.reload();
 	await expect(page).toHaveURL(new RegExp(`search=${SEARCH}`));
+	const clicksBefore = named(events, '$autocapture').length;
 	await page.getByRole('button', { name: 'Menu' }).click();
-	await sent('$autocapture', named(events, '$autocapture').length + 1);
+	await sent('$autocapture', clicksBefore + 1);
 
 	await page.goto('/chat');
 	await page.locator('input[type=file]').last().setInputFiles({
