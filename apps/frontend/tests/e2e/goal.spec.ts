@@ -213,3 +213,14 @@ test('macro targets that miss 100% say so, and thirds of 100% are saved', async 
 	await page.locator('input[name=fatG]').fill('33.3');
 	await savePart(page);
 });
+
+test('links still open in the app after a part is opened directly', async ({ page }) => {
+	await signUp(page);
+	await page.goto(`${GOAL}/weight-change`);
+	await expect(page.getByRole('slider', { name: 'Weight change per week' })).toBeVisible();
+	// Gone if the link loads the whole app again.
+	await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+	await page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link').first().click();
+	await expect(page).not.toHaveURL(/weight-change/);
+	expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
+});

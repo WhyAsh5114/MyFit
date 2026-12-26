@@ -16,7 +16,8 @@ export function useSavePart(part: GoalPart) {
 	let fromOverview = false;
 	let leaving = $state(false);
 
-	afterNavigate(({ from }) => (fromOverview = from?.url.pathname === overview));
+	// On a page opened directly, `from` is there but its `url` is null, whatever its type says.
+	afterNavigate(({ from }) => (fromOverview = from?.url?.pathname === overview));
 
 	return {
 		/** True until the page is gone, so a second tap on Save does nothing. */
