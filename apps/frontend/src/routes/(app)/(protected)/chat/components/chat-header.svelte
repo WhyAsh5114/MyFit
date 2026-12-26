@@ -74,14 +74,13 @@
 		deletingId = id;
 		let deleted;
 		try {
-			// Before the write, so a response still streaming into it can't save it back.
-			if (wasOpen) forgetChat(id);
 			deleted = await deleteChat.mutateAsync({ userId: context.session.userId, id });
 		} catch {
-			return; // The mutation showed a toast.
+			return; // The mutation showed a toast, and the chat stays open and keeps saving.
 		} finally {
 			deletingId = null;
 		}
+		forgetChat(id);
 		posthog.capture('chat_deleted');
 		if (wasOpen) {
 			open = false;

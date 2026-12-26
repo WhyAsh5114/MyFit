@@ -8,9 +8,10 @@
 	let { data }: PageProps = $props();
 
 	const meals = $derived(data.meals.map(({ id, name }) => ({ id, name })));
-	// A save reruns this page's load, but the open conversation is kept: only another id opens another.
+	// A save reruns this page's load, but the open conversation is kept: only another id, or a change
+	// from another device, opens another.
 	const session = $derived(
-		openChat(data.chatId, data.ownerId, data.chat?.messages ?? [], () => meals.map((m) => m.name))
+		openChat(data.chatId, data.ownerId, data.chat?.messages ?? null, () => meals.map((m) => m.name))
 	);
 
 	setChatPageContext({

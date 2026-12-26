@@ -23,7 +23,7 @@ type Variables = {
  * Saves a conversation: upserts the chat, deletes the messages it dropped (a failed reply that was
  * asked for again), then writes only the messages that changed since the last save, so each turn
  * adds a message or two to the outbox instead of the whole conversation. Updates `saved` once the
- * write commits.
+ * write commits. A chat that was saved before and is gone was deleted, so it isn't brought back.
  */
 export const useSaveChat = () =>
 	useMutation({
@@ -40,7 +40,8 @@ export const useSaveChat = () =>
 			if (changed.length === 0 && dropped.length === 0 && !title) return { userId, changed: false };
 
 			const db = await getDb();
-			await db.transaction(['chat', 'chatMessage'], async (tx) => {
+			const written = await db.transaction(['chat', 'chatMessage'], async (tx) => {
+				if (saved.size > 0 && !(await tx.chat.where({ id: chatId }).first())) return false;
 				const now = new Date();
 				await tx.chat.upsert({
 					where: { id: chatId },
@@ -65,12 +66,14 @@ export const useSaveChat = () =>
 						create: { id: message.id, chatId, ...data }
 					});
 				}
+				return true;
 			});
+			if (!written) return { userId, changed: false };
 			for (const id of dropped) saved.delete(id);
 			for (const { message, json } of changed) saved.set(message.id, json);
 			return { userId, changed: true };
 		},
 
-		// Reloads the history list. The open chat isn't rebuilt from its reloaded data.
+		// Reloads the history list. The open chat keeps its session (`openChat`).
 		onSuccess: ({ userId, changed }) => changed && invalidateKeys(chatKeys.byUser(userId))
 	});

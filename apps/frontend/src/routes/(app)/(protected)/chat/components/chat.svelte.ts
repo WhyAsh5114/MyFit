@@ -29,17 +29,26 @@ export class ChatSession {
 	readonly #saved: Map<string, string>;
 	readonly #save = useSaveChat();
 	#saving: Promise<unknown> = Promise.resolve();
-	/** Set once the chat is deleted, so a response still finishing can't save it back. */
+	/** Every message this session has held, so one that another device added stands out. */
+	readonly #known: Set<string>;
+	/** Whether the page has loaded this chat from the database, so finding it gone means it was deleted. */
+	#wasStored: boolean;
+	/** Set once the chat is deleted or its account left, so nothing saves it again. */
 	#discarded = false;
 
 	constructor(
 		readonly id: string,
 		readonly userId: string,
-		messages: MyUIMessage[],
+		/** The saved messages, or `null` for a chat that isn't saved yet. */
+		stored: MyUIMessage[] | null,
 		/** The user's meal names, sent with each request so the model can pick one. */
 		getMeals: () => string[]
 	) {
+		const messages = stored ?? [];
+		this.#wasStored = stored !== null;
 		// Bookkeeping for saves, never rendered, so it needn't be reactive.
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
+		this.#known = new Set(messages.map((message) => message.id));
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
 		this.#saved = new Map(
 			messages.map((message) => [message.id, JSON.stringify(storedParts(message))])
@@ -114,30 +123,48 @@ export class ChatSession {
 		// The snapshot's inferred type is too deep for TypeScript; it is the same messages, unproxied.
 		const messages = $state.snapshot(this.chat.messages) as MyUIMessage[];
 		if (messages.length === 0) return;
+		for (const { id } of messages) this.#known.add(id);
 		this.#saving = this.#saving
-			.then(() =>
-				this.#save.mutateAsync({
+			.then(async () => {
+				if (this.#discarded) return;
+				await this.#save.mutateAsync({
 					userId: this.userId,
 					chatId: this.id,
 					messages,
 					saved: this.#saved,
 					title
-				})
-			)
+				});
+			})
 			// The mutation already showed a toast. The next save retries what this one missed.
 			.catch(() => {});
 	}
 
-	/** Stops a response in progress without saving anything again: the chat was deleted. */
+	/**
+	 * Whether another device changed the saved chat: it added a message or deleted the chat. Not while
+	 * a response is in progress, which would be lost; a derived caller runs again once it finishes.
+	 */
+	isOutdated(stored: MyUIMessage[] | null) {
+		const changed = stored
+			? stored.some((message) => !this.#known.has(message.id))
+			: this.#wasStored;
+		if (stored) this.#wasStored = true;
+		return changed && !this.#isResponding();
+	}
+
+	/** Stops a response in progress without saving anything again. */
 	discard() {
 		this.#discarded = true;
-		if (this.chat.status === 'submitted' || this.chat.status === 'streaming') this.chat.stop();
+		if (this.#isResponding()) this.chat.stop();
 	}
 
 	/** Stops a response in progress and saves what arrived. */
 	close() {
-		if (this.chat.status === 'submitted' || this.chat.status === 'streaming') this.chat.stop();
+		if (this.#isResponding()) this.chat.stop();
 		this.persist();
+	}
+
+	#isResponding() {
+		return this.chat.status === 'submitted' || this.chat.status === 'streaming';
 	}
 
 	/** Asks the server for a title and saves it. A chat without one keeps the start of its message. */
@@ -182,26 +209,29 @@ let current: ChatSession | null = null;
 
 /**
  * The session for a chat, reusing the open one so a conversation in progress survives leaving the
- * page and coming back. Opening another chat stops the previous one's response and saves it.
+ * page and coming back. Opening another chat stops the previous one's response and saves it. A chat
+ * that another device changed is opened again from `stored`; saving the old messages over the new
+ * ones would fail.
  */
 export function openChat(
 	id: string,
 	userId: string,
-	messages: MyUIMessage[],
+	stored: MyUIMessage[] | null,
 	getMeals: () => string[]
 ): ChatSession {
-	if (current?.id === id && current.userId === userId) return current;
+	if (current?.id === id && current.userId === userId && !current.isOutdated(stored))
+		return current;
 	const previous = current;
 	// Stopping writes the previous chat's state, so it waits until the page has finished deriving.
 	if (previous) queueMicrotask(() => previous.close());
-	current = new ChatSession(id, userId, messages, getMeals);
+	current = new ChatSession(id, userId, stored, getMeals);
 	return current;
 }
 
 /** The chat that was open last, so the Chat tab returns to it. */
 export const lastChatId = () => current?.id;
 
-/** Drops a deleted chat's session, so neither the Chat tab nor a late save brings it back. */
+/** Drops a deleted chat's session, so the Chat tab doesn't return to it. */
 export function forgetChat(id: string) {
 	if (current?.id !== id) return;
 	current.discard();
@@ -211,10 +241,8 @@ export function forgetChat(id: string) {
 // The conversation holds the diary's content, so another account must not see it. The page isn't
 // reloaded on a logout or a switch.
 onAccountChange(() => {
-	const previous = current;
+	current?.discard();
 	current = null;
-	if (previous?.chat.status === 'submitted' || previous?.chat.status === 'streaming')
-		previous.chat.stop();
 });
 
 type ChatPageContext = {

@@ -43,7 +43,9 @@ The app sends the user's local date and time and their meal names with each requ
 
 ## Chats are saved locally and synced
 
-`Chat` and `ChatMessage` are ordinary synced models. A message is stored as the AI SDK message, with `parts` as JSON. A `ChatSession` saves after a send, after each tool answer, and when a response finishes. It writes only the messages that changed, and deletes one the chat dropped.
+`Chat` and `ChatMessage` are ordinary synced models. A message is stored as the AI SDK message, with `parts` as JSON. A `ChatSession` saves after a send, after each tool answer, and when a response finishes. It writes only the messages that changed, and deletes one the chat dropped. It never brings back a chat that was deleted, here or on another device.
+
+The open conversation outlives its page, so it isn't rebuilt when the page reloads its data. The exception is a change from another device: once no reply is in progress, the chat opens again from the database (`openChat` in `chat/components/chat.svelte.ts`).
 
 When a reply fails, Try again keeps the reply up to its last answered tool call and asks the model to go on from there (`messagesToRetry` in `lib/features/assistant/chat/model.ts`). The app may already have written what the user confirmed, so a model that forgot it would propose it a second time.
 
