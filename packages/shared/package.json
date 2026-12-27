@@ -40,11 +40,8 @@
 	},
 	"dependencies": {
 		"@prisma-idb/client-idb": "^0.16.0",
-		"@prisma-idb/sync-extension-idb": "^0.12.0",
 		"@prisma-idb/sync-server": "^0.9.0",
-		"@prisma-idb/sync-server-sql": "^0.9.0",
 		"@prisma/cli-engine": "0.7.0",
-		"@prisma/orm-framework": "8.0.0-rc.18",
 		"@prisma/orm-postgres": "8.0.0-rc.18",
 		"@prisma/orm-toolchain": "8.0.0-rc.18",
 		"dotenv": "^18.0.9",
@@ -56,10 +53,6 @@
 		"@prisma-idb/family-idb": "^0.16.0",
 		"@prisma-idb/target-idb": "^0.16.0",
 		"@types/node": "^25.9.2",
-		"typescript": "^7.1.2",
-		"zod": "^4.6.7"
-	},
-	"peerDependencies": {
-		"zod": "^4.0.0"
+		"typescript": "^7.1.2"
 	}
 }
