@@ -43,7 +43,7 @@ The app sends the user's local date and time and their meal names with each requ
 
 ## Thinking is kept but not shown
 
-A reasoning model's thinking is part of the stored message, because the app sends it back with the next request, and DeepSeek [rejects a tool conversation without it](https://api-docs.deepseek.com/guides/thinking_mode). The user never sees it.
+A reasoning model's thinking is part of the stored message, because the app sends it back with the next request, and DeepSeek [rejects a tool conversation without it](https://api-docs.deepseek.com/guides/thinking_mode). The user never sees it. `batchReasoning` (`apps/api/src/features/chat/batch-reasoning.ts`) sends it about twice a second instead of once per token, because every piece makes the phone update the whole message.
 
 `groupParts` (`lib/features/assistant/chat/group-parts.ts`) gathers the thinking and the lookups between two things the user reads into one line (`chat/components/parts/steps.svelte`). A new tool that only looks something up joins `LookupPart` there.
 

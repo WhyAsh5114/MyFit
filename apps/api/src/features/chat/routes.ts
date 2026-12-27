@@ -13,6 +13,7 @@ import { tools } from './tools/index.js';
 import { systemPrompt } from './system-prompt.js';
 import { resolveMessages, type MyUIMessage } from './messages.js';
 import { chatImageRoutes, resolveChatImages } from './images.js';
+import { batchReasoning } from './batch-reasoning.js';
 import { chatTitleRoutes } from './title.js';
 import { authMiddleware, getUserId } from '#src/shared/middleware/auth.js';
 
@@ -71,7 +72,10 @@ const chatRoutes = new Hono()
 		});
 
 		return createUIMessageStreamResponse({
-			stream: toUIMessageStream<typeof tools, MyUIMessage>({ stream: result.stream, tools })
+			stream: toUIMessageStream<typeof tools, MyUIMessage>({
+				stream: result.stream,
+				tools
+			}).pipeThrough(batchReasoning())
 		});
 	});
 
