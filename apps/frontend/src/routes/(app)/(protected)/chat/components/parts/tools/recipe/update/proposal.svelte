@@ -9,8 +9,8 @@
 	} from '#lib/features/assistant/tools/recipe/update.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
-	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
+	import CardWarning from '../../_common/card-warning.svelte';
 	import ProposalCard from '../../_common/proposal-card.svelte';
 	import type { ProposalStatus } from '../../tool-part.js';
 
@@ -73,24 +73,6 @@
 			{`${afterText} g`}
 		{/if}
 	</span>
-{/snippet}
-
-{#snippet warning(message: string)}
-	<Item.Root
-		variant="outline"
-		size="xs"
-		role="status"
-		class="flex-nowrap items-start border-warning-ink/25 bg-warning/10 text-warning-ink"
-	>
-		<Item.Media variant="icon" class="mt-0.5 text-warning-ink">
-			<TriangleAlertIcon />
-		</Item.Media>
-		<Item.Content>
-			<Item.Description class="line-clamp-none text-xs text-warning-ink">
-				{message}
-			</Item.Description>
-		</Item.Content>
-	</Item.Root>
 {/snippet}
 
 <ProposalCard
@@ -273,8 +255,8 @@
 	{/if}
 
 	{#if planned.duplicateName}
-		{@render warning(m['chat.recipeNameDuplicate']({ name: planned.afterName }))}
+		<CardWarning message={m['chat.recipeNameDuplicate']({ name: planned.afterName })} />
 	{:else if planned.emptyIngredients}
-		{@render warning(m['chat.recipeNeedsFood']())}
+		<CardWarning message={m['chat.recipeNeedsFood']()} />
 	{/if}
 </ProposalCard>

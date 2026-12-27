@@ -284,6 +284,7 @@ test('the chat saves a recipe, blocks a second one with the same name, and logs 
 
 	await ask();
 	await expect(save).toBeDisabled();
+	await expect(page.getByText('You already have a recipe named “Yogurt bowl”')).toBeVisible();
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page.getByText('Cancelled')).toBeVisible();
 

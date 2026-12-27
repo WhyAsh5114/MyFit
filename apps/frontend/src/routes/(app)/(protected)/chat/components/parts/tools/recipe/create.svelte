@@ -10,7 +10,7 @@
 	import { useSaveRecipe } from '#lib/features/food-diary/recipe/mutations/save.js';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import CardWarning from '../_common/card-warning.svelte';
 	import CreateStates from '../_common/create-states.svelte';
 	import ProposalCard from '../_common/proposal-card.svelte';
 	import type { ToolPart } from '../tool-part.js';
@@ -104,21 +104,7 @@
 					{/each}
 				</Item.Group>
 				{#if nameTaken}
-					<Item.Root
-						variant="outline"
-						size="xs"
-						role="status"
-						class="flex-nowrap items-start border-warning-ink/25 bg-warning/10 text-warning-ink"
-					>
-						<Item.Media variant="icon" class="mt-0.5 text-warning-ink">
-							<TriangleAlertIcon />
-						</Item.Media>
-						<Item.Content>
-							<Item.Description class="line-clamp-none text-xs text-warning-ink">
-								{m['chat.recipeNameDuplicate']({ name: recipe.name })}
-							</Item.Description>
-						</Item.Content>
-					</Item.Root>
+					<CardWarning message={m['chat.recipeNameDuplicate']({ name: recipe.name })} />
 				{/if}
 			</ProposalCard>
 		{:catch}
