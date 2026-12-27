@@ -7,8 +7,7 @@
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { mealsFormSchema, type MealsFormSchema } from '#lib/features/food-diary/meals/schema.js';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
-	import { defaults, superForm } from 'sveltekit-superforms';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import FormHeader from '#lib/components/form-header.svelte';
@@ -24,22 +23,10 @@
 	let { initialData, onSubmit, submit }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	const form = superForm(
-		defaults(
-			{ meals: initialData.map((meal) => ({ id: meal.id, name: meal.name })) },
-			zod4(mealsFormSchema)
-		),
-		{
-			SPA: true,
-			dataType: 'json',
-			validators: zod4Client(mealsFormSchema),
-			resetForm: false,
-			onUpdate: async ({ form }) => {
-				if (!form.valid) return;
-				await onSubmit(form.data);
-			}
-		}
-	);
+	const form = spaForm(mealsFormSchema, {
+		initial: { meals: initialData.map((meal) => ({ id: meal.id, name: meal.name })) },
+		onValid: onSubmit
+	});
 
 	const { form: formData, enhance, reset, errors } = form;
 

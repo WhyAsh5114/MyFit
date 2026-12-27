@@ -5,8 +5,7 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { m } from '#lib/paraglide/messages.js';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import RadioTile from '#lib/components/radio-tile.svelte';
 	import { GENDER_LABELS } from '#lib/features/food-diary/goal/labels.js';
 	import { bodySchema } from '#lib/features/food-diary/goal/schema.js';
@@ -18,13 +17,9 @@
 
 	const savePart = useSavePart('body');
 	// svelte-ignore state_referenced_locally
-	const form = superForm(defaults(data.goal.body ?? {}, zod4(bodySchema)), {
-		SPA: true,
-		validators: zod4Client(bodySchema),
-		resetForm: false,
-		onUpdate: async ({ form }) => {
-			if (form.valid) await savePart.save(data.ownerId, { body: form.data });
-		}
+	const form = spaForm(bodySchema, {
+		initial: data.goal.body ?? {},
+		onValid: (body) => savePart.save(data.ownerId, { body })
 	});
 	const { form: formData, enhance } = form;
 </script>

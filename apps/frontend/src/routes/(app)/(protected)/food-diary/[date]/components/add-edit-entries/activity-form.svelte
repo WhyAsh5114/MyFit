@@ -5,8 +5,7 @@
 	import { getLocalTimeZone, type CalendarDate } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
 	import { toast } from 'svelte-sonner';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import { judgeDay } from '#lib/domain/nutrition/day-verdict.js';
@@ -46,13 +45,10 @@
 	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	const form = superForm(defaults(initialData, zod4(activityFormSchema)), {
-		SPA: true,
-		validators: zod4Client(activityFormSchema),
-		onUpdate: async ({ form }) => {
-			if (!form.valid) return toast.error(m['errors.formInvalid']());
-			await onSubmit(form.data);
-		}
+	const form = spaForm(activityFormSchema, {
+		initial: initialData,
+		onValid: onSubmit,
+		onInvalid: () => toast.error(m['errors.formInvalid']())
 	});
 	const { form: formData, enhance } = form;
 

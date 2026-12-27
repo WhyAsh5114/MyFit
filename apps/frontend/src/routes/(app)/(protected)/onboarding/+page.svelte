@@ -9,8 +9,7 @@
 	import { useUpdateUserName } from '#lib/features/user/mutations/update-user-name.js';
 	import { setupAccountFormSchema } from '#lib/features/user/schema.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import { getOnboarding, isSkip } from './components/onboarding.svelte.js';
 	import StepForm from './components/step-form.svelte';
 	import type { PageProps } from './$types';
@@ -32,30 +31,24 @@
 	// Without a gender yet, the schema's own default starts with neither chosen.
 	const { gender } = onboarding.draft;
 	// svelte-ignore state_referenced_locally
-	const form = superForm(
-		defaults({ name: data.user?.name ?? '', ...(gender && { gender }) }, zod4(schema)),
-		{
-			SPA: true,
-			validators: zod4Client(schema),
-			resetForm: false,
-			onSubmit: async ({ submitter, cancel }) => {
-				if (!isSkip(submitter)) return;
-				cancel();
-				// A name that is missing or too short isn't saved, so the next login asks for it again.
-				const name = setupAccountFormSchema.safeParse({ name: $formData.name });
-				await setUpAccount(name.success ? name.data.name : null);
-				if ($formData.gender) onboarding.draft.gender = $formData.gender;
-				await onboarding.finishStep(onboarding.bodyChange, { skip: true });
-			},
-			onUpdate: async ({ form }) => {
-				if (!form.valid) return;
-				await setUpAccount(form.data.name);
-				onboarding.draft.gender = form.data.gender;
-				// The gender is saved with the rest of the body, on the next step.
-				await onboarding.finishStep(null);
-			}
+	const form = spaForm(schema, {
+		initial: { name: data.user?.name ?? '', ...(gender && { gender }) },
+		onSubmit: async ({ submitter, cancel }) => {
+			if (!isSkip(submitter)) return;
+			cancel();
+			// A name that is missing or too short isn't saved, so the next login asks for it again.
+			const name = setupAccountFormSchema.safeParse({ name: $formData.name });
+			await setUpAccount(name.success ? name.data.name : null);
+			if ($formData.gender) onboarding.draft.gender = $formData.gender;
+			await onboarding.finishStep(onboarding.bodyChange, { skip: true });
+		},
+		onValid: async ({ name, gender }) => {
+			await setUpAccount(name);
+			onboarding.draft.gender = gender;
+			// The gender is saved with the rest of the body, on the next step.
+			await onboarding.finishStep(null);
 		}
-	);
+	});
 	const { form: formData, enhance } = form;
 </script>
 

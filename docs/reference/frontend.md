@@ -76,25 +76,16 @@ $effect(() => {
 export const foodEntryFormSchema = z.object({/* ... */});
 export type FoodEntryFormSchema = z.infer<typeof foodEntryFormSchema>;
 
-// In the component: an edit form with initial data.
-const form = superForm(
-	defaults(
-		initialData ? foodEntryFormSchema.parse(initialData) : undefined,
-		zod4(foodEntryFormSchema)
-	),
-	{
-		SPA: true,
-		validators: zod4Client(foodEntryFormSchema),
-		onUpdate: async ({ form }) => {
-			if (!form.valid) return toast.error(m['errors.formInvalid']());
-			await onSubmit(form.data);
-		}
-	}
-);
+// In the component. A field left out of `initial` starts at the schema's default.
+const form = spaForm(foodEntryFormSchema, {
+	initial: initialData,
+	onValid: onSubmit,
+	onInvalid: () => toast.error(m['errors.formInvalid']())
+});
 ```
 
-- **Always `SPA: true`.** There are no server actions.
-- **`zod4` for initial values, `zod4Client` for browser validation.**
+- **Create every form with `spaForm`** (`#lib/hooks/spa-form.js`), not `superForm`. There are no server actions, so it sets up superforms to validate and save on the device, and keeps what was typed after a save.
+- **`onValid` gets the parsed data.** For a check the schema can't make, call `setError` with its second argument and return without saving (`activity-form.svelte.ts`).
 - **Let the parent page inject the submit button** through a `submit` snippet, so the form works on both create and edit pages. The form renders it inside its own `<form>`, so the button needs no `form` id.
 
 ## i18n (Paraglide)

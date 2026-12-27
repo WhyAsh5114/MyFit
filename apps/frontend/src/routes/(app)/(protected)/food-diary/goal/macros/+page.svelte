@@ -6,8 +6,7 @@
 	import Switch from '#lib/components/ui/switch/switch.svelte';
 	import { nutrientLabel, REQUIRED_NUTRIENTS } from '#lib/features/food-diary/_common/nutrients.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import { macrosSchema } from '#lib/features/food-diary/goal/schema.js';
 	import PartForm from '../components/part-form.svelte';
 	import { useSavePart } from '../components/use-save-part.svelte.js';
@@ -17,13 +16,9 @@
 
 	const savePart = useSavePart('macros');
 	// svelte-ignore state_referenced_locally
-	const form = superForm(defaults(data.goal.macros, zod4(macrosSchema)), {
-		SPA: true,
-		validators: zod4Client(macrosSchema),
-		resetForm: false,
-		onUpdate: async ({ form }) => {
-			if (form.valid) await savePart.save(data.ownerId, { macros: form.data });
-		}
+	const form = spaForm(macrosSchema, {
+		initial: data.goal.macros,
+		onValid: (macros) => savePart.save(data.ownerId, { macros })
 	});
 	const { form: formData, errors, enhance } = form;
 

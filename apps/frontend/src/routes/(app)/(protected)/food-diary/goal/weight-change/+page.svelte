@@ -3,8 +3,7 @@
 	import PaceAdvice from '#lib/components/goal/pace-advice.svelte';
 	import WeightChangeStepper from '#lib/components/goal/weight-change-stepper.svelte';
 	import * as Form from '#lib/components/ui/form/index.js';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import { weightChangeSchema } from '#lib/features/food-diary/goal/schema.js';
 	import PartForm from '../components/part-form.svelte';
 	import { useSavePart } from '../components/use-save-part.svelte.js';
@@ -14,13 +13,9 @@
 
 	const savePart = useSavePart('weight-change');
 	// svelte-ignore state_referenced_locally
-	const form = superForm(defaults(data.goal.weightChange, zod4(weightChangeSchema)), {
-		SPA: true,
-		validators: zod4Client(weightChangeSchema),
-		resetForm: false,
-		onUpdate: async ({ form }) => {
-			if (form.valid) await savePart.save(data.ownerId, { weightChange: form.data });
-		}
+	const form = spaForm(weightChangeSchema, {
+		initial: data.goal.weightChange,
+		onValid: (weightChange) => savePart.save(data.ownerId, { weightChange })
 	});
 	const { form: formData, enhance } = form;
 

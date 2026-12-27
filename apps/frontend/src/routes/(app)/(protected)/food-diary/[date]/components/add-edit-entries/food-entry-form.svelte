@@ -6,8 +6,7 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { superForm, defaults } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import {
 		foodEntryFormSchema,
 		type FoodEntryFormSchema
@@ -47,22 +46,13 @@
 	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	const form = superForm(
-		defaults(
-			initialData
-				? foodEntryFormSchema.parse(initialData)
-				: { eatenAt: defaultEatenAt, mealId: defaultMealId },
-			zod4(foodEntryFormSchema)
-		),
-		{
-			SPA: true,
-			validators: zod4Client(foodEntryFormSchema),
-			onUpdate: async ({ form }) => {
-				if (!form.valid) return toast.error(m['errors.formInvalid']());
-				await onSubmit(form.data);
-			}
-		}
-	);
+	const form = spaForm(foodEntryFormSchema, {
+		initial: initialData
+			? foodEntryFormSchema.parse(initialData)
+			: { eatenAt: defaultEatenAt, mealId: defaultMealId },
+		onValid: onSubmit,
+		onInvalid: () => toast.error(m['errors.formInvalid']())
+	});
 
 	const { form: formData, enhance } = form;
 

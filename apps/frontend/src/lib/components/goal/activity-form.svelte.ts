@@ -1,5 +1,5 @@
-import { defaults, setError, superForm } from 'sveltekit-superforms';
-import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+import { spaForm } from '#lib/hooks/spa-form.js';
+import { setError } from 'sveltekit-superforms';
 import { activitySchema, type Goal } from '#lib/features/food-diary/goal/schema.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { HealthStatus } from './health-access.svelte';
@@ -16,15 +16,12 @@ export function useActivityForm(
 	/** Whether the phone's Health data can be read. Unknown until that option is chosen. */
 	let health = $state<HealthStatus>();
 
-	const form = superForm(defaults(saved, zod4(activitySchema)), {
-		SPA: true,
-		validators: zod4Client(activitySchema),
-		resetForm: false,
-		onUpdate: async ({ form }) => {
+	const form = spaForm(activitySchema, {
+		initial: saved,
+		onValid: async (activity, form) => {
 			// Steps already chosen on another device stay; choosing them here needs Health on this one.
 			if (
-				form.valid &&
-				form.data.adjustmentType === 'Dynamic' &&
+				activity.adjustmentType === 'Dynamic' &&
 				saved.adjustmentType !== 'Dynamic' &&
 				health !== 'granted'
 			) {
@@ -33,10 +30,12 @@ export function useActivityForm(
 						? m['foodDiary.activityGoal.chooseAnother']()
 						: m['foodDiary.activityGoal.healthNeeded']();
 				setError(form, 'adjustmentType', message);
+				onRejected?.();
+				return;
 			}
-			if (form.valid) await save(form.data);
-			else onRejected?.();
-		}
+			await save(activity);
+		},
+		onInvalid: onRejected
 	});
 
 	return {

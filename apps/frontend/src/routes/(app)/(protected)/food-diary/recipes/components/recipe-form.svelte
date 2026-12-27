@@ -4,8 +4,7 @@
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import SaladIcon from '@lucide/svelte/icons/salad';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import { toast } from 'svelte-sonner';
 	import type { Snippet } from 'svelte';
 	import type { Row } from '@myfit/shared/client';
@@ -36,19 +35,11 @@
 	// svelte-ignore state_referenced_locally
 	const schema = recipeFormSchema(takenNames);
 	// svelte-ignore state_referenced_locally
-	const form = superForm(
-		defaults(initialData ?? { id: crypto.randomUUID(), name: '', ingredients: [] }, zod4(schema)),
-		{
-			SPA: true,
-			dataType: 'json',
-			validators: zod4Client(schema),
-			resetForm: false,
-			onUpdate: async ({ form }) => {
-				if (!form.valid) return toast.error(m['errors.formInvalid']());
-				await onSubmit(form.data);
-			}
-		}
-	);
+	const form = spaForm(schema, {
+		initial: initialData ?? { id: crypto.randomUUID(), name: '', ingredients: [] },
+		onValid: onSubmit,
+		onInvalid: () => toast.error(m['errors.formInvalid']())
+	});
 	const { form: formData, errors, enhance } = form;
 
 	const ingredients = $derived($formData.ingredients);

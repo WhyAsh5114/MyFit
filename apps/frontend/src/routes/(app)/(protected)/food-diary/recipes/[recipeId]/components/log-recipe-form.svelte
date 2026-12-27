@@ -7,8 +7,7 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
+	import { spaForm } from '#lib/hooks/spa-form.js';
 	import { toast } from 'svelte-sonner';
 	import type { Snippet } from 'svelte';
 	import type { Row } from '@myfit/shared/client';
@@ -37,13 +36,10 @@
 	let { recipe, meals, initialData, onSubmit, submit }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	const form = superForm(defaults(initialData, zod4(logRecipeFormSchema)), {
-		SPA: true,
-		validators: zod4Client(logRecipeFormSchema),
-		onUpdate: async ({ form }) => {
-			if (!form.valid) return toast.error(m['errors.formInvalid']());
-			await onSubmit(form.data);
-		}
+	const form = spaForm(logRecipeFormSchema, {
+		initial: initialData,
+		onValid: onSubmit,
+		onInvalid: () => toast.error(m['errors.formInvalid']())
 	});
 	const { form: formData, enhance } = form;
 
