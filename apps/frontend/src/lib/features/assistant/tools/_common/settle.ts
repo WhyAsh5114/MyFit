@@ -11,3 +11,27 @@ export function settle<T extends WithId>(asked: T[], written: WithId[], notFound
 		notFound: [...notFound, ...asked.filter(({ id }) => !ids.has(id)).map(({ id }) => id)]
 	};
 }
+
+type Update = WithId & { changes: object };
+
+const changesSomething = ({ changes }: Update) => Object.keys(changes).length > 0;
+
+/** The planned updates in the form the mutations write, without those that change nothing. */
+export const changesToWrite = <T extends Update>(updates: T[]) =>
+	updates
+		.filter(changesSomething)
+		.map(({ id, changes }): { id: string; data: T['changes'] } => ({ id, data: changes }));
+
+/**
+ * `settle` for planned updates. Entries the edit leaves as they were count as updated: they are what
+ * the user wanted.
+ */
+export const settleUpdates = <T extends Update>(
+	planned: { updates: T[]; notFound: string[] },
+	written: WithId[]
+) =>
+	settle(
+		planned.updates,
+		[...written, ...planned.updates.filter((update) => !changesSomething(update))],
+		planned.notFound
+	);

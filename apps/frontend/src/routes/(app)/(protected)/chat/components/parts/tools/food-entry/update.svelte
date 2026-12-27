@@ -7,7 +7,7 @@
 		parseLocalDateTime,
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
-	import { settle } from '#lib/features/assistant/tools/_common/settle.js';
+	import { changesToWrite, settleUpdates } from '#lib/features/assistant/tools/_common/settle.js';
 	import { formatAmount } from '#lib/format.js';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import ChangesTable from '../_common/changes-table.svelte';
@@ -22,38 +22,27 @@
 	const context = getChatPageContext();
 	const updateFoodEntries = useUpdateFoodEntries();
 
-	async function confirm(planned: Awaited<ReturnType<typeof planUpdates>>) {
-		const changing = planned.updates.filter((update) => Object.keys(update.changes).length > 0);
-		// Entries the edit leaves as they were count as updated: they are what the user wanted.
-		const unchanged = planned.updates.filter((update) => !changing.includes(update));
-		let updated;
-		try {
-			updated = await updateFoodEntries.mutateAsync({
-				userId: context.session.userId,
-				changes: changing.map((update) => ({ id: update.id, data: update.changes }))
-			});
-		} catch {
-			return; // The mutation showed a toast, and the card stays open for another try.
-		}
-		const { done, notFound } = settle(
-			planned.updates,
-			[...updated, ...unchanged],
-			planned.notFound
-		);
-		await context.session.answer({
+	const confirm = (planned: Awaited<ReturnType<typeof planUpdates>>) =>
+		context.session.confirm({
 			tool: 'updateFoodEntries',
 			toolCallId: part.toolCallId,
-			output: { updated: done.map(summarizeUpdate), cancelled: false, notFound }
+			write: () =>
+				updateFoodEntries.mutateAsync({
+					userId: context.session.userId,
+					changes: changesToWrite(planned.updates)
+				}),
+			output: (updated) => {
+				const { done, notFound } = settleUpdates(planned, updated);
+				return { updated: done.map(summarizeUpdate), cancelled: false, notFound };
+			}
 		});
-	}
 
-	function cancel() {
-		void context.session.answer({
+	const cancel = () =>
+		context.session.answer({
 			tool: 'updateFoodEntries',
 			toolCallId: part.toolCallId,
 			output: { updated: [], cancelled: true, notFound: [] }
 		});
-	}
 </script>
 
 <ToolStates

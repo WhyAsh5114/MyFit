@@ -19,31 +19,27 @@
 	const context = getChatPageContext();
 	const deleteRecipes = useDeleteRecipes();
 
-	async function confirm(found: Awaited<ReturnType<typeof findRecipesToDelete>>) {
-		let deleted;
-		try {
-			deleted = await deleteRecipes.mutateAsync({
-				userId: context.session.userId,
-				ids: found.recipes.map(({ id }) => id)
-			});
-		} catch {
-			return; // The mutation showed a toast, and the card stays open for another try.
-		}
-		const { done, notFound } = settle(found.recipes, deleted, found.notFound);
-		await context.session.answer({
+	const confirm = (found: Awaited<ReturnType<typeof findRecipesToDelete>>) =>
+		context.session.confirm({
 			tool: 'deleteRecipes',
 			toolCallId: part.toolCallId,
-			output: { deleted: done.map(summarizeDeletedRecipe), cancelled: false, notFound }
+			write: () =>
+				deleteRecipes.mutateAsync({
+					userId: context.session.userId,
+					ids: found.recipes.map(({ id }) => id)
+				}),
+			output: (deleted) => {
+				const { done, notFound } = settle(found.recipes, deleted, found.notFound);
+				return { deleted: done.map(summarizeDeletedRecipe), cancelled: false, notFound };
+			}
 		});
-	}
 
-	function cancel() {
-		void context.session.answer({
+	const cancel = () =>
+		context.session.answer({
 			tool: 'deleteRecipes',
 			toolCallId: part.toolCallId,
 			output: { deleted: [], cancelled: true, notFound: [] }
 		});
-	}
 </script>
 
 <ToolStates

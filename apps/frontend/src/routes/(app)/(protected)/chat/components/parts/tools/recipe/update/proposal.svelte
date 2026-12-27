@@ -28,33 +28,28 @@
 		planned.duplicateName || planned.emptyIngredients || !planned.nextRecipe
 	);
 
-	async function confirm() {
-		if (!planned.nextRecipe || blocked) return;
-		if (planned.hasChanges) {
-			try {
-				await saveRecipe.mutateAsync({
-					recipe: planned.nextRecipe,
-					userId: context.session.userId
-				});
-			} catch {
-				return;
-			}
-		}
-		await context.session.answer({
+	function confirm() {
+		const { nextRecipe } = planned;
+		if (!nextRecipe || blocked) return;
+		return context.session.confirm({
 			tool: 'updateRecipe',
 			toolCallId,
-			output: {
+			write: async () => {
+				if (!planned.hasChanges) return;
+				await saveRecipe.mutateAsync({ recipe: nextRecipe, userId: context.session.userId });
+			},
+			output: () => ({
 				updated: true,
 				cancelled: false,
 				notFound: false,
 				notFoundIngredients: planned.notFoundIngredients,
 				recipe: summarizeRecipeUpdate(planned)
-			}
+			})
 		});
 	}
 
-	function cancel() {
-		void context.session.answer({
+	const cancel = () =>
+		context.session.answer({
 			tool: 'updateRecipe',
 			toolCallId,
 			output: {
@@ -65,7 +60,6 @@
 				recipe: null
 			}
 		});
-	}
 </script>
 
 {#snippet macroDelta(letter: string, color: string, before: number, after: number)}
