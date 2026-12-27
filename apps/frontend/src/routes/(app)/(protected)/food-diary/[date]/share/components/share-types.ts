@@ -9,8 +9,7 @@ export type ShareCardKind = (typeof SHARE_CARDS)[number];
 export const SHARE_THEMES = ['photo', 'dark'] as const;
 export type ShareTheme = (typeof SHARE_THEMES)[number];
 
-export const SHARE_FORMATS = ['4:5', '9:16'] as const;
-export type ShareFormat = (typeof SHARE_FORMATS)[number];
+export type ShareFormat = '4:5' | '9:16';
 
 /** Fixed logical poster dimensions so layout never reflows across screen sizes or aspect ratios. */
 export const CARD_WIDTH = 360;
