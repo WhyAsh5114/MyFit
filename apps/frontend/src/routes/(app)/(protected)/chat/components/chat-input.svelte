@@ -99,6 +99,16 @@
 		attach(files);
 	}
 
+	function onPaste(event: ClipboardEvent) {
+		const data = event.clipboardData;
+		// Text copied from a document can carry a picture of itself: that is a text paste.
+		if (!data || data.getData('text/plain')) return;
+		const files = Array.from(data.files).filter((file) => file.type.startsWith('image/'));
+		if (files.length === 0) return;
+		event.preventDefault();
+		attach(files);
+	}
+
 	function copyChat() {
 		navigator.clipboard.writeText(JSON.stringify(chat.messages, null, 2));
 		toast.success(m['chat.copied']());
@@ -174,7 +184,12 @@
 		</InputGroup.Addon>
 	{/if}
 	<!-- Enter adds a line; only the Send button sends (DESIGN.md, Chat). -->
-	<InputGroup.Textarea bind:value={input} placeholder={m['chat.placeholder']()} class="max-h-40" />
+	<InputGroup.Textarea
+		bind:value={input}
+		placeholder={m['chat.placeholder']()}
+		class="max-h-40"
+		onpaste={onPaste}
+	/>
 	<InputGroup.Addon align="block-end" class="gap-3">
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>

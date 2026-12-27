@@ -478,7 +478,7 @@ test('the chat history picker stays below its trigger and avoids raising the key
 const PNG =
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-test('a message carries the photos picked together, up to four', async ({ page }) => {
+test('a message carries the photos picked together and pasted, up to four', async ({ page }) => {
 	const bodies: { messages: { parts: { type: string; url?: string }[] }[] }[] = [];
 	await page.route(`${API}/api/chat`, async (route) => {
 		const request = route.request();
@@ -512,10 +512,19 @@ test('a message carries the photos picked together, up to four', async ({ page }
 	await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(3);
 	await page.getByRole('button', { name: 'Remove two.png' }).click();
 
-	await picker.setInputFiles([photo('four.png'), photo('five.png'), photo('six.png')]);
+	// What the browser sends for a copied image.
+	await page.getByPlaceholder('Tell me what you ate...').evaluate((box, png) => {
+		const clipboardData = new DataTransfer();
+		const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0));
+		clipboardData.items.add(new File([bytes], 'pasted.png', { type: 'image/png' }));
+		box.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
+	}, PNG);
+	await expect(page.getByRole('button', { name: 'Remove pasted.png' })).toBeVisible();
+
+	await picker.setInputFiles([photo('four.png'), photo('five.png')]);
 	await expect(page.getByText('You can send up to 4 images at a time.')).toBeVisible();
 	await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
-	await expect(page.getByRole('button', { name: 'Remove six.png' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Remove five.png' })).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Send' }).click();
 	await expect(page.getByText('Nice lunch.')).toBeVisible();
