@@ -269,7 +269,7 @@ test('a recipe logged from All recipes goes in the meal that was opened', async 
 	await page.getByRole('button', { name: 'Log Yogurt bowl' }).click();
 	await expect(page).toHaveURL(new RegExp(`/food-diary/${day(1)}$`));
 	await page.getByRole('link', { name: /^Greek yogurt/ }).click();
-	await expect(page.getByRole('combobox')).toHaveText('Dinner');
+	await expect(page.getByRole('combobox', { name: 'Meal', exact: true })).toHaveText('Dinner');
 
 	// The link from Add food keeps the day and meal, and so do the breadcrumbs.
 	await page.goto(`/food-diary/${day(1)}`);

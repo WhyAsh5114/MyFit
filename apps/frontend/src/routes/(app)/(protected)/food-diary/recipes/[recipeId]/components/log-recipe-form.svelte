@@ -2,16 +2,12 @@
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Item from '#lib/components/ui/item/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import ClockIcon from '@lucide/svelte/icons/clock';
-	import GroupIcon from '@lucide/svelte/icons/group';
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
-	import { dateProxy, defaults, superForm, type SuperForm } from 'sveltekit-superforms';
+	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { toast } from 'svelte-sonner';
 	import type { Snippet } from 'svelte';
@@ -19,6 +15,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
+	import TimeAndMealFields from '../../../components/time-and-meal-fields.svelte';
 	import FormHeader from '#lib/components/form-header.svelte';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { foodDetail } from '#lib/components/food/food-detail.js';
@@ -50,7 +47,6 @@
 		}
 	});
 	const { form: formData, enhance } = form;
-	const eatenAt = dateProxy(form, 'eatenAt', { format: 'datetime-local' });
 
 	const portions = $derived(
 		isEmptyNumber($formData.portions) || $formData.portions <= 0 ? 0 : $formData.portions
@@ -135,50 +131,7 @@
 			{/each}
 		</div>
 
-		<Form.Field {form} name="eatenAt">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>
-						<ClockIcon class="size-4" />
-						{m['foodDiary.entryEatenAt']()}
-					</Form.Label>
-					<Input {...props} type="datetime-local" bind:value={$eatenAt} />
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
-		{#if meals.length > 0}
-			<Form.Field {form} name="mealId">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>
-							<GroupIcon class="size-4" />
-							{m['foodDiary.entryMeal']()}
-						</Form.Label>
-						<Select.Root
-							type="single"
-							value={$formData.mealId ?? undefined}
-							onValueChange={(value) => ($formData.mealId = value === '' ? null : value)}
-							allowDeselect
-							{...props}
-						>
-							<Select.Trigger class="w-full">
-								{meals.find((meal) => meal.id === $formData.mealId)?.name ??
-									m['foodDiary.noMealFilter']()}
-							</Select.Trigger>
-							<Select.Content>
-								<Select.Group>
-									{#each meals as meal (meal.id)}
-										<Select.Item value={meal.id} label={meal.name}>{meal.name}</Select.Item>
-									{/each}
-								</Select.Group>
-							</Select.Content>
-						</Select.Root>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-		{/if}
+		<TimeAndMealFields {form} {meals} />
 	</div>
 
 	{@render submit({ form })}
