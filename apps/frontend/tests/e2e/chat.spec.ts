@@ -9,6 +9,15 @@ const CORS = {
 	'access-control-allow-methods': 'POST, OPTIONS'
 };
 
+const yogurt = {
+	name: 'Greek yogurt',
+	quantityG: 150,
+	energyKcal_100g: 65,
+	carbohydratesG_100g: 4,
+	fatG_100g: 0.4,
+	proteinsG_100g: 10
+};
+
 /** A response in the AI SDK's UI message stream format, which the chat client reads. */
 const stream = (...chunks: object[]) => ({
 	status: 200,
@@ -79,14 +88,6 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 
 test('the chat reads the diary on the device and answers from it', async ({ page }) => {
 	const today = new Date().toLocaleDateString('en-CA');
-	const yogurt = {
-		name: 'Greek yogurt',
-		quantityG: 150,
-		energyKcal_100g: 65,
-		carbohydratesG_100g: 4,
-		fatG_100g: 0.4,
-		proteinsG_100g: 10
-	};
 	type Body = {
 		today?: string;
 		messages: { role: string; parts: { type: string; output?: unknown }[] }[];
@@ -225,6 +226,57 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 			output: expect.objectContaining({ logged: true, meal: 'Dinner' })
 		})
 	);
+});
+
+test('the chat saves a recipe, and blocks a second one with the same name', async ({ page }) => {
+	await page.route(`${API}/api/chat`, async (route) => {
+		const request = route.request();
+		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+		const { messages } = request.postDataJSON() as { messages: { role: string }[] };
+		const start = [{ type: 'start' }, { type: 'start-step' }];
+		const end = [{ type: 'finish-step' }, { type: 'finish' }];
+		await route.fulfill(
+			messages.at(-1)?.role === 'user'
+				? stream(
+						...start,
+						{
+							type: 'tool-input-available',
+							toolCallId: crypto.randomUUID(),
+							toolName: 'createRecipe',
+							input: { name: 'Yogurt bowl', ingredients: [yogurt] }
+						},
+						...end
+					)
+				: stream(
+						...start,
+						{ type: 'text-start', id: 't' },
+						{ type: 'text-delta', id: 't', delta: 'All done.' },
+						{ type: 'text-end', id: 't' },
+						...end
+					)
+		);
+	});
+
+	await signUp(page);
+	await page.goto('/chat');
+	const ask = async () => {
+		await page.getByPlaceholder('Tell me what you ate...').fill('Save my yogurt bowl');
+		await page.getByRole('button', { name: 'Send' }).click();
+	};
+	const save = page.getByRole('button', { name: 'Save recipe' });
+
+	await ask();
+	await save.click();
+	await expect(page.getByText('All done.')).toBeVisible();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+	await ask();
+	await expect(save).toBeDisabled();
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByText('Cancelled')).toBeVisible();
+
+	await page.goto('/food-diary/recipes');
+	await expect(page.getByText('Yogurt bowl')).toHaveCount(1);
 });
 
 test('the chat logs an activity, reads it back, changes it and deletes it', async ({ page }) => {
