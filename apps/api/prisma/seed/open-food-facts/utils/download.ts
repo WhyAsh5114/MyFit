@@ -4,7 +4,7 @@ import { access, rename, rm } from 'node:fs/promises';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
-import { logInfo, logWarning } from './logging.ts';
+import { logDownloadProgress, logInfo, logSuccess, logWarning } from './logging.ts';
 
 /** Read the whole gzip so truncated responses never become reusable cache files. */
 async function validateGzip(file: string): Promise<void> {
@@ -24,6 +24,7 @@ export async function prepareDownload(url: string, dest: string, refresh = false
 	if (!refresh) {
 		try {
 			await access(dest);
+			logInfo('Checking the cached CSV...');
 			await validateGzip(dest);
 			logInfo('Using validated cached CSV');
 			return;
@@ -43,7 +44,22 @@ export async function prepareDownload(url: string, dest: string, refresh = false
 			await response.body?.cancel();
 			throw new Error(`Download failed: ${response.status}`);
 		}
-		await pipeline(response.body, createWriteStream(part));
+		const totalBytes = Number(response.headers.get('content-length') ?? 0);
+		const startedAt = Date.now();
+		let bytes = 0;
+		await pipeline(
+			response.body,
+			async function* (chunks: AsyncIterable<Uint8Array>) {
+				for await (const chunk of chunks) {
+					bytes += chunk.length;
+					logDownloadProgress(bytes, totalBytes, (Date.now() - startedAt) / 1000);
+					yield chunk;
+				}
+			},
+			createWriteStream(part)
+		);
+		logSuccess('Download complete');
+		logInfo('Checking the downloaded file...');
 		await validateGzip(part);
 		await rename(part, dest);
 	} finally {

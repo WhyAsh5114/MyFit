@@ -6,7 +6,7 @@ Use Bun and a PostgreSQL database with the current schema migrations applied. Th
 
 The API container applies migrations, then runs the seed when `NutritionData` is empty. It starts the API only after the import succeeds. An import failure stops deployment. Later restarts skip the download and import when food rows already exist.
 
-The full Open Food Facts export is large. Allow enough disk space for the compressed export and enough time for the download and import. Set the deployment startup deadline and health-check grace period to cover the initial import; the image's default 60-second grace period covers ordinary restarts only. To provision separately, run these commands before starting the API:
+The full Open Food Facts export is large (about 1.5 GB compressed). The download and import report their progress: on one updating line in a terminal, and as a new line every 10 seconds in container logs. Allow enough disk space for the compressed export and enough time for the download and import. Set the deployment startup deadline and health-check grace period to cover the initial import; the image's default 60-second grace period covers ordinary restarts only. To provision separately, run these commands before starting the API:
 
 ```sh
 pnpm --filter @myfit/shared db:migrate

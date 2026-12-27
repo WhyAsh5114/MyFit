@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { prepareDownload } from '#prisma/seed/open-food-facts/utils/download.js';
 
 test('cache replacement requires a complete gzip and leaves the previous file on failure', async () => {
@@ -44,6 +44,31 @@ test('cache replacement requires a complete gzip and leaves the previous file on
 		await prepareDownload(`${url}/valid`, dest);
 		assert.deepEqual(await readFile(dest), replacement);
 	} finally {
+		await new Promise<void>((resolve, reject) =>
+			server.close((error) => (error ? reject(error) : resolve()))
+		);
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('reports how much of the download is done', async () => {
+	const directory = await mkdtemp(path.join(tmpdir(), 'nutrition-download-'));
+	const body = gzipSync('food data');
+	const server = createServer((_request, response) => {
+		response.writeHead(200, { 'content-length': body.length }).end(body);
+	});
+	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+	const address = server.address();
+	assert.ok(address && typeof address !== 'string');
+	const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+	try {
+		await prepareDownload(
+			`http://127.0.0.1:${address.port}`,
+			path.join(directory, 'products.csv.gz')
+		);
+		expect(output).toHaveBeenCalledWith(expect.stringMatching(/Downloaded .* MB \(100\.0%\)/));
+	} finally {
+		output.mockRestore();
 		await new Promise<void>((resolve, reject) =>
 			server.close((error) => (error ? reject(error) : resolve()))
 		);
