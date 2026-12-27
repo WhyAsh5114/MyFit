@@ -6,12 +6,18 @@
 	import * as Message from '#lib/components/ui/message/index.js';
 	import * as MessageScroller from '#lib/components/ui/message-scroller/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import { cn } from '#lib/utils.js';
 	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
 	import { getChatPageContext } from './chat.svelte';
 	import ChatMessage from './chat-message.svelte';
 
 	const context = getChatPageContext();
 	const chat = $derived(context.session.chat);
+
+	// Under a reply that goes on after a tool, the row sits where the next part will appear.
+	const statusRow = $derived(
+		cn('px-1 pb-2.5', { 'pt-2.5': chat.messages.at(-1)?.role !== 'assistant' })
+	);
 </script>
 
 <MessageScroller.Provider autoScroll>
@@ -38,8 +44,9 @@
 						</Empty.Header>
 					</Empty.Root>
 				{/each}
+				<!-- These rows aren't messages, so they repeat the items' padding to line up with them. -->
 				{#if chat.status === 'error'}
-					<Message.Root>
+					<Message.Root class={statusRow}>
 						<Message.Content>
 							<Bubble.Root variant="destructive">
 								<Bubble.Content>{m['chat.error']()}</Bubble.Content>
@@ -56,7 +63,7 @@
 					</Message.Root>
 				{/if}
 				{#if chat.status === 'submitted'}
-					<Message.Root>
+					<Message.Root class={statusRow}>
 						<Message.Content>
 							<Spinner class="text-muted-foreground" />
 						</Message.Content>
