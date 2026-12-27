@@ -94,7 +94,6 @@
 		initialData={toForm(data.recipe)}
 		takenNames={data.takenNames}
 		history={data.history}
-		formId="edit-recipe-form"
 		onSubmit={handleSubmit}
 	>
 		{#snippet submit()}
@@ -112,7 +111,7 @@
 						{m['foodDiary.recipes.delete']()}
 					{/if}
 				</Button>
-				<Button type="submit" form="edit-recipe-form" disabled={saveRecipe.isPending}>
+				<Button type="submit" disabled={saveRecipe.isPending}>
 					{#if saveRecipe.isPending}
 						<Spinner />
 					{:else}

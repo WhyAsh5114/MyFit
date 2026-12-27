@@ -62,16 +62,10 @@
 		recipe={data.recipe}
 		meals={data.meals}
 		initialData={{ portions: 1, eatenAt: data.eatenAt, mealId: data.mealId }}
-		formId="log-recipe-form"
 		onSubmit={handleSubmit}
 	>
 		{#snippet submit()}
-			<Button
-				type="submit"
-				class="mt-auto"
-				form="log-recipe-form"
-				disabled={createFoodEntries.isPending}
-			>
+			<Button type="submit" class="mt-auto" disabled={createFoodEntries.isPending}>
 				{#if createFoodEntries.isPending}
 					<Spinner />
 				{:else}

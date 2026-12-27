@@ -7,7 +7,7 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SquarePenIcon from '@lucide/svelte/icons/square-pen';
 	import UtensilsIcon from '@lucide/svelte/icons/utensils';
-	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
+	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { toast } from 'svelte-sonner';
 	import type { Snippet } from 'svelte';
@@ -31,11 +31,10 @@
 		recipe: Row<'Recipe'> & { ingredients: Row<'RecipeIngredient'>[] };
 		meals: Row<'Meal'>[];
 		initialData: LogRecipeFormSchema;
-		formId: string;
 		onSubmit: (data: LogRecipeFormSchema) => Promise<void>;
-		submit: Snippet<[{ form: SuperForm<LogRecipeFormSchema> }]>;
+		submit: Snippet;
 	};
-	let { recipe, meals, initialData, formId, onSubmit, submit }: Props = $props();
+	let { recipe, meals, initialData, onSubmit, submit }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	const form = superForm(defaults(initialData, zod4(logRecipeFormSchema)), {
@@ -54,7 +53,7 @@
 	const mix = $derived(combinedPer100g(recipe.ingredients));
 </script>
 
-<form use:enhance id={formId} class="flex grow flex-col gap-6">
+<form use:enhance class="flex grow flex-col gap-6">
 	<FormHeader title={recipe.name}>
 		{#snippet action()}
 			<Button
@@ -134,5 +133,5 @@
 		<TimeAndMealFields {form} {meals} />
 	</div>
 
-	{@render submit({ form })}
+	{@render submit()}
 </form>

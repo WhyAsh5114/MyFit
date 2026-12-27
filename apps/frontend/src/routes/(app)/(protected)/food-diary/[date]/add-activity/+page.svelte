@@ -36,16 +36,10 @@
 	activityPreferences={data.activityPreferences}
 	macroMetrics={data.macroMetrics}
 	macroTargets={data.macroTargets}
-	formId="create-activity-entry-form"
 	onSubmit={handleSubmit}
 >
 	{#snippet submit()}
-		<Button
-			type="submit"
-			form="create-activity-entry-form"
-			class="mt-auto"
-			disabled={createActivityEntry.isPending}
-		>
+		<Button type="submit" class="mt-auto" disabled={createActivityEntry.isPending}>
 			{#if createActivityEntry.isPending}
 				<Spinner />
 			{:else}

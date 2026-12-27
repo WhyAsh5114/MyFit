@@ -79,7 +79,6 @@
 	<FoodEntryForm
 		initialData={foodEntryToFoodEntryFormSchema(data.foodEntry)}
 		allowProductEdit
-		formId="edit-food-entry-form"
 		onSubmit={handleSubmit}
 		meals={data.meals}
 	>
@@ -98,7 +97,7 @@
 						{m['foodDiary.deleteEntry']()}
 					{/if}
 				</Button>
-				<Button type="submit" form="edit-food-entry-form" disabled={updateFoodEntry.isPending}>
+				<Button type="submit" disabled={updateFoodEntry.isPending}>
 					{#if updateFoodEntry.isPending}
 						<Spinner />
 					{:else}

@@ -95,7 +95,7 @@ const form = superForm(
 
 - **Always `SPA: true`.** There are no server actions.
 - **`zod4` for initial values, `zod4Client` for browser validation.**
-- **Let the parent page inject the submit button** through a `submit` snippet, so the form works on both create and edit pages.
+- **Let the parent page inject the submit button** through a `submit` snippet, so the form works on both create and edit pages. The form renders it inside its own `<form>`, so the button needs no `form` id.
 
 ## i18n (Paraglide)
 

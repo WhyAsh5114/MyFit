@@ -13,7 +13,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import FoodEntryForm from './food-entry-form.svelte';
 
-	type Props = Omit<ComponentProps<typeof FoodEntryForm>, 'formId' | 'onSubmit' | 'submit'> & {
+	type Props = Omit<ComponentProps<typeof FoodEntryForm>, 'onSubmit' | 'submit'> & {
 		userId: string;
 		/** Where the food came from, for analytics. */
 		source: 'search' | 'manual' | 'history';
@@ -31,14 +31,9 @@
 </script>
 
 <!-- The form a new food is logged from, whichever page it was picked on. -->
-<FoodEntryForm {...formProps} formId="create-food-entry-form" onSubmit={handleSubmit}>
+<FoodEntryForm {...formProps} onSubmit={handleSubmit}>
 	{#snippet submit()}
-		<Button
-			type="submit"
-			class="mt-auto"
-			form="create-food-entry-form"
-			disabled={createFoodEntry.isPending}
-		>
+		<Button type="submit" class="mt-auto" disabled={createFoodEntry.isPending}>
 			{#if createFoodEntry.isPending}
 				<Spinner />
 			{:else}

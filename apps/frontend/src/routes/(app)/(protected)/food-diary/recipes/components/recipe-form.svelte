@@ -4,7 +4,7 @@
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import SaladIcon from '@lucide/svelte/icons/salad';
-	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
+	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import { toast } from 'svelte-sonner';
 	import type { Snippet } from 'svelte';
@@ -28,11 +28,10 @@
 		/** The names of the user's other recipes, which this one can't take. */
 		takenNames: string[];
 		history: HistoryFood<Row<'FoodEntry'>>[];
-		formId: string;
 		onSubmit: (data: RecipeFormSchema) => Promise<void>;
-		submit: Snippet<[{ form: SuperForm<RecipeFormSchema> }]>;
+		submit: Snippet;
 	};
-	let { initialData, takenNames, history, formId, onSubmit, submit }: Props = $props();
+	let { initialData, takenNames, history, onSubmit, submit }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	const schema = recipeFormSchema(takenNames);
@@ -90,7 +89,7 @@
 	}
 </script>
 
-<form use:enhance id={formId} class="flex grow flex-col gap-6">
+<form use:enhance class="flex grow flex-col gap-6">
 	<Form.Field {form} name="name">
 		<Form.Control>
 			{#snippet children({ props })}
@@ -150,5 +149,5 @@
 		{/if}
 	</section>
 
-	{@render submit({ form })}
+	{@render submit()}
 </form>

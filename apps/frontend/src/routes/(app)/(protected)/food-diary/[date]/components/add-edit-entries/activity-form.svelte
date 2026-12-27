@@ -30,7 +30,6 @@
 		activityPreferences: Row<'ActivityPreferences'> | null;
 		macroMetrics: Row<'MacroMetrics'> | null;
 		macroTargets: Row<'MacroTargets'> | null;
-		formId: string;
 		onSubmit: (data: ActivityFormSchema) => Promise<void>;
 		submit: Snippet;
 	};
@@ -42,7 +41,6 @@
 		activityPreferences,
 		macroMetrics,
 		macroTargets,
-		formId,
 		onSubmit,
 		submit
 	}: Props = $props();
@@ -80,7 +78,7 @@
 	};
 </script>
 
-<form use:enhance id={formId} class="flex grow flex-col gap-6">
+<form use:enhance class="flex grow flex-col gap-6">
 	<FormHeader
 		title={$formData.name.trim() || m['foodDiary.newActivity']()}
 		description={formatDate(day.toDate(getLocalTimeZone()), 'short')}

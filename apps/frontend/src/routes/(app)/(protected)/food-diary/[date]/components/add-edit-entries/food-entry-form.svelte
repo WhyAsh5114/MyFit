@@ -6,7 +6,7 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { superForm, defaults, type SuperForm } from 'sveltekit-superforms';
+	import { superForm, defaults } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import {
 		foodEntryFormSchema,
@@ -31,9 +31,8 @@
 		defaultEatenAt?: Date;
 		/** When `initialData` is absent: the meal a new entry starts in. */
 		defaultMealId?: string | null;
-		formId: string;
 		onSubmit: (data: FoodEntryFormSchema) => Promise<void>;
-		submit: Snippet<[{ form: SuperForm<FoodEntryFormSchema> }]>;
+		submit: Snippet;
 		allowProductEdit: boolean;
 		meals: Row<'Meal'>[];
 	};
@@ -44,7 +43,6 @@
 		onSubmit,
 		submit,
 		allowProductEdit,
-		formId,
 		meals
 	}: Props = $props();
 
@@ -87,7 +85,7 @@
 	}
 </script>
 
-<form use:enhance id={formId} class="flex grow flex-col gap-6">
+<form use:enhance class="flex grow flex-col gap-6">
 	<FormHeader
 		title={$formData.productName || m['foodDiary.noName']()}
 		description={$formData.brands ?? m['foodDiary.noBrand']()}
@@ -197,5 +195,5 @@
 		<TimeAndMealFields {form} {meals} />
 	</div>
 
-	{@render submit({ form })}
+	{@render submit()}
 </form>

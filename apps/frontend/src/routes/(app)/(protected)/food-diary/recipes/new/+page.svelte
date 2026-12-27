@@ -25,14 +25,9 @@
 	}
 </script>
 
-<RecipeForm
-	takenNames={data.takenNames}
-	history={data.history}
-	formId="create-recipe-form"
-	onSubmit={handleSubmit}
->
+<RecipeForm takenNames={data.takenNames} history={data.history} onSubmit={handleSubmit}>
 	{#snippet submit()}
-		<Button type="submit" class="mt-auto" form="create-recipe-form" disabled={saveRecipe.isPending}>
+		<Button type="submit" class="mt-auto" disabled={saveRecipe.isPending}>
 			{#if saveRecipe.isPending}
 				<Spinner />
 			{:else}

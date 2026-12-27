@@ -8,7 +8,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import { mealsFormSchema, type MealsFormSchema } from '#lib/features/food-diary/meals/schema.js';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
-	import { defaults, superForm, type SuperForm } from 'sveltekit-superforms';
+	import { defaults, superForm } from 'sveltekit-superforms';
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import FormHeader from '#lib/components/form-header.svelte';
@@ -18,7 +18,7 @@
 	type Props = {
 		initialData: Row<'Meal'>[];
 		onSubmit: (data: MealsFormSchema) => Promise<unknown>;
-		submit: Snippet<[{ form: SuperForm<MealsFormSchema> }]>;
+		submit: Snippet;
 	};
 
 	let { initialData, onSubmit, submit }: Props = $props();
@@ -110,6 +110,6 @@
 			{/snippet}
 		</DragOverlay>
 
-		{@render submit({ form })}
+		{@render submit()}
 	</DragDropProvider>
 </form>

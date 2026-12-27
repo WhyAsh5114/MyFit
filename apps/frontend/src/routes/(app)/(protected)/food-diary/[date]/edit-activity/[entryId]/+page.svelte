@@ -87,7 +87,6 @@
 		activityPreferences={data.activityPreferences}
 		macroMetrics={data.macroMetrics}
 		macroTargets={data.macroTargets}
-		formId="edit-activity-entry-form"
 		onSubmit={handleSubmit}
 	>
 		{#snippet submit()}
@@ -105,11 +104,7 @@
 						{m['foodDiary.deleteEntry']()}
 					{/if}
 				</Button>
-				<Button
-					type="submit"
-					form="edit-activity-entry-form"
-					disabled={updateActivityEntry.isPending}
-				>
+				<Button type="submit" disabled={updateActivityEntry.isPending}>
 					{#if updateActivityEntry.isPending}
 						<Spinner />
 					{:else}
