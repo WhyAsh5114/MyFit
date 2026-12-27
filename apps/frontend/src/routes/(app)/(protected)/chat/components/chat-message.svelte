@@ -16,15 +16,22 @@
 	// holds the parts as last rendered, which the next copy of the message is compared against.
 	const shown: { parts: MyUIMessage['parts'] } = { parts: [] };
 	const parts = $derived((shown.parts = reuseUnchanged(shown.parts, message.parts)));
+	const files = $derived(parts.filter((part) => part.type === 'file'));
 </script>
 
 <Message.Root align={isUser ? 'end' : 'start'}>
 	<Message.Content>
+		<!-- A message's photos come first, side by side. -->
+		{#if files.length > 0}
+			<div data-slot="message-files" class="flex max-w-76 flex-wrap justify-end gap-2">
+				{#each files as part, index (index)}
+					<FilePart {part} />
+				{/each}
+			</div>
+		{/if}
 		{#each parts as part, index (index)}
 			{#if part.type === 'text'}
 				<TextPart {part} role={message.role} />
-			{:else if part.type === 'file'}
-				<FilePart {part} />
 			{:else if part.type === 'reasoning'}
 				<ReasoningPart {part} />
 			{:else if isStaticToolUIPart(part)}

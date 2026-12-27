@@ -33,7 +33,7 @@ If the label only gives values per serving, divide each one by the serving's wei
 
 ## Log by chat
 
-1. In the diary, tap {{logWithChat}}. Describe what you ate, or attach a photo.
+1. In the diary, tap {{logWithChat}}. Describe what you ate, or attach up to four photos.
 2. If MyFit asks about the portion or how it was cooked, pick an answer.
 3. Check the amount, meal and nutrition on the card, then tap {{log}}. Nothing is added to your diary until you do.
 

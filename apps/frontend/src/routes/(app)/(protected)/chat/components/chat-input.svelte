@@ -16,37 +16,49 @@
 	import imageCompression from 'browser-image-compression';
 	import posthog from 'posthog-js';
 	import { toast } from 'svelte-sonner';
-	import { CHAT_IMAGE_URL_PREFIX } from '@myfit/shared/constants';
+	import { CHAT_IMAGE_URL_PREFIX, CHAT_IMAGES_PER_MESSAGE } from '@myfit/shared/constants';
 	import { useUploadChatImage } from '#lib/features/assistant/chat-image/mutations/upload.js';
 	import { getChatPageContext } from './chat.svelte';
 
 	/** A photo being attached. `id` is set once object storage has it; the message refers to it by id. */
-	type Image = { name: string; mediaType: string; previewUrl?: string; id?: string };
+	type Image = {
+		key: string;
+		name: string;
+		mediaType: string;
+		previewUrl?: string;
+		id?: string;
+	};
 
 	const context = getChatPageContext();
 	const chat = $derived(context.session.chat);
 	const uploadImage = useUploadChatImage();
 
 	let input = $state('');
-	let image = $state<Image | null>(null);
+	let images = $state<Image[]>([]);
 	let fileInput: HTMLInputElement;
 	let cameraInput: HTMLInputElement;
 
 	const busy = $derived(chat.status === 'submitted' || chat.status === 'streaming');
-	const canSend = $derived(!busy && !(image && !image.id) && (input.trim() !== '' || !!image?.id));
+	const canSend = $derived(
+		!busy && images.every((image) => image.id) && (input.trim() !== '' || images.length > 0)
+	);
 
-	/** Counts attaches, so a slow one that was replaced or removed doesn't overwrite the newer one. */
-	let attachCount = 0;
+	/** Attaches each photo in `files`, up to the most one message can carry. */
+	function attach(files: File[]) {
+		const room = CHAT_IMAGES_PER_MESSAGE - images.length;
+		if (files.length > room) toastFull();
+		for (const file of files.slice(0, Math.max(0, room))) void attachOne(file);
+	}
 
-	async function attach(event: Event & { currentTarget: HTMLInputElement }) {
-		const target = event.currentTarget;
-		const file = target.files?.[0];
-		target.value = '';
-		if (!file) return;
+	function toastFull() {
+		toast.error(m['chat.tooManyImages']({ count: CHAT_IMAGES_PER_MESSAGE }));
+	}
 
-		const attempt = ++attachCount;
-		const current = () => attempt === attachCount && image !== null;
-		image = { name: file.name, mediaType: file.type };
+	async function attachOne(file: File) {
+		const key = crypto.randomUUID();
+		// Undefined once the user removes the photo, so a slow upload can't bring it back.
+		const current = () => images.find((image) => image.key === key);
+		images.push({ key, name: file.name, mediaType: file.type });
 		try {
 			const compressed = await imageCompression(file, {
 				maxSizeMB: 1,
@@ -54,22 +66,37 @@
 				useWebWorker: true,
 				fileType: 'image/jpeg'
 			});
-			if (!current()) return;
-			image = {
-				name: file.name,
-				mediaType: 'image/jpeg',
-				previewUrl: URL.createObjectURL(compressed)
-			};
+			const compressing = current();
+			if (!compressing) return;
+			compressing.mediaType = 'image/jpeg';
+			compressing.previewUrl = URL.createObjectURL(compressed);
 			const { id } = await uploadImage.mutateAsync(compressed);
-			if (!current() || !image) return;
-			image = { ...image, id };
+			const uploading = current();
+			if (!uploading) return;
+			uploading.id = id;
 			posthog.capture('chat_image_attached');
 		} catch (error) {
 			if (!current()) return;
-			image = null;
+			remove(key);
 			toast.error(m['chat.attachFailed']());
 			console.error('Failed to attach image:', error);
 		}
+	}
+
+	function remove(key: string) {
+		images = images.filter((image) => image.key !== key);
+	}
+
+	function pick(input: HTMLInputElement) {
+		if (images.length >= CHAT_IMAGES_PER_MESSAGE) return toastFull();
+		input.click();
+	}
+
+	function onPicked(event: Event & { currentTarget: HTMLInputElement }) {
+		const target = event.currentTarget;
+		const files = Array.from(target.files ?? []);
+		target.value = '';
+		attach(files);
 	}
 
 	function copyChat() {
@@ -81,7 +108,7 @@
 		if (!canSend) return;
 
 		const parts: MyUIMessage['parts'] = [];
-		if (image?.id) {
+		for (const image of images) {
 			parts.push({
 				type: 'file',
 				mediaType: image.mediaType,
@@ -91,12 +118,12 @@
 		if (input.trim()) parts.push({ type: 'text', text: input.trim() });
 
 		posthog.capture('chat_message_sent', {
-			has_image: !!image,
+			has_image: images.length > 0,
 			message_length: input.trim().length
 		});
 		void context.session.send({ role: 'user', parts });
 		input = '';
-		image = null;
+		images = [];
 	}
 </script>
 
@@ -106,36 +133,44 @@
 	accept="image/*"
 	capture="environment"
 	class="hidden"
-	onchange={attach}
+	onchange={onPicked}
 />
-<input bind:this={fileInput} type="file" accept="image/*" class="hidden" onchange={attach} />
+<input
+	bind:this={fileInput}
+	type="file"
+	accept="image/*"
+	multiple
+	class="hidden"
+	onchange={onPicked}
+/>
 
 <InputGroup.Root>
-	{#if image}
+	{#if images.length > 0}
 		<InputGroup.Addon align="block-start">
-			<Attachment.Root size="sm" state={image.id ? 'done' : 'processing'}>
-				<Attachment.Media variant="image">
-					{#if image.previewUrl}
-						<img src={image.previewUrl} alt="" class="size-full object-cover" />
-					{:else}
-						<Spinner />
-					{/if}
-				</Attachment.Media>
-				<Attachment.Content>
-					<Attachment.Title class="max-w-40 truncate">{image.name}</Attachment.Title>
-				</Attachment.Content>
-				<Attachment.Actions>
-					<Attachment.Action
-						aria-label={m['chat.removeImage']({ name: image.name })}
-						onclick={() => {
-							image = null;
-							attachCount++;
-						}}
-					>
-						<XIcon />
-					</Attachment.Action>
-				</Attachment.Actions>
-			</Attachment.Root>
+			<Attachment.Group class="w-full">
+				{#each images as image (image.key)}
+					<Attachment.Root size="sm" state={image.id ? 'done' : 'processing'}>
+						<Attachment.Media variant="image">
+							{#if image.previewUrl}
+								<img src={image.previewUrl} alt="" class="size-full object-cover" />
+							{:else}
+								<Spinner />
+							{/if}
+						</Attachment.Media>
+						<Attachment.Content>
+							<Attachment.Title class="max-w-40 truncate">{image.name}</Attachment.Title>
+						</Attachment.Content>
+						<Attachment.Actions>
+							<Attachment.Action
+								aria-label={m['chat.removeImage']({ name: image.name })}
+								onclick={() => remove(image.key)}
+							>
+								<XIcon />
+							</Attachment.Action>
+						</Attachment.Actions>
+					</Attachment.Root>
+				{/each}
+			</Attachment.Group>
 		</InputGroup.Addon>
 	{/if}
 	<!-- Enter adds a line; only the Send button sends (DESIGN.md, Chat). -->
@@ -157,11 +192,11 @@
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="start">
 				<DropdownMenu.Group>
-					<DropdownMenu.Item onclick={() => cameraInput.click()}>
+					<DropdownMenu.Item onclick={() => pick(cameraInput)}>
 						<CameraIcon />
 						{m['chat.camera']()}
 					</DropdownMenu.Item>
-					<DropdownMenu.Item onclick={() => fileInput.click()}>
+					<DropdownMenu.Item onclick={() => pick(fileInput)}>
 						<FileIcon />
 						{m['chat.file']()}
 					</DropdownMenu.Item>

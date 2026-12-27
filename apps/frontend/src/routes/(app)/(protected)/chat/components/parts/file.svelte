@@ -23,7 +23,7 @@
 	});
 </script>
 
-<Attachment.Root class="self-end">
+<Attachment.Root class="min-w-0 self-end">
 	{#if part.mediaType.startsWith('image/')}
 		<Attachment.Media variant="image" class="size-32 w-32 rounded-xl">
 			{#if src}

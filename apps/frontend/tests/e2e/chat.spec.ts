@@ -473,3 +473,54 @@ test('the chat history picker stays below its trigger and avoids raising the key
 		await context.close();
 	}
 });
+
+/** The smallest PNG, as a photo to attach. */
+const PNG =
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+test('a message carries the photos picked together, up to four', async ({ page }) => {
+	const bodies: { messages: { parts: { type: string; url?: string }[] }[] }[] = [];
+	await page.route(`${API}/api/chat`, async (route) => {
+		const request = route.request();
+		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+		bodies.push(request.postDataJSON());
+		await route.fulfill(
+			stream(
+				{ type: 'start' },
+				{ type: 'text-start', id: 't' },
+				{ type: 'text-delta', id: 't', delta: 'Nice lunch.' },
+				{ type: 'text-end', id: 't' },
+				{ type: 'finish' }
+			)
+		);
+	});
+	await page.route(`${API}/api/chat/images`, (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill({ status: 201, headers: CORS, json: { id: crypto.randomUUID() } })
+	);
+
+	await signUp(page);
+	await page.goto('/chat');
+	const photo = (name: string) => ({
+		name,
+		mimeType: 'image/png',
+		buffer: Buffer.from(PNG, 'base64')
+	});
+	const picker = page.locator('input[type=file][multiple]');
+	await picker.setInputFiles([photo('one.png'), photo('two.png'), photo('three.png')]);
+	await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(3);
+	await page.getByRole('button', { name: 'Remove two.png' }).click();
+
+	await picker.setInputFiles([photo('four.png'), photo('five.png'), photo('six.png')]);
+	await expect(page.getByText('You can send up to 4 images at a time.')).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
+	await expect(page.getByRole('button', { name: 'Remove six.png' })).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByText('Nice lunch.')).toBeVisible();
+	await expect(page.getByAltText('Attached by you')).toHaveCount(4);
+	const urls = bodies[0].messages[0].parts.map((part) => part.url);
+	expect(new Set(urls).size).toBe(4);
+	expect(urls[0]).toMatch(/^chat-image:/);
+});

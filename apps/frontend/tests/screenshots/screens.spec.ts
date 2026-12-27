@@ -97,6 +97,12 @@ async function mockChat(page: Page) {
 			body: JSON.stringify({ title: text.slice(0, 40) })
 		});
 	});
+	// Photo storage isn't set up here. The app shows a photo it just sent from its own copy.
+	await page.route(`${API}/api/chat/images`, (route: Route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill({ status: 201, headers: CORS, json: { id: crypto.randomUUID() } })
+	);
 	await page.route(`${API}/api/chat`, async (route: Route) => {
 		const request = route.request();
 		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
@@ -673,7 +679,12 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	);
 	await go('/chat');
 	await shot('chat-empty', 'Chat', 'Chat, empty', '/chat');
-	await send('What did I eat today?');
+	await page
+		.locator('input[type=file][multiple]')
+		.setInputFiles(['meal', 'salad', 'gym'].map((name) => `src/lib/assets/backdrops/${name}.webp`));
+	await expect(page.locator('[data-slot=attachment][data-state=done]')).toHaveCount(3);
+	await shot('chat-photos', 'Chat', 'Photos attached', 'The row scrolls sideways');
+	await send('Here is my lunch. What did I eat today?');
 	await page.getByText('Today you have had').waitFor();
 	await settle(page);
 	await shot(

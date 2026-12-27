@@ -54,3 +54,5 @@ A new chat is named by a separate call, `POST /api/chat/title`, which the app ma
 ## Photos are stored outside the message
 
 The app uploads a photo to `POST /api/chat/images` (S3-compatible storage; SeaweedFS in `docker-compose.yml`), and the message part keeps `chat-image:<id>`. The API turns that into image data for the model and serves the image back to the app.
+
+A message carries up to `CHAT_IMAGES_PER_MESSAGE` photos. One request sends the model the same number, newest first, and describes older ones in words, so every photo of the newest message reaches it.
