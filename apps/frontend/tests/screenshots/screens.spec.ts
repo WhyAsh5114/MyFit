@@ -428,6 +428,8 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	};
 	const go = async (path: string) => {
 		await page.goto(path);
+		// The app draws only once it has read the account, which is after the page has loaded.
+		await expect(page.getByRole('main').or(page.getByRole('heading')).first()).toBeVisible();
 		await settle(page);
 	};
 	const today = new Date().toLocaleDateString('en-CA');
