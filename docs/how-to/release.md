@@ -4,7 +4,7 @@ Web-only changes ship over the air (OTA); native changes (plugins, native config
 
 ## Ship an OTA bundle
 
-CI uploads on frontend changes. To upload by hand, from `apps/frontend`:
+Every push to a deploy branch that passes CI ships the app, unless the app is the same as the channel's latest bundle: a change to only the API, tests or native projects uploads nothing. CI tells by the fingerprint at the end of the bundle's version (`scripts/ota-upload.sh --if-changed`). An upload by hand always goes through. To upload by hand, from `apps/frontend`:
 
 ```bash
 pnpm build
@@ -17,7 +17,7 @@ If the change alters the client contract, deploy the matching API right after; u
 
 ## Withdraw a bad OTA bundle
 
-There is no rollback endpoint. Check out the last good commit, build it, and upload it as a new version in the same channel. Don't rely on this across a schema change: IndexedDB migrations a newer bundle already ran stay applied.
+There is no rollback endpoint. Check out the last good commit, build it, and upload it as a new version in the same channel. Fix or revert the branch too: the next push that passes CI uploads the branch's app again. Don't rely on this across a schema change: IndexedDB migrations a newer bundle already ran stay applied.
 
 ## Ship a store release
 

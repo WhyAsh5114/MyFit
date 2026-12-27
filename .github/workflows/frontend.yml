@@ -154,25 +154,13 @@ jobs:
           name: frontend-build
           path: apps/frontend/build/
 
-      - name: Upload OTA bundle
-        run: |
-          cd apps/frontend/build
-          zip -r ../ota-bundle.zip . -x '*.DS_Store'
-          cd ..
-          CHECKSUM=$(sha256sum ota-bundle.zip | awk '{print $1}')
-          echo "Bundle SHA-256: $CHECKSUM"
-          HTTP_CODE=$(curl -s -o /dev/stderr -w "%{http_code}" \
-            -X POST \
-            -H "Authorization: Bearer ${OTA_UPLOAD_KEY}" \
-            -F "file=@ota-bundle.zip" \
-            -F "channel=${OTA_CHANNEL}" \
-            "${OTA_API_URL}/api/ota/upload")
-          if [ "$HTTP_CODE" -ne 201 ]; then
-            echo "OTA upload failed with HTTP $HTTP_CODE"
-            exit 1
-          fi
-          echo "OTA bundle uploaded successfully!"
+      - name: Upload OTA bundle if the app changed
+        run: apps/frontend/scripts/ota-upload.sh --if-changed
         env:
           OTA_API_URL: ${{ secrets.OTA_API_URL }}
           OTA_UPLOAD_KEY: ${{ secrets.OTA_UPLOAD_KEY }}
           OTA_CHANNEL: ${{ needs.ci.outputs.ota-channel }}
+          # The values the artifact was built with.
+          PUBLIC_API_URL: ${{ secrets.OTA_API_URL }}
+          PUBLIC_POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ secrets.PUBLIC_POSTHOG_HOST }}
