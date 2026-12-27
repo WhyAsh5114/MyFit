@@ -2,15 +2,15 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import {
 		parseLocalDateTime,
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
-	import { formatAmount, formatNumber } from '#lib/format.js';
+	import { formatAmount } from '#lib/format.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import type { MyUITools } from '@myfit/api';
+	import FoodsTable from './foods-table.svelte';
 
 	type Props = {
 		input: MyUITools['logRecipe']['input'];
@@ -26,15 +26,13 @@
 	<Card.Header>
 		<Card.Title>{output.recipeName ?? ''}</Card.Title>
 		<Card.Description>
-			<span class="tabular-nums">
-				{m['chat.recipePortions']({ portions: formatAmount(portions) })}
-			</span>
-			{#if eatenAt}
-				· <span class="tabular-nums">{whenLabel(eatenAt)}</span>
-			{/if}
-			{#if output.meal}
-				· {output.meal}
-			{/if}
+			{[
+				m['chat.recipePortions']({ portions: formatAmount(portions) }),
+				eatenAt && whenLabel(eatenAt),
+				output.meal
+			]
+				.filter(Boolean)
+				.join(' · ')}
 		</Card.Description>
 		<Card.Action>
 			<Badge variant="secondary"><CheckIcon /> {m['chat.logged']()}</Badge>
@@ -57,20 +55,7 @@
 	{/if}
 	{#if output.foods.length > 0}
 		<Card.Content>
-			<Table.Root class="text-xs">
-				<Table.Body>
-					{#each output.foods as food, index (index)}
-						<Table.Row>
-							<Table.Cell class="max-w-48 truncate py-1.5 font-medium">{food.name}</Table.Cell>
-							<Table.Cell
-								class="py-1.5 text-end whitespace-nowrap text-muted-foreground tabular-nums"
-							>
-								{`${formatNumber(food.kcal)} kcal · ${formatAmount(food.quantityG)} g`}
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
+			<FoodsTable foods={output.foods} />
 		</Card.Content>
 	{/if}
 </Card.Root>

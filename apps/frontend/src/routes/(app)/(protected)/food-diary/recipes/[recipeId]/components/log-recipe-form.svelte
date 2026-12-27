@@ -24,6 +24,7 @@
 	import { foodDetail } from '#lib/components/food/food-detail.js';
 	import { combinedPer100g } from '#lib/domain/nutrition/portion.js';
 	import { isEmptyNumber } from '#lib/features/food-diary/_common/empty-number.js';
+	import { PORTION_STEP, stepPortions } from '#lib/features/food-diary/recipe/portions.js';
 	import {
 		logRecipeFormSchema,
 		type LogRecipeFormSchema
@@ -38,9 +39,6 @@
 		submit: Snippet<[{ form: SuperForm<LogRecipeFormSchema> }]>;
 	};
 	let { recipe, meals, initialData, formId, onSubmit, submit }: Props = $props();
-
-	/** How far − and + move the portions. */
-	const PORTION_STEP = 0.5;
 
 	// svelte-ignore state_referenced_locally
 	const form = superForm(defaults(initialData, zod4(logRecipeFormSchema)), {
@@ -58,11 +56,6 @@
 		isEmptyNumber($formData.portions) || $formData.portions <= 0 ? 0 : $formData.portions
 	);
 	const mix = $derived(combinedPer100g(recipe.ingredients));
-
-	function nudge(by: number) {
-		const next = Math.round((portions + by) / PORTION_STEP) * PORTION_STEP;
-		$formData.portions = Math.max(PORTION_STEP, next);
-	}
 </script>
 
 <form use:enhance id={formId} class="flex grow flex-col gap-6">
@@ -97,7 +90,7 @@
 								size="icon-sm"
 								aria-label={m['foodDiary.recipes.fewerPortions']()}
 								disabled={portions <= PORTION_STEP}
-								onclick={() => nudge(-PORTION_STEP)}
+								onclick={() => ($formData.portions = stepPortions(portions, -1))}
 							>
 								<MinusIcon />
 							</InputGroup.Button>
@@ -116,7 +109,7 @@
 								type="button"
 								size="icon-sm"
 								aria-label={m['foodDiary.recipes.morePortions']()}
-								onclick={() => nudge(PORTION_STEP)}
+								onclick={() => ($formData.portions = stepPortions(portions, 1))}
 							>
 								<PlusIcon />
 							</InputGroup.Button>

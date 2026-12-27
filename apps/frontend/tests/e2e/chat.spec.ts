@@ -228,11 +228,24 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	);
 });
 
-test('the chat saves a recipe, and blocks a second one with the same name', async ({ page }) => {
+test('the chat saves a recipe, blocks a second one with the same name, and logs it', async ({
+	page
+}) => {
 	await page.route(`${API}/api/chat`, async (route) => {
 		const request = route.request();
 		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-		const { messages } = request.postDataJSON() as { messages: { role: string }[] };
+		const { messages } = request.postDataJSON() as {
+			messages: {
+				role: string;
+				parts: { type: string; text?: string; output?: { id: string } }[];
+			}[];
+		};
+		const recipeId = messages
+			.flatMap(({ parts }) => parts)
+			.find(({ type }) => type === 'tool-createRecipe')?.output?.id;
+		const call = messages.at(-1)?.parts.some(({ text }) => text?.startsWith('Log'))
+			? { toolName: 'logRecipe', input: { recipeId, meal: 'Lunch' } }
+			: { toolName: 'createRecipe', input: { name: 'Yogurt bowl', ingredients: [yogurt] } };
 		const start = [{ type: 'start' }, { type: 'start-step' }];
 		const end = [{ type: 'finish-step' }, { type: 'finish' }];
 		await route.fulfill(
@@ -242,8 +255,7 @@ test('the chat saves a recipe, and blocks a second one with the same name', asyn
 						{
 							type: 'tool-input-available',
 							toolCallId: crypto.randomUUID(),
-							toolName: 'createRecipe',
-							input: { name: 'Yogurt bowl', ingredients: [yogurt] }
+							...call
 						},
 						...end
 					)
@@ -259,8 +271,8 @@ test('the chat saves a recipe, and blocks a second one with the same name', asyn
 
 	await signUp(page);
 	await page.goto('/chat');
-	const ask = async () => {
-		await page.getByPlaceholder('Tell me what you ate...').fill('Save my yogurt bowl');
+	const ask = async (text = 'Save my yogurt bowl') => {
+		await page.getByPlaceholder('Tell me what you ate...').fill(text);
 		await page.getByRole('button', { name: 'Send' }).click();
 	};
 	const save = page.getByRole('button', { name: 'Save recipe' });
@@ -274,6 +286,15 @@ test('the chat saves a recipe, and blocks a second one with the same name', asyn
 	await expect(save).toBeDisabled();
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page.getByText('Cancelled')).toBeVisible();
+
+	// 150 g of yogurt is 98 kcal, so one and a half portions are 146.
+	await ask('Log my yogurt bowl');
+	await page.getByRole('button', { name: 'Half a portion more' }).click();
+	await expect(page.getByText('1.5×')).toBeVisible();
+	await expect(page.getByLabel('Meal', { exact: true })).toHaveText('Lunch');
+	await page.getByRole('button', { name: 'Log', exact: true }).click();
+	await expect(page.getByText('1.5× · Lunch')).toBeVisible();
+	await expect(page.getByText('146 kcal · 225 g')).toBeVisible();
 
 	await page.goto('/food-diary/recipes');
 	await expect(page.getByText('Yogurt bowl')).toHaveCount(1);

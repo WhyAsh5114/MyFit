@@ -26,12 +26,7 @@
 >
 	{#snippet proposal(recipe, status, input)}
 		{#if recipe}
-			<LogRecipeProposal
-				toolCallId={part.toolCallId}
-				{recipe}
-				{input}
-				skipped={status === 'skipped'}
-			/>
+			<LogRecipeProposal toolCallId={part.toolCallId} {recipe} {input} {status} />
 		{/if}
 	{/snippet}
 

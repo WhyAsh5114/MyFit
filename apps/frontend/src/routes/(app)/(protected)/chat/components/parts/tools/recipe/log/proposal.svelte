@@ -1,40 +1,38 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import Button from '#lib/components/ui/button/button.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import FoodCard from '#lib/components/food/food-card.svelte';
-	import { combinedPer100g, forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
+	import { combinedPer100g, forQuantity } from '#lib/domain/nutrition/portion.js';
 	import { useCreateFoodEntries } from '#lib/features/food-diary/food-entry/mutations/create-many.js';
 	import { recipeToFoodEntries } from '#lib/features/food-diary/recipe/model/mapper.js';
-	import type { findRecipeToLog } from '#lib/features/assistant/tools/recipe/log.js';
+	import { PORTION_STEP, stepPortions } from '#lib/features/food-diary/recipe/portions.js';
+	import {
+		cancelledRecipeLog,
+		summarizeRecipeLog,
+		type findRecipeToLog
+	} from '#lib/features/assistant/tools/recipe/log.js';
 	import { findMealByName } from '#lib/features/assistant/tools/_common/find-meal.js';
 	import {
 		parseLocalDateTime,
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
-	import { formatAmount, formatNumber } from '#lib/format.js';
+	import { formatAmount } from '#lib/format.js';
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUITools } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import MealPicker from '../../_common/meal-picker.svelte';
+	import ProposalCard from '../../_common/proposal-card.svelte';
+	import type { ProposalStatus } from '../../tool-part.js';
+	import FoodsTable from './foods-table.svelte';
 
-	type Recipe = NonNullable<Awaited<ReturnType<typeof findRecipeToLog>>>;
 	type Props = {
 		toolCallId: string;
-		recipe: Recipe;
+		recipe: NonNullable<Awaited<ReturnType<typeof findRecipeToLog>>>;
 		input: MyUITools['logRecipe']['input'];
-		skipped: boolean;
+		status: ProposalStatus;
 	};
-	let { toolCallId, recipe, input, skipped }: Props = $props();
-
-	/** How far − and + step portions, matching the Log recipe page. */
-	const PORTION_STEP = 0.5;
+	const { toolCallId, recipe, input, status }: Props = $props();
 
 	const context = getChatPageContext();
 	const createFoodEntries = useCreateFoodEntries();
@@ -44,165 +42,94 @@
 	// Its own step, so a reload of the same meals doesn't undo the user's pick.
 	const proposedMealId = $derived(findMealByName(context.meals, input.meal)?.id ?? null);
 	let mealId = $derived(proposedMealId);
-	const mealName = $derived(context.meals.find((meal) => meal.id === mealId)?.name ?? null);
+
 	const eatenAt = $derived(parseLocalDateTime(input.eatenAt));
 	const mix = $derived(combinedPer100g(recipe.ingredients));
-	const scaledQuantityG = $derived(mix.quantityG * portions);
+	const foods = $derived(
+		recipe.ingredients.map(({ productName, energyKcal_100g, quantityG }) => ({
+			name: productName,
+			quantityG: quantityG * portions,
+			kcal: forQuantity(energyKcal_100g, quantityG * portions)
+		}))
+	);
 
-	function nudge(by: number) {
-		const next = Math.round((portions + by) / PORTION_STEP) * PORTION_STEP;
-		portions = Math.max(PORTION_STEP, next);
-	}
-
-	async function log() {
+	function log() {
 		const entries = recipeToFoodEntries(recipe.ingredients, {
 			eatenAt: eatenAt ?? new Date(),
 			mealId,
 			portions
 		});
-		try {
-			await createFoodEntries.mutateAsync({
-				entries,
-				userId: context.session.userId,
-				recipeId: recipe.id
-			});
-		} catch {
-			return;
-		}
-		const totals = totalMacros(entries);
-		const round = (value: number) => Math.round(value * 10) / 10;
-		await context.session.answer({
+		const meal = context.meals.find(({ id }) => id === mealId)?.name ?? null;
+		const output = summarizeRecipeLog(entries, { recipeName: recipe.name, portions, meal });
+		return context.session.confirm({
 			tool: 'logRecipe',
 			toolCallId,
-			output: {
-				logged: true,
-				cancelled: false,
-				notFound: false,
-				recipeName: recipe.name,
-				portions,
-				meal: mealName,
-				totals: {
-					kcal: round(totals.kcal),
-					carbsG: round(totals.carbsG),
-					fatG: round(totals.fatG),
-					proteinG: round(totals.proteinG)
-				},
-				foods: entries.map((entry) => ({
-					name: entry.productName,
-					quantityG: round(entry.quantityG),
-					kcal: Math.round(forQuantity(entry.energyKcal_100g, entry.quantityG))
-				}))
-			}
+			write: () =>
+				createFoodEntries.mutateAsync({
+					entries,
+					userId: context.session.userId,
+					recipeId: recipe.id
+				}),
+			output: () => output
 		});
 	}
 
-	function cancel() {
-		void context.session.answer({
+	const cancel = () =>
+		context.session.answer({
 			tool: 'logRecipe',
 			toolCallId,
-			output: {
-				logged: false,
-				cancelled: true,
-				notFound: false,
-				recipeName: recipe.name,
-				portions: null,
-				meal: null,
-				totals: null,
-				foods: []
-			}
+			output: cancelledRecipeLog(recipe.name)
 		});
-	}
 </script>
 
-<Card.Root size="sm" class="w-full max-w-sm shadow-sm">
-	<Card.Header>
-		<Card.Title>{recipe.name}</Card.Title>
-		<Card.Description>
-			<span class="tabular-nums">
-				{m['chat.recipePortions']({ portions: formatAmount(portions) })}
-			</span>
-			{#if eatenAt}
-				· <span class="tabular-nums">{whenLabel(eatenAt)}</span>
-			{/if}
-		</Card.Description>
-		{#if skipped}
-			<Card.Action>
-				<Badge variant="outline"><XIcon /> {m['chat.skipped']()}</Badge>
-			</Card.Action>
-		{/if}
-	</Card.Header>
-	<Card.Content>
-		<FoodCard
-			food={{ ...mix, productName: recipe.name, brands: null }}
-			quantityG={scaledQuantityG}
-		/>
-	</Card.Content>
-	<Card.Content class="flex flex-col gap-2">
-		<Table.Root class="text-xs">
-			<Table.Body>
-				{#each recipe.ingredients as ingredient (ingredient.id)}
-					{@const quantityG = ingredient.quantityG * portions}
-					{@const kcal = forQuantity(ingredient.energyKcal_100g, quantityG)}
-					<Table.Row>
-						<Table.Cell class="max-w-48 truncate py-1.5 font-medium">
-							{ingredient.productName}
-						</Table.Cell>
-						<Table.Cell
-							class="py-1.5 text-end whitespace-nowrap text-muted-foreground tabular-nums"
-						>
-							{`${formatNumber(kcal)} kcal · ${formatAmount(quantityG)} g`}
-						</Table.Cell>
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
-
-		{#if !skipped}
-			<InputGroup.Root class="overflow-hidden">
-				<InputGroup.Addon class="p-0">
-					<InputGroup.Button
-						size="icon-sm"
-						class="size-11 rounded-none"
-						aria-label={m['foodDiary.recipes.fewerPortions']()}
-						disabled={portions <= PORTION_STEP || createFoodEntries.isPending}
-						onclick={() => nudge(-PORTION_STEP)}
-					>
-						<MinusIcon />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-				<div class="flex flex-1 items-baseline justify-center gap-1.5 text-sm">
-					<span class="font-medium tabular-nums">{formatAmount(portions)}</span>
-					<span class="text-xs text-muted-foreground">{m['foodDiary.recipes.portions']()}</span>
-				</div>
-				<InputGroup.Addon align="inline-end" class="p-0">
-					<InputGroup.Button
-						size="icon-sm"
-						class="size-11 rounded-none"
-						aria-label={m['foodDiary.recipes.morePortions']()}
-						disabled={createFoodEntries.isPending}
-						onclick={() => nudge(PORTION_STEP)}
-					>
-						<PlusIcon />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
-
-			<MealPicker bind:mealId />
-		{/if}
-	</Card.Content>
-	{#if !skipped}
-		<Card.Footer class="grid grid-cols-2 gap-2">
-			<Button
-				variant="outline"
-				class="min-h-11"
-				disabled={createFoodEntries.isPending}
-				onclick={cancel}
-			>
-				{m['common.cancel']()}
-			</Button>
-			<Button class="min-h-11" disabled={createFoodEntries.isPending} onclick={log}>
-				{#if createFoodEntries.isPending}<Spinner />{:else}{m['common.log']()}{/if}
-			</Button>
-		</Card.Footer>
+<ProposalCard
+	title={recipe.name}
+	description={[
+		m['chat.recipePortions']({ portions: formatAmount(portions) }),
+		eatenAt && whenLabel(eatenAt)
+	]
+		.filter(Boolean)
+		.join(' · ')}
+	confirmLabel={m['common.log']()}
+	pending={createFoodEntries.isPending}
+	{status}
+	onconfirm={log}
+	oncancel={cancel}
+>
+	<FoodCard
+		food={{ ...mix, productName: recipe.name, brands: null }}
+		quantityG={mix.quantityG * portions}
+	/>
+	<FoodsTable {foods} />
+	{#if status === 'asking'}
+		<InputGroup.Root class="overflow-hidden">
+			<InputGroup.Addon class="p-0">
+				<InputGroup.Button
+					size="icon-sm"
+					class="size-11 rounded-none"
+					aria-label={m['foodDiary.recipes.fewerPortions']()}
+					disabled={portions <= PORTION_STEP || createFoodEntries.isPending}
+					onclick={() => (portions = stepPortions(portions, -1))}
+				>
+					<MinusIcon />
+				</InputGroup.Button>
+			</InputGroup.Addon>
+			<div class="flex flex-1 items-baseline justify-center gap-1.5 text-sm">
+				<span class="font-medium tabular-nums">{formatAmount(portions)}</span>
+				<span class="text-xs text-muted-foreground">{m['foodDiary.recipes.portions']()}</span>
+			</div>
+			<InputGroup.Addon align="inline-end" class="p-0">
+				<InputGroup.Button
+					size="icon-sm"
+					class="size-11 rounded-none"
+					aria-label={m['foodDiary.recipes.morePortions']()}
+					disabled={createFoodEntries.isPending}
+					onclick={() => (portions = stepPortions(portions, 1))}
+				>
+					<PlusIcon />
+				</InputGroup.Button>
+			</InputGroup.Addon>
+		</InputGroup.Root>
+		<MealPicker bind:mealId />
 	{/if}
-</Card.Root>
+</ProposalCard>
