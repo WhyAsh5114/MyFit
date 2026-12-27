@@ -9,7 +9,7 @@ import {
 	type RecipeFormSchema,
 	type RecipeIngredientSchema
 } from '#lib/features/food-diary/recipe/model/schema.js';
-import { heaviestFirst } from '#lib/features/food-diary/recipe/sort.js';
+import { heaviestFirst } from '#lib/features/food-diary/_common/food-order.js';
 import type { AnswerTool } from '../_common/answer-tool.js';
 import { round } from '../_common/nutrients.js';
 import { ingredientInputToSchema } from './create.js';

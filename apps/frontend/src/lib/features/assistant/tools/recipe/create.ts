@@ -6,7 +6,7 @@ import {
 	type RecipeFormSchema,
 	type RecipeIngredientSchema
 } from '#lib/features/food-diary/recipe/model/schema.js';
-import { heaviestFirst } from '#lib/features/food-diary/recipe/sort.js';
+import { heaviestFirst } from '#lib/features/food-diary/_common/food-order.js';
 
 type CreateInput = MyUITools['createRecipe']['input'];
 type IngredientInput = CreateInput['ingredients'][number];

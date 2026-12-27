@@ -3,6 +3,7 @@ import { noDepends } from '#lib/data/dependencies.js';
 import { forQuantity } from '#lib/domain/nutrition/portion.js';
 import { getFoodEntriesByIds } from '#lib/features/food-diary/food-entry/queries/get-by-ids.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
+import { oldestFirst } from '#lib/features/food-diary/_common/food-order.js';
 import type { AnswerTool } from '../_common/answer-tool.js';
 import { localTime } from '../_common/local-time.js';
 
@@ -26,16 +27,14 @@ export async function findEntriesToDelete(userId: string, ids: string[]) {
 	const entries = await getFoodEntriesByIds(noDepends, { userId, ids });
 	const found = new Set(entries.map((entry) => entry.id));
 	return {
-		entries: entries
-			.toSorted((a, b) => a.eatenAt.getTime() - b.eatenAt.getTime())
-			.map((entry): EntryToDelete => ({
-				id: entry.id,
-				name: entry.productName,
-				quantityG: entry.quantityG,
-				kcal: Math.round(forQuantity(entry.energyKcal_100g, entry.quantityG)),
-				eatenAt: entry.eatenAt,
-				meal: entry.meal?.name ?? null
-			})),
+		entries: entries.toSorted(oldestFirst).map((entry): EntryToDelete => ({
+			id: entry.id,
+			name: entry.productName,
+			quantityG: entry.quantityG,
+			kcal: Math.round(forQuantity(entry.energyKcal_100g, entry.quantityG)),
+			eatenAt: entry.eatenAt,
+			meal: entry.meal?.name ?? null
+		})),
 		notFound: [...new Set(ids)].filter((id) => !found.has(id))
 	};
 }

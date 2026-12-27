@@ -1,6 +1,7 @@
 import { getDb } from '#lib/clients/idb-client.js';
 import { defineReader } from '#lib/data/dependencies.js';
-import { byName, heaviestFirst } from '../sort.js';
+import { heaviestFirst } from '../../_common/food-order.js';
+import { byName } from '../sort.js';
 import { recipeKeys } from '../keys.js';
 
 type Args = { userId: string; ids: string[] };

@@ -13,7 +13,7 @@
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { combinedPer100g, forQuantity } from '#lib/domain/nutrition/portion.js';
 	import type { HistoryFood } from '#lib/domain/food-history/rank.js';
-	import { heaviestFirst } from '#lib/features/food-diary/recipe/sort.js';
+	import { heaviestFirst } from '#lib/features/food-diary/_common/food-order.js';
 	import {
 		recipeFormSchema,
 		type RecipeFormSchema,

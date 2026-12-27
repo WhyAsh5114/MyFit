@@ -1,9 +1,9 @@
 import { getDb } from '#lib/clients/idb-client.js';
 import { defineReader } from '#lib/data/dependencies.js';
-import { heaviestFirst } from '../sort.js';
+import { heaviestFirst } from '../../_common/food-order.js';
 import { recipeKeys } from '../keys.js';
 
-/** One of a user's recipes with its foods by name, or `null` when it no longer exists. */
+/** One of a user's recipes with its foods heaviest first, or `null` when it no longer exists. */
 export const getRecipeById = defineReader({
 	keys: ({ userId, id }: { userId: string; id: string }) => [recipeKeys.byId(userId, id)],
 	read: async ({ userId, id }) => {
