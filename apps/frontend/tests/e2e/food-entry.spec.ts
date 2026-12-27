@@ -117,3 +117,17 @@ test('a food entry that no longer exists offers to add one by hand', async ({ pa
 
 	await expect(page).toHaveURL(new RegExp(`${today()}/add-food/manual$`));
 });
+
+test('a food from the history is logged again at a new amount', async ({ page }) => {
+	await signUp(page);
+	await fillToast(page);
+	const entries = await logAmount(page, '1');
+
+	await page.goto(`/food-diary/${today()}/add-food`);
+	await page.getByRole('link', { name: /^Toast/ }).click();
+	await expect(page).toHaveURL(/add-food\/history\//);
+	await logAmount(page, '2');
+
+	await expect(entries).toHaveCount(2);
+	await expect(entries.filter({ hasText: '2 • 1 slice' })).toHaveCount(1);
+});

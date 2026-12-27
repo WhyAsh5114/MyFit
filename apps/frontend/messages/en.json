@@ -168,7 +168,7 @@
 	"foodDiary.logWithChat": "Log by chat",
 	"foodDiary.noFoodFound": "No food found",
 	"foodDiary.noItemFoundForCode": "No item found for this code",
-	"foodDiary.noFoodFoundDescription": "Food with this code couldn't be found. Try some other options?",
+	"foodDiary.noFoodFoundDescription": "This food couldn't be found. Try one of these instead.",
 	"foodDiary.searchForFoods": "Search for foods",
 	"foodDiary.searchFoodsOffline": "Food database needs a connection",
 	"foodDiary.searchFoodsOfflineDescription": "The food database needs a connection. Foods you have logged still show up offline.",

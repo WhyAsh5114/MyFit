@@ -168,7 +168,7 @@
 	"foodDiary.logWithChat": "चैट से लॉग करें",
 	"foodDiary.noFoodFound": "खाना नहीं मिला",
 	"foodDiary.noItemFoundForCode": "इस कोड के लिए कोई आइटम नहीं मिला",
-	"foodDiary.noFoodFoundDescription": "इस कोड वाला खाना नहीं मिल सका। कोई और विकल्प आज़माएँ?",
+	"foodDiary.noFoodFoundDescription": "यह खाना नहीं मिल सका। इनमें से कोई विकल्प आज़माएँ।",
 	"foodDiary.searchForFoods": "खाद्य पदार्थ खोजें",
 	"foodDiary.searchFoodsOffline": "खाद्य डेटाबेस के लिए इंटरनेट चाहिए",
 	"foodDiary.searchFoodsOfflineDescription": "खाद्य डेटाबेस के लिए इंटरनेट चाहिए। आपका लॉग किया हुआ खाना ऑफ़लाइन भी दिखता है।",
