@@ -27,7 +27,7 @@ A call can also stay open: the user sends a message instead of confirming, or th
 
 1. Declare it in the resource's file under `apps/api/src/features/chat/tools/` and add it to that resource's tools.
 2. Add its function to `app-tools.ts`, or `waitForUser` when only the user can answer. A tool the server runs skips this step.
-3. Add its card to `tool-cards.ts`, typing the card's `part` as `ToolPart<'yourTool'>`. For a tool that changes saved data, build the card from `chat/components/parts/tools/_common/`: `tool-states.svelte` shows each state of the call, `proposal-card.svelte` asks for the confirm, and `result-card.svelte` lists what was done.
+3. Add its card to `tool-cards.ts`, typing the card's `part` as `ToolPart<'yourTool'>`. Build a card the user confirms from `chat/components/parts/tools/_common/`: `proposal-card.svelte` asks for the confirm, inside `create-states.svelte` for something new, or `tool-states.svelte` for a change to saved data, whose `result-card.svelte` lists what was done. The confirm button calls `session.confirm`, which writes, answers the model, and leaves the card open when the write fails.
 
 `pnpm check` fails until steps 2 and 3 are done.
 

@@ -58,7 +58,7 @@
 		failed: m['chat.deleteRecipesFailed']()
 	}}
 >
-	{#snippet proposal(found, skipped)}
+	{#snippet proposal(found, status)}
 		{#if found.recipes.length > 0}
 			<ProposalCard
 				title={m['chat.deleteRecipesTitle']()}
@@ -66,7 +66,7 @@
 				confirmLabel={m['chat.deleteRecipes']({ count: found.recipes.length })}
 				destructive
 				pending={deleteRecipes.isPending}
-				{skipped}
+				{status}
 				onconfirm={() => confirm(found)}
 				oncancel={cancel}
 			>

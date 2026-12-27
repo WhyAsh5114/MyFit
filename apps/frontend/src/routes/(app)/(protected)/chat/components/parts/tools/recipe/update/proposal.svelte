@@ -12,13 +12,14 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 	import ProposalCard from '../../_common/proposal-card.svelte';
+	import type { ProposalStatus } from '../../tool-part.js';
 
 	type Props = {
 		toolCallId: string;
 		planned: PlannedRecipeUpdate;
-		skipped: boolean;
+		status: ProposalStatus;
 	};
-	let { toolCallId, planned, skipped }: Props = $props();
+	let { toolCallId, planned, status }: Props = $props();
 
 	const context = getChatPageContext();
 	const saveRecipe = useSaveRecipe();
@@ -104,7 +105,7 @@
 	confirmLabel={m['chat.saveChanges']()}
 	{blocked}
 	pending={saveRecipe.isPending}
-	{skipped}
+	{status}
 	onconfirm={confirm}
 	oncancel={cancel}
 >

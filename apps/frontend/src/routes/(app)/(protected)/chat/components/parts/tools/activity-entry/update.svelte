@@ -73,14 +73,14 @@
 		failed: m['chat.updateEntriesFailed']()
 	}}
 >
-	{#snippet proposal(planned, skipped)}
+	{#snippet proposal(planned, status)}
 		{#if planned.updates.length > 0}
 			<ProposalCard
 				title={m['chat.updateEntriesTitle']()}
 				description={m['chat.updateEntriesHint']()}
 				confirmLabel={m['chat.updateEntries']({ count: planned.updates.length })}
 				pending={updateActivityEntries.isPending}
-				{skipped}
+				{status}
 				onconfirm={() => confirm(planned)}
 				oncancel={cancel}
 			>

@@ -30,9 +30,9 @@
 		failed: m['chat.updateRecipeFailed']()
 	}}
 >
-	{#snippet proposal(planned, skipped)}
+	{#snippet proposal(planned, status)}
 		{#if !isNothingFound(planned)}
-			<UpdateRecipeProposal toolCallId={part.toolCallId} {planned} {skipped} />
+			<UpdateRecipeProposal toolCallId={part.toolCallId} {planned} {status} />
 		{/if}
 	{/snippet}
 

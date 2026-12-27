@@ -162,3 +162,55 @@ it('keeps the open conversation when a save reloads its page', async () => {
 	expect(openChat('c1', 'u1', (await stored('c1'))?.messages ?? null, () => [])).toBe(session);
 	expect(await getChats(noDepends, 'u1')).toHaveLength(1);
 });
+
+/** A chat whose last message asks the user to confirm logging a run. */
+const openWithCard = () =>
+	openChat(
+		'c1',
+		'u1',
+		[
+			message('m1', 'user', 'I ran'),
+			{
+				id: 'm2',
+				role: 'assistant',
+				parts: [
+					{
+						type: 'tool-createActivityEntry',
+						toolCallId: 'run',
+						state: 'input-available',
+						input: { name: 'Run', calories: 320 }
+					}
+				]
+			}
+		],
+		() => []
+	);
+
+it('tells the model what a confirmed card did', async () => {
+	const session = openWithCard();
+
+	await session.confirm({
+		tool: 'createActivityEntry',
+		toolCallId: 'run',
+		write: async () => 'saved',
+		output: (written) => ({ logged: written === 'saved' })
+	});
+
+	expect(session.chat.messages[1]?.parts[0]).toMatchObject({
+		state: 'output-available',
+		output: { logged: true }
+	});
+});
+
+it('keeps a card open when its write fails, so the user can try again', async () => {
+	const session = openWithCard();
+
+	await session.confirm({
+		tool: 'createActivityEntry',
+		toolCallId: 'run',
+		write: () => Promise.reject(new Error('disk full')),
+		output: () => ({ logged: true })
+	});
+
+	expect(session.chat.messages[1]?.parts[0]).toMatchObject({ state: 'input-available' });
+});

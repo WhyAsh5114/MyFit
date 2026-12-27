@@ -24,9 +24,14 @@
 		failed: m['chat.logRecipeFailed']()
 	}}
 >
-	{#snippet proposal(recipe, skipped, input)}
+	{#snippet proposal(recipe, status, input)}
 		{#if recipe}
-			<LogRecipeProposal toolCallId={part.toolCallId} {recipe} {input} {skipped} />
+			<LogRecipeProposal
+				toolCallId={part.toolCallId}
+				{recipe}
+				{input}
+				skipped={status === 'skipped'}
+			/>
 		{/if}
 	{/snippet}
 

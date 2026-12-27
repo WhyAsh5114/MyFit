@@ -9,10 +9,16 @@ export type ConfirmedTool = {
 	[K in keyof MyUITools]: MyUITools[K]['output'] extends { cancelled: boolean } ? K : never;
 }[keyof MyUITools];
 
+/** The tools that create something once the user confirms. */
+export type CreateTool = Extract<keyof MyUITools, `create${string}`>;
+
+/** Where a proposal stands. `skipped` means the user typed something else instead of choosing. */
+export type ProposalStatus = 'asking' | 'skipped' | 'cancelled' | 'done';
+
 /**
- * `ToolPart` for a component shared by those tools. TypeScript works out `K` from `type`, which it
+ * `ToolPart` for a component shared by several tools. TypeScript works out `K` from `type`, which it
  * can't do through `ToolPart`.
  */
-export type ConfirmedToolPart<K extends ConfirmedTool> = {
+export type InferredToolPart<K extends keyof MyUITools> = {
 	type: `tool-${K}`;
 } & UIToolInvocation<{ input: MyUITools[K]['input']; output: MyUITools[K]['output'] }>;

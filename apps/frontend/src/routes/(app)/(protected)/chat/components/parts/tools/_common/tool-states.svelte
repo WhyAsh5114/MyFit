@@ -10,13 +10,13 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUITools } from '@myfit/api';
 	import type { Snippet } from 'svelte';
-	import type { ConfirmedTool, ConfirmedToolPart } from '../tool-part.js';
+	import type { ConfirmedTool, InferredToolPart, ProposalStatus } from '../tool-part.js';
 
 	type Input = MyUITools[K]['input'];
 	type Output = MyUITools[K]['output'];
 
 	type Props = {
-		part: ConfirmedToolPart<K>;
+		part: InferredToolPart<K>;
 		active: boolean;
 		/** Reads what the call names from this device, once the model has named it. */
 		find: (input: Input) => Promise<Found>;
@@ -24,11 +24,10 @@
 		isDone: (output: Output) => boolean;
 		text: { finding: string; cancelled: string; notFound: string; failed: string };
 		/**
-		 * The card that asks. `skipped` means the user typed something else instead of choosing, so it
-		 * no longer asks. Shows nothing when nothing was found: the app answers the model by itself, and
-		 * the output shows instead.
+		 * The card that asks. Shows nothing when nothing was found: the app answers the model by itself,
+		 * and the output shows instead.
 		 */
-		proposal: Snippet<[found: Found, skipped: boolean, input: Input]>;
+		proposal: Snippet<[found: Found, status: ProposalStatus, input: Input]>;
 		result: Snippet<[output: Output, input: Input]>;
 	};
 	const { part, active, find, isDone, text, proposal, result }: Props = $props();
@@ -58,7 +57,7 @@
 	{#await lookup}
 		{@render finding()}
 	{:then found}
-		{@render proposal(found, !active, part.input)}
+		{@render proposal(found, active ? 'asking' : 'skipped', part.input)}
 	{:catch}
 		{@render failed()}
 	{/await}

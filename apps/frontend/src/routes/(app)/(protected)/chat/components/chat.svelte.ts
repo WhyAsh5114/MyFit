@@ -119,6 +119,26 @@ export class ChatSession {
 	}
 
 	/**
+	 * Writes what the user confirmed on a card, then tells the model how it went. A failed write leaves
+	 * the card open for another try; the mutation already showed a toast.
+	 */
+	async confirm<K extends AppTool, Written>(change: {
+		tool: K;
+		toolCallId: string;
+		write: () => Promise<Written>;
+		output: (written: Written) => MyUITools[K]['output'];
+	}) {
+		let written;
+		try {
+			written = await change.write();
+		} catch {
+			return;
+		}
+		const { tool, toolCallId } = change;
+		await this.answer({ tool, toolCallId, output: change.output(written) });
+	}
+
+	/**
 	 * Queues a save of the conversation as it is now, with a generated `title` when one arrived.
 	 * Saves run one at a time, in order.
 	 */
