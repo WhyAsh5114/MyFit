@@ -3,18 +3,14 @@
 	import DOMPurify from 'isomorphic-dompurify';
 	import { marked } from 'marked';
 
-	let {
-		text,
-		muted = false,
-		class: className
-	}: { text: string; muted?: boolean; class?: string } = $props();
+	let { text, class: className }: { text: string; class?: string } = $props();
 
 	// Parsed synchronously, so a streaming reply updates in place instead of blinking out
 	// while an async render is pending.
 	const html = $derived(DOMPurify.sanitize(marked.parse(text, { async: false })));
 </script>
 
-<article class:muted class={cn('prose prose-sm max-w-none dark:prose-invert', className)}>
+<article class={cn('prose prose-sm max-w-none dark:prose-invert', className)}>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html html}
 </article>
@@ -40,13 +36,5 @@
 		--tw-prose-invert-bullets: var(--muted-foreground);
 		--tw-prose-invert-counters: var(--muted-foreground);
 		--tw-prose-invert-hr: var(--border);
-	}
-
-	/* Reasoning reads as a quieter aside to the reply. */
-	article.muted {
-		--tw-prose-body: var(--muted-foreground);
-		--tw-prose-invert-body: var(--muted-foreground);
-		--tw-prose-bold: var(--muted-foreground);
-		--tw-prose-invert-bold: var(--muted-foreground);
 	}
 </style>

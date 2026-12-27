@@ -315,7 +315,10 @@ async function mockChat(page: Page) {
 			return route.fulfill(
 				reply(
 					{ type: 'start' },
-					...step(...serverTool('s1', 'searchFoods', { query: 'big mac' }, { foods: [] })),
+					...step(
+						...serverTool('s0', 'searchFoods', { query: 'mcdonalds burger' }, { foods: [] }),
+						...serverTool('s1', 'searchFoods', { query: 'big mac' }, { foods: [] })
+					),
 					...step(
 						...serverTool(
 							's2',
@@ -752,10 +755,7 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await send('Quick question: how much protein per meal?');
 	await page.getByText('Your protein target').waitFor();
 	await settle(page);
-	await shot('chat-reasoning', 'Chat', 'Reply with reasoning', 'Reasoning stays folded');
-	await page.getByRole('button', { name: /Thought/ }).click();
-	await settle(page);
-	await shot('chat-reasoning-open', 'Chat', 'Reasoning expanded');
+	await shot('chat-reasoning', 'Chat', 'A reply after thinking', 'The thinking is not shown');
 	await newChat();
 	await send('I had a chicken sandwich');
 	await page.getByText('How was the chicken cooked?').waitFor();
@@ -806,13 +806,11 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await send('How many calories are in a Big Mac?');
 	await page.getByText('A Big Mac is about').waitFor();
 	await settle(page);
-	await shot(
-		'chat-search',
-		'Chat',
-		'Food and web search',
-		'Searched the food database, then the web'
-	);
-	await page.getByRole('button', { name: /Searched the web/ }).click();
+	await shot('chat-search', 'Chat', 'Food and web search', 'One line says what was checked');
+	await page.getByRole('button', { name: /^Checked/ }).click();
+	await settle(page);
+	await shot('chat-steps', 'Chat', 'What was checked', 'Each lookup, then the sources');
+	await page.getByRole('button', { name: /^Sources/ }).click();
 	await settle(page);
 	await shot('chat-web-sources', 'Chat', 'Web sources', 'Each source is one tap away');
 	await newChat();

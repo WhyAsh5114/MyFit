@@ -41,6 +41,12 @@ An activity is logged at the number the user gives. Without one, the model asks 
 
 The app sends the user's local date and time and their meal names with each request, because the server's clock can be on another day.
 
+## Thinking is kept but not shown
+
+A reasoning model's thinking is part of the stored message, because the app sends it back with the next request, and DeepSeek [rejects a tool conversation without it](https://api-docs.deepseek.com/guides/thinking_mode). The user never sees it.
+
+`groupParts` (`lib/features/assistant/chat/group-parts.ts`) gathers the thinking and the lookups between two things the user reads into one line (`chat/components/parts/steps.svelte`). A new tool that only looks something up joins `LookupPart` there.
+
 ## Chats are saved locally and synced
 
 `Chat` and `ChatMessage` are ordinary synced models. A message is stored as the AI SDK message, with `parts` as JSON. A `ChatSession` saves after a send, after each tool answer, and when a response finishes. It writes only the messages that changed, and deletes one the chat dropped. It never brings back a chat that was deleted, here or on another device.

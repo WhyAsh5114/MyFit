@@ -93,6 +93,7 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 		messages: { role: string; parts: { type: string; output?: unknown }[] }[];
 	};
 	const bodies: Body[] = [];
+	const answer = Promise.withResolvers<void>();
 
 	await page.route(`${API}/api/chat`, async (route) => {
 		const request = route.request();
@@ -114,6 +115,7 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 			);
 		if (json.includes('"output":"created"')) return reply('Logged.');
 		if (json.includes('tool-readFoodEntries')) {
+			await answer.promise;
 			return route.fulfill(
 				stream(
 					...start,
@@ -146,7 +148,14 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 
 	await message.fill('what did I eat today?');
 	await page.getByRole('button', { name: 'Send' }).click();
+	// Between the lookup and the answer, one line says the assistant is still at it.
+	await expect(page.getByText('Thinking...')).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Thinking...' })).toBeVisible();
+	answer.resolve();
 	await expect(page.getByText('You had a Greek yogurt.')).toBeVisible();
+	await expect(page.getByText('Thinking...')).toHaveCount(0);
+	// The lookup is one line, which opens to say what was read.
+	await page.getByRole('button', { name: 'Checked: diary' }).click();
 	await expect(page.getByText(/Read your diary/)).toBeVisible();
 
 	// The device answered the call, and the server only ever saw the result.

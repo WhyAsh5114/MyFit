@@ -172,7 +172,7 @@ Protein is a floor: on target at 95% or more. Carbs and fat are bands: on target
 - Numbers that line up use `tabular-nums`, which sets them and their descendants in `JetBrains Mono Variable`.
 - Small uppercase meta lines and field labels use the `label-mono` utility (`0.6875rem`, weight `500`, uppercase, `--muted-foreground`).
 - Secondary text uses `--muted-foreground`; it is for supporting text, never for the main reply or the only place a status appears.
-- Chat assistant replies use normal text color. Reasoning is muted and collapsed.
+- Chat assistant replies use normal text color. The assistant's thinking is never shown.
 
 ## Layout, density and shape
 
@@ -288,6 +288,7 @@ How it is built: the mutation's `onSuccess` records the changed id in one small 
 - Tool card actions are one row of two buttons: `Cancel` beside the action, both `min-h-11` with text only — icons live in rows and badges, not on actions. Deletes take `destructive`, everything else the default button; a `Spinner` replaces the label while the mutation runs.
 - **Foods proposed together share one card** (decided 2026-12-27), shaped like the recipe card: the macro chart of the ticked foods, then a row per food with a checkbox and its share ring, and one button that logs them (`Log 4`). Unticking a food strikes it through and takes it off the totals. Tapping its row shows its macros. Foods for one meal have one meal picker above the buttons; with several meals or times, each group's heading is its own picker with its calories. Once logged, the card lists what was logged and names the foods left out. One food alone keeps its own card.
 - A stale pending card becomes `Skipped` when the user moves on.
+- **What the assistant looks up is one muted line** (decided 2026-12-27), not a row per step: `Thinking...`, then the lookup in progress, then `Checked: diary, food database, web` once it has moved on. The line changes in place, and opens to a compact list of the lookups, which can't be tapped. The pages the web searches found share one Sources row at the end. A reply that looked nothing up has no line.
 - While a card streams in, show a spinner and a short label, not a skeleton.
 
 ## Reviewing a screen
