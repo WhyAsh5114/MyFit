@@ -360,7 +360,12 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 		await expect(other.getByText('Greek yogurt')).toBeVisible({ timeout: 1000 });
 	}).toPass({ timeout: 60_000 });
 	await other.goto(recipesPath);
-	await expect(other.getByText('No recipes')).toBeVisible();
+	// The entry can arrive a sync before the recipe's deletion does.
+	await expect(async () => {
+		await syncNow(page);
+		await syncNow(other);
+		await expect(other.getByText('No recipes')).toBeVisible({ timeout: 1000 });
+	}).toPass({ timeout: 60_000 });
 	await first.close();
 	await second.close();
 });
