@@ -51,6 +51,7 @@
 					<span class="text-xs text-muted-foreground">{m['ota.card.autoUpdateDescription']()}</span>
 				</div>
 				<Switch.Root
+					aria-label={m['ota.card.autoUpdate']()}
 					checked={user?.autoUpdate ?? true}
 					disabled={updateAutoUpdate.isPending}
 					onCheckedChange={handleAutoUpdateToggle}

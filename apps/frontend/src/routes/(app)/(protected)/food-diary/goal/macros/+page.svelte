@@ -45,8 +45,12 @@
 		<Form.Field {form} name="quantifier">
 			<Form.Control>
 				{#snippet children({ props })}
-					<Select.Root type="single" bind:value={$formData.quantifier} {...props}>
-						<Select.Trigger class="w-full" aria-label={m['foodDiary.targets.macroTargets']()}>
+					<Select.Root type="single" name={props.name} bind:value={$formData.quantifier}>
+						<Select.Trigger
+							{...props}
+							class="w-full"
+							aria-label={m['foodDiary.targets.macroTargets']()}
+						>
 							{$formData.quantifier === 'Absolute'
 								? m['foodDiary.targets.absolute']()
 								: m['foodDiary.targets.percentage']()}
@@ -81,6 +85,7 @@
 											min={0}
 											step={0.1}
 											{...props}
+											aria-label={nutrientLabel(nutrient.key)}
 											bind:value={$formData[formField]}
 										/>
 										<InputGroup.Addon align="inline-end">
@@ -91,6 +96,7 @@
 									</InputGroup.Root>
 									<ButtonGroup.Text>
 										<Switch
+											aria-label={nutrientLabel(nutrient.key)}
 											checked={$formData[formField] !== null}
 											onCheckedChange={(checked) => {
 												if (checked) $formData[formField] = 0;

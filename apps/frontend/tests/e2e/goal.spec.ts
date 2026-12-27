@@ -250,17 +250,24 @@ test('macro targets that miss 100% say so, and thirds of 100% are saved', async 
 	await signUp(page);
 	await setGoal(page);
 	await page.goto(`${GOAL}/macros`);
+	const target = (macro: string) => page.getByRole('spinbutton', { name: macro, exact: true });
 	const error = page.getByText('Macro targets must add up to 100%');
 
-	await page.locator('input[name=carbsG]').fill('40');
+	await target('Carbs').fill('40');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(error).toBeVisible();
 
 	// The error shows as the field loses focus, before Save is done. Save then puts its values back
 	// over anything typed meanwhile, so start again from the saved goal.
 	await page.reload();
-	await page.locator('input[name=proteinG]').fill('33.3');
-	await page.locator('input[name=carbsG]').fill('33.4');
-	await page.locator('input[name=fatG]').fill('33.3');
+	await target('Protein').fill('33.3');
+	await target('Carbs').fill('33.4');
+	await target('Fat').fill('33.3');
 	await savePart(page);
+
+	// Its switch turns one macro's target off.
+	await page.goto(`${GOAL}/macros`);
+	await page.getByRole('switch', { name: 'Fat', exact: true }).click();
+	await expect(target('Fat')).toHaveValue('');
+	await expect(target('Carbs')).toHaveValue('33.4');
 });
