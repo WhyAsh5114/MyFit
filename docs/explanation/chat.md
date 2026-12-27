@@ -56,3 +56,9 @@ A new chat is named by a separate call, `POST /api/chat/title`, which the app ma
 The app uploads a photo to `POST /api/chat/images` (S3-compatible storage; SeaweedFS in `docker-compose.yml`), and the message part keeps `chat-image:<id>`. The API turns that into image data for the model and serves the image back to the app.
 
 A message carries up to `CHAT_IMAGES_PER_MESSAGE` photos. One request sends the model the same number, newest first, and describes older ones in words, so every photo of the newest message reaches it.
+
+### Pasting a photo on Android
+
+Android's WebView tells the keyboard that a text box takes only text, so Gboard refuses to insert an image from its clipboard. `ImagePasteWebView.java` replaces Capacitor's WebView (through the app's own `capacitor_bridge_layout_main.xml`), accepts the image, and dispatches it to the page as an ordinary `paste` event. The chat therefore has one paste handler for every platform. Only multi-line boxes accept images, and the message box is the only one in the app: a page that adds another `<textarea>` gets these events too.
+
+This is native code, so it reaches users with a store release. An older binary keeps refusing the image.

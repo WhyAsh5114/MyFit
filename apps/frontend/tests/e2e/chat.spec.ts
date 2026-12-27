@@ -512,7 +512,7 @@ test('a message carries the photos picked together and pasted, up to four', asyn
 	await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(3);
 	await page.getByRole('button', { name: 'Remove two.png' }).click();
 
-	// What the browser sends for a copied image.
+	// What the browser sends for a copied image, and the Android app for one from the keyboard.
 	await page.getByPlaceholder('Tell me what you ate...').evaluate((box, png) => {
 		const clipboardData = new DataTransfer();
 		const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0));

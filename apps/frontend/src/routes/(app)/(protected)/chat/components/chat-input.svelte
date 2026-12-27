@@ -99,6 +99,7 @@
 		attach(files);
 	}
 
+	/** On Android, a photo from the keyboard arrives here too (`ImagePasteWebView.java`). */
 	function onPaste(event: ClipboardEvent) {
 		const data = event.clipboardData;
 		// Text copied from a document can carry a picture of itself: that is a text paste.
