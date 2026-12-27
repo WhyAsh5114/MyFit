@@ -34,6 +34,29 @@
 	const sessionOwner = $derived($session.data?.user.id);
 	const sessionPending = $derived($session.isPending);
 
+	/** How long to wait for the first session check before opening the account on the device. */
+	const SESSION_WAIT_MS = 3000;
+
+	// True once the first check has answered or taken too long. It stays true, so a later check doesn't
+	// reconcile again unless the signed-in user changed.
+	let sessionWaitOver = $state(false);
+
+	/**
+	 * Ends the wait for the session, so a server that never answers can't keep the app closed. The
+	 * check itself goes on, and a late answer is handled like any other change of session.
+	 *
+	 * Runs on mount and when a check starts or ends. The cleanup clears the timer.
+	 */
+	$effect(() => {
+		if (sessionWaitOver) return;
+		if (!sessionPending) {
+			sessionWaitOver = true;
+			return;
+		}
+		const timer = setTimeout(() => (sessionWaitOver = true), SESSION_WAIT_MS);
+		return () => clearTimeout(timer);
+	});
+
 	/**
 	 * Where reconciling the local database with the session stands. Each state carries only what is
 	 * valid in it, and the transitions below are the only writes.
@@ -41,7 +64,7 @@
 	type AccountState =
 		/** The database is being checked against the session. */
 		| { kind: 'preparing' }
-		/** The app runs as `ownerId`: the signed-in user, or the stored one while offline or expired. */
+		/** The app runs as `ownerId`: the signed-in user, or the stored one without a session. */
 		| { kind: 'ready'; ownerId: string | null }
 		/** Another account's unsynced data is in the database; the login waits for the user's decision. */
 		| { kind: 'otherAccount'; email: string }
@@ -53,6 +76,8 @@
 	const startPreparing = () => {
 		if (account.kind !== 'otherAccount') account = { kind: 'preparing' };
 	};
+	const isOpenAs = (owner: string | undefined) =>
+		owner !== undefined && account.kind === 'ready' && account.ownerId === owner;
 	const becomeReady = (ownerId: string | null) => (account = { kind: 'ready', ownerId });
 	const askAboutOtherAccount = (email: string) => (account = { kind: 'otherAccount', email });
 	const fail = (error: string) => (account = { kind: 'failed', error });
@@ -64,10 +89,11 @@
 	});
 
 	// Ready once the database was checked against the session, and the store still agrees with it.
-	// A background refetch (on focus, or coming back online) doesn't count: the page stays up.
+	// A background refetch (on focus, or coming back online) doesn't count: the page stays up. Nor does
+	// a first check that takes too long, unless there is no account on the device to open.
 	const ready = $derived(
 		accountSession.tab === 'active' &&
-			!sessionPending &&
+			(!sessionPending || !!ownerId) &&
 			accountSession.logout === 'idle' &&
 			ownerId !== undefined &&
 			(!sessionOwner || sessionOwner === ownerId)
@@ -86,32 +112,39 @@
 	/**
 	 * Reconciles the local database with the session, then starts the sync worker.
 	 *
-	 * Runs on mount, when the signed-in user changes (login, logout, account switch), when the
-	 * session finishes loading, when the tab becomes active or a logout ends, and when the user
-	 * approves discarding another account's unsynced data. It returns early while the tab is
-	 * inactive, the session is loading or a logout is running. Session data other than the user id
-	 * is untracked, so token refreshes don't re-run it.
+	 * Runs on mount, when the signed-in user changes (login, logout, account switch), when the wait
+	 * for the first session check ends, when the tab becomes active or a logout ends, and when the
+	 * user approves discarding another account's unsynced data. It returns early while the tab is
+	 * inactive, during that wait, or while a logout is running. Session data other than the user id is
+	 * untracked, so token refreshes don't re-run it. When the session returns for the account that is
+	 * already open, the page stays up, so nothing typed into it is lost.
 	 *
 	 * Runs queue behind each other, and the cleanup cancels a superseded run before it touches state.
 	 */
 	$effect(() => {
 		const owner = sessionOwner;
 		const discardApproved = owner !== undefined && approvedDiscardFor === owner;
-		if (accountSession.tab !== 'active' || sessionPending || accountSession.logout !== 'idle')
+		if (accountSession.tab !== 'active' || !sessionWaitOver || accountSession.logout !== 'idle')
 			return;
 
 		const sessionData = untrack(() => $session.data);
 		let cancelled = false;
 		// Untracked: the run sets `account`, which must not rerun it.
-		untrack(startPreparing);
+		const alreadyOpen = untrack(() => isOpenAs(owner));
+		if (!alreadyOpen) untrack(startPreparing);
 
 		// Serialize switches so an older database open cannot overtake a newer session.
 		transition = transition
 			.then(async () => {
 				if (cancelled) return;
 				await syncWorkerState.stop();
-				await queryClient.cancelQueries();
-				queryClient.clear();
+				if (alreadyOpen) {
+					// Not awaited: what failed without a session loads again while the sync starts.
+					void queryClient.invalidateQueries();
+				} else {
+					await queryClient.cancelQueries();
+					queryClient.clear();
+				}
 
 				let db = await getDb();
 				let user = await db.orm.user.first();
@@ -130,7 +163,7 @@
 				if (cancelled) return;
 				if (sessionData && !user) await createUserForCurrentSession(db, sessionData);
 				if (cancelled) return;
-				// Without a session (offline), the stored user keeps working.
+				// Without a session (offline, or no answer yet), the stored user keeps working.
 				const accountId = owner ?? user?.id ?? null;
 				// On every start, not only at login, so an account whose analytics storage was cleared
 				// doesn't count as a new person. Here rather than in an effect on `ready`, which is

@@ -134,6 +134,25 @@ test('a login that skips the form can discard the local account', async ({ page,
 	expect((await localAccount(page)).users).toBe(1);
 });
 
+test('a server that never answers does not keep the app closed', async ({ page, context }) => {
+	await signUp(page);
+	await waitForNameSynced(page);
+	const answered = Promise.withResolvers<void>();
+	await context.route(`${API}/api/auth/get-session`, async (route) => {
+		await answered.promise;
+		await route.continue();
+	});
+	await page.goto('/food-diary/recipes/new');
+	const name = page.getByLabel('Name', { exact: true });
+	await name.fill('Dal');
+
+	// The late answer starts the sync without reopening the page, which would lose the typed name.
+	const synced = page.waitForResponse((response) => response.url().includes('/api/sync/pull'));
+	answered.resolve();
+	await synced;
+	await expect(name).toHaveValue('Dal');
+});
+
 test('going offline says changes will sync later instead of showing a fetch error', async ({
 	page,
 	context

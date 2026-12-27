@@ -41,6 +41,25 @@ test('logging out saves unsynced edits first', async ({ page, context, browser }
 	await other.close();
 });
 
+test('logging out before the session check answers still saves unsynced edits', async ({
+	page,
+	context
+}) => {
+	const email = await signUpWithUnsyncedEdit(context, page);
+	await unblockApi(context);
+	const loggingOut = Promise.withResolvers<void>();
+	await context.route(`${API}/api/auth/get-session`, async (route) => {
+		await loggingOut.promise;
+		await route.continue();
+	});
+	await page.reload();
+
+	await clickLogout(page, email);
+	loggingOut.resolve();
+	await expect(page).toHaveURL(/\/login/);
+	expect((await localAccount(page)).users).toBe(0);
+});
+
 test('a failed save keeps the account and edits, and trying again finishes the logout', async ({
 	page,
 	context
