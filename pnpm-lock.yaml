@@ -240,6 +240,12 @@ importers:
       better-auth:
         specifier: ^1.7.14
         version: 1.7.32(4304359071d966a9cafb08ea94ea2ca2)
+      chalk:
+        specifier: ^6.0.1
+        version: 6.0.1
+      csv-parse:
+        specifier: ^7.0.3
+        version: 7.0.3
       dotenv:
         specifier: ^18.0.9
         version: 18.0.9
@@ -249,6 +255,9 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
+      pg-copy-streams:
+        specifier: ^7.0.0
+        version: 7.0.0
       resend:
         specifier: ^6.35.0
         version: 6.35.0
@@ -268,15 +277,6 @@ importers:
       '@types/pg-copy-streams':
         specifier: ^1.2.5
         version: 1.2.5
-      chalk:
-        specifier: ^6.0.1
-        version: 6.0.1
-      csv-parse:
-        specifier: ^7.0.3
-        version: 7.0.3
-      pg-copy-streams:
-        specifier: ^7.0.0
-        version: 7.0.0
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

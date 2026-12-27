@@ -26,9 +26,10 @@ COPY --chown=appuser:appuser apps/api/package.json ./apps/api/
 COPY --chown=appuser:appuser packages/shared/package.json ./packages/shared/
 
 # Install the API and its workspace deps. The pnpm store is a BuildKit cache mount so repeat builds do
-# not re-download packages.
+# not re-download packages. `--prod` leaves out the test and lint tools: pnpm installs them otherwise,
+# whatever NODE_ENV says.
 RUN --mount=type=cache,id=myfit-pnpm-store,target=/pnpm/store,uid=1001,gid=1001 \
-    pnpm install --frozen-lockfile --store-dir /pnpm/store --filter @myfit/api...
+    pnpm install --frozen-lockfile --store-dir /pnpm/store --prod --filter @myfit/api...
 
 # Sources (node_modules excluded via root .dockerignore)
 COPY --chown=appuser:appuser apps/api ./apps/api
