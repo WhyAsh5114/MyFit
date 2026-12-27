@@ -84,6 +84,52 @@ const PIZZA = {
 	proteinsG_100g: 11
 };
 
+/** Several foods for one card: name, meal, grams, then kcal, carbs, fat and protein per 100 g. */
+const manyFoods = (
+	foods: [string, string, number, number, number, number, number][],
+	eatenAt?: string
+) =>
+	foods.map(([name, meal, quantityG, kcal, carbs, fat, protein], index) =>
+		foodCard(`many-${name}-${index}`, {
+			name,
+			meal,
+			eatenAt,
+			quantityG,
+			energyKcal_100g: kcal,
+			carbohydratesG_100g: carbs,
+			fatG_100g: fat,
+			proteinsG_100g: protein
+		})
+	);
+const BREAKFAST = manyFoods([
+	['Boiled eggs', 'Breakfast', 100, 155, 1.1, 10.6, 12.6],
+	['Toast with butter', 'Breakfast', 70, 336, 44, 13.4, 8.6],
+	['Banana', 'Breakfast', 118, 89, 22.8, 0.3, 1.1],
+	['Coffee with milk', 'Breakfast', 240, 16, 1.3, 0.7, 1]
+]);
+const yesterdayAt = (time: string) => {
+	const day = new Date();
+	day.setDate(day.getDate() - 1);
+	return `${day.toLocaleDateString('en-CA')}T${time}`;
+};
+const WHOLE_DAY = [
+	...manyFoods(
+		[
+			['Boiled eggs', 'Breakfast', 100, 155, 1.1, 10.6, 12.6],
+			['Toast with butter', 'Breakfast', 70, 336, 44, 13.4, 8.6]
+		],
+		yesterdayAt('08:30')
+	),
+	...manyFoods(
+		[
+			['Dal tadka', 'Lunch', 250, 106, 13.2, 3.6, 5.6],
+			['Steamed basmati rice with ghee and cumin', 'Lunch', 180, 130, 28.3, 0.3, 2.7]
+		],
+		yesterdayAt('13:00')
+	),
+	...manyFoods([['Grilled chicken breast', 'Dinner', 170, 165, 0, 3.6, 31]], yesterdayAt('20:00'))
+];
+
 /** Answers `/api/chat` by looking at the last message, so a conversation plays out like a real one. */
 async function mockChat(page: Page) {
 	// Naming a new chat is its own call: the title is the start of the first message.
@@ -175,6 +221,15 @@ async function mockChat(page: Page) {
 						]
 					}
 				})
+			);
+		}
+		if (/for breakfast/.test(userText)) {
+			if (last.role !== 'user') return route.fulfill(turn(...text('tm', 'All logged.')));
+			return route.fulfill(
+				turn(
+					...text('tm0', 'Here is what I estimate:'),
+					...(/for dinner/.test(userText) ? WHOLE_DAY : BREAKFAST)
+				)
 			);
 		}
 		if (/Log my overnight oats/.test(userText)) {
@@ -715,6 +770,30 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await page.getByText('Anything else?').waitFor();
 	await settle(page);
 	await shot('chat-done', 'Chat', 'Entry logged', 'The card shows Logged');
+	await newChat();
+	await send('Eggs, toast, a banana and coffee for breakfast');
+	await page.getByRole('button', { name: 'Log 4' }).waitFor();
+	await settle(page);
+	await shot('chat-foods', 'Chat', 'Confirm several foods', 'One card, one confirm');
+	await page.getByRole('checkbox', { name: 'Coffee with milk' }).click();
+	await page.getByRole('button', { name: /^Boiled eggs/ }).click();
+	await settle(page);
+	await shot('chat-foods-open', 'Chat', 'A food left out, another opened', 'The totals follow');
+	// Cancelled, so the diary shots stay as they are.
+	await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await page.getByText('All logged.').waitFor();
+	await newChat();
+	await send(
+		'Yesterday I had eggs and toast for breakfast, dal and rice for lunch, chicken for dinner'
+	);
+	await page.getByRole('button', { name: 'Log 5' }).waitFor();
+	await settle(page);
+	await shot('chat-foods-day', 'Chat', 'Foods for several meals', 'Each heading picks its meal');
+	await page.getByRole('checkbox', { name: 'Toast with butter' }).click();
+	await page.getByRole('button', { name: 'Log 4' }).click();
+	await page.getByText('All logged.').waitFor();
+	await settle(page);
+	await shot('chat-foods-done', 'Chat', 'Several foods logged', 'The food left out is named');
 	await page.unroute(`${API}/api/chat`);
 	await page.route(`${API}/api/chat`, (route) =>
 		route.request().method() === 'OPTIONS'
