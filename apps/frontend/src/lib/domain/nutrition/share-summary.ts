@@ -1,15 +1,11 @@
 import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
 import { KCAL_PER_GRAM } from './constants.js';
+import { judgeDay } from './day-verdict.js';
 import { macroGramTargets, type MacroGramTargets } from './macro-targets.js';
 import { micronutrientSummary, type MicronutrientRow } from './micronutrients.js';
 import { totalMacros, type Macros } from './portion.js';
-import { calculateDailyNutritionStats, type DailyNutritionStats } from './stats.js';
-import {
-	calorieStatus,
-	goalDirection,
-	type GoalDirection,
-	type NutritionStatus
-} from './status.js';
+import type { DailyNutritionStats } from './stats.js';
+import type { GoalDirection, NutritionStatus } from './status.js';
 
 /** Protein is a floor: on target at 95% or more (DESIGN.md). */
 const PROTEIN_FLOOR_RATIO = 0.95;
@@ -99,23 +95,15 @@ export function buildDayShareSummary({
 	macroTargets,
 	finished
 }: BuildDayShareSummaryArgs): DayShareSummary {
-	const weeklyCaloricChange = macroTargets?.weeklyCaloricChange ?? 0;
-	const goal = goalDirection(weeklyCaloricChange);
-	const stats = macroMetrics
-		? calculateDailyNutritionStats({
-				metrics: macroMetrics,
-				weeklyCaloricChange,
-				foodEntries,
-				activityEntries
-			})
-		: null;
-
+	const { stats, goal, status } = judgeDay({
+		macroMetrics,
+		macroTargets,
+		foodEntries,
+		activityEntries,
+		finished
+	});
 	const eaten = totalMacros(foodEntries);
 	const target = stats?.calorieGoal ?? null;
-	const status: NutritionStatus =
-		target === null
-			? { kind: 'neutral' }
-			: calorieStatus({ consumed: eaten.kcal, target, goal, finished });
 
 	const gramTargets = macroGramTargets(macroTargets, target);
 	const proteinMet =

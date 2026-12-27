@@ -210,4 +210,39 @@ describe('buildDayShareSummary', () => {
 		expect(summary.mealShares[1].carbsShare).toBeCloseTo(0.5, 4);
 		expect(summary.mealShares[1].proteinShare).toBeCloseTo(0.5, 4);
 	});
+
+	// The goal is about 1,725 kcal + 10% of what was eaten + the weekly change / 7.
+	it.each([
+		['a cut over its goal', -3500, 2000, false, { kind: 'off-target', direction: 'over' }],
+		['a cut under its goal, still in progress', -3500, 1300, false, { kind: 'neutral' }],
+		['a finished cut within its goal', -3500, 1300, true, { kind: 'on-target' }],
+		['a finished day at maintenance', 0, 1900, true, { kind: 'on-target' }],
+		[
+			'a finished day far under maintenance',
+			0,
+			1000,
+			true,
+			{ direction: 'under', severity: 'far' }
+		],
+		['a bulk a little over, in progress', 2100, 2350, false, { kind: 'neutral' }],
+		['a finished bulk a little over', 2100, 2350, true, { kind: 'on-target' }]
+	])('judges %s', (_day, weeklyCaloricChange, kcal, finished, status) => {
+		const summary = buildDayShareSummary({
+			foodEntries: [
+				foodEntry({
+					energyKcal_100g: kcal,
+					carbohydratesG_100g: 0,
+					fatG_100g: 0,
+					proteinsG_100g: 0
+				})
+			],
+			activityEntries: [],
+			meals: [],
+			macroMetrics: baseMetrics,
+			macroTargets: { ...baseTargets, weeklyCaloricChange },
+			finished
+		});
+
+		expect(summary.status).toMatchObject(status);
+	});
 });

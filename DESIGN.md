@@ -143,7 +143,7 @@ There are two nutrition statuses and no red:
 
 - The icon and color carry the status; the number beside it (`912 kcal over`) carries how far. There is no separate badge, and severity never escalates to red.
 - Text uses the darker **ink** tokens (`--success-ink`, `--warning-ink`); fills use `--success` and `--warning`. `--warning` as small text on white is about 2.5:1, below the 4.5:1 minimum.
-- The rules for which status a value gets live in `lib/domain/nutrition/status.ts`.
+- The rules for which status a value gets live in `lib/domain/nutrition/status.ts`. A screen that judges a day's calories asks `judgeDay` (`lib/domain/nutrition/day-verdict.ts`), so the diary, the activity forms and the share cards always agree.
 - Red (`--destructive`) is for errors and destructive actions only.
 
 ### When status applies

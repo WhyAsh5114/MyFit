@@ -1,8 +1,11 @@
 <script lang="ts">
-	import { getLocalTimeZone, today } from '@internationalized/date';
+	import { getLocalTimeZone } from '@internationalized/date';
 	import { toast } from 'svelte-sonner';
 	import { buildDayShareSummary } from '#lib/domain/nutrition/share-summary.js';
-	import { parseSelectedDay } from '#lib/features/food-diary/_common/selected-day.js';
+	import {
+		isFinishedDay,
+		parseSelectedDay
+	} from '#lib/features/food-diary/_common/selected-day.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 	import {
@@ -26,7 +29,7 @@
 
 	const timezone = getLocalTimeZone();
 	const selectedDay = $derived(parseSelectedDay(data.day));
-	const finished = $derived(selectedDay.compare(today(timezone)) < 0);
+	const finished = $derived(isFinishedDay(selectedDay));
 
 	const summary = $derived(
 		buildDayShareSummary({

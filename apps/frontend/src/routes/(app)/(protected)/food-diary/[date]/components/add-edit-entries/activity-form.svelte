@@ -2,14 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import FlameIcon from '@lucide/svelte/icons/flame';
-	import { getLocalTimeZone, today, type CalendarDate } from '@internationalized/date';
+	import { getLocalTimeZone, type CalendarDate } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
 	import { toast } from 'svelte-sonner';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
-	import { dayBalance } from '#lib/domain/nutrition/day-balance.js';
+	import { judgeDay } from '#lib/domain/nutrition/day-verdict.js';
+	import { isFinishedDay } from '#lib/features/food-diary/_common/selected-day.js';
 	import {
 		activityFormSchema,
 		type ActivityFormSchema
@@ -60,14 +61,16 @@
 	// An empty or half-typed number counts as nothing, so both bars show where the day stands.
 	let calories = $derived(Math.max(0, Number($formData.calories) || 0));
 
-	const balanceWith = (activityEntries: { calories: number }[]) =>
-		dayBalance({
-			metrics: macroMetrics,
-			weeklyCaloricChange: macroTargets?.weeklyCaloricChange ?? 0,
+	function balanceWith(activityEntries: { calories: number }[]) {
+		const { stats, status } = judgeDay({
+			macroMetrics,
+			macroTargets,
 			foodEntries,
 			activityEntries,
-			finished: day.compare(today(getLocalTimeZone())) < 0
+			finished: isFinishedDay(day)
 		});
+		return stats && { left: stats.caloriesRemaining, status };
+	}
 	let before = $derived(balanceWith(otherActivities));
 	let after = $derived(balanceWith([...otherActivities, { calories }]));
 

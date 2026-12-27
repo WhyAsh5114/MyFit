@@ -11,3 +11,6 @@ export function parseSelectedDay(dateParam: string | undefined): CalendarDate {
 	}
 	return today(getLocalTimeZone());
 }
+
+/** Whether a day is over, so it can be judged. Today is still in progress. */
+export const isFinishedDay = (day: CalendarDate) => day.compare(today(getLocalTimeZone())) < 0;

@@ -7,11 +7,16 @@
 	import { BarChart, Rect } from 'layerchart';
 	import { chartTween } from '#lib/components/chart-motion.svelte.js';
 	import * as Chart from '#lib/components/ui/chart/index.js';
-	import type { DayBalance } from '#lib/domain/nutrition/day-balance.js';
+	import type { NutritionStatus } from '#lib/domain/nutrition/status.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 
+	type DayBalance = {
+		/** Calories left to the goal; negative once the day is over it. */
+		left: number;
+		status: NutritionStatus;
+	};
 	type Props = {
 		before: DayBalance;
 		after: DayBalance;

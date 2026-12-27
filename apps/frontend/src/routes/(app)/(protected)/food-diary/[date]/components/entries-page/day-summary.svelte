@@ -1,18 +1,14 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
-	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
+	import { getLocalTimeZone, isToday, type CalendarDate } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
 	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
 	import ShareIcon from '@lucide/svelte/icons/share';
-	import { calculateDailyNutritionStats } from '#lib/domain/nutrition/stats.js';
-	import {
-		calorieStatus,
-		goalDirection,
-		type NutritionStatus
-	} from '#lib/domain/nutrition/status.js';
+	import { judgeDay } from '#lib/domain/nutrition/day-verdict.js';
 	import { totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { micronutrientSummary } from '#lib/domain/nutrition/micronutrients.js';
+	import { isFinishedDay } from '#lib/features/food-diary/_common/selected-day.js';
 	import { HistoryOverlay } from '#lib/hooks/history-overlay.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import CalorieGoalBreakdown from './calorie-goal-breakdown.svelte';
@@ -21,8 +17,8 @@
 	import SummaryPages from './summary-pages.svelte';
 
 	type Props = {
-		foodEntries?: Row<'FoodEntry'>[];
-		activityEntries?: Row<'ActivityEntry'>[];
+		foodEntries: Row<'FoodEntry'>[];
+		activityEntries: Row<'ActivityEntry'>[];
 		selectedDay: CalendarDate;
 		macroMetrics: Row<'MacroMetrics'> | null;
 		macroTargets: Row<'MacroTargets'> | null;
@@ -37,39 +33,21 @@
 		activityPreferences
 	}: Props = $props();
 
-	let weeklyCaloricChange = $derived(macroTargets?.weeklyCaloricChange ?? 0);
-
 	const breakdown = new HistoryOverlay('calorie-goal-breakdown');
 
-	// A day is finished once it is in the past; today is still in progress.
-	let daysFromToday = $derived(selectedDay.compare(today(getLocalTimeZone())));
-	let finished = $derived(daysFromToday < 0);
-
-	// Null until the body metrics for a calorie goal are set.
-	let stats = $derived.by(() => {
-		if (!macroMetrics) return null;
-		return calculateDailyNutritionStats({
-			metrics: macroMetrics,
-			weeklyCaloricChange,
+	let { stats, status } = $derived(
+		judgeDay({
+			macroMetrics,
+			macroTargets,
 			foodEntries,
-			activityEntries
-		});
-	});
+			activityEntries,
+			finished: isFinishedDay(selectedDay)
+		})
+	);
 
-	let eaten = $derived(totalMacros(foodEntries ?? []));
+	let eaten = $derived(totalMacros(foodEntries));
 	let target = $derived(stats?.calorieGoal ?? null);
-
-	let status = $derived.by((): NutritionStatus => {
-		if (target === null) return { kind: 'neutral' };
-		return calorieStatus({
-			consumed: eaten.kcal,
-			target,
-			goal: goalDirection(weeklyCaloricChange),
-			finished
-		});
-	});
-
-	let micronutrients = $derived(micronutrientSummary(foodEntries ?? [], macroMetrics, target));
+	let micronutrients = $derived(micronutrientSummary(foodEntries, macroMetrics, target));
 </script>
 
 {#snippet macros()}
@@ -128,6 +106,6 @@
 		{stats}
 		{macroMetrics}
 		activityType={activityPreferences?.adjustmentType ?? 'Manual'}
-		isToday={daysFromToday === 0}
+		isToday={isToday(selectedDay, getLocalTimeZone())}
 	/>
 {/if}
