@@ -6,8 +6,9 @@ import { foodEntryFormSchemaToFoodEntry } from '../model/mapper.js';
 import { foodEntryKeys } from '../keys.js';
 
 /**
- * Adds several food entries in one write, all or none: the foods of a recipe. Each entry is a food
- * entry like any other; `recipeId` only records where it came from, to rank recipes by use.
+ * Adds several food entries in one write, all or none: the foods of a recipe, or the
+ * foods confirmed on one chat card. Each is a food entry like any other; `recipeId` only records the
+ * recipe it came from, to rank recipes by use.
  */
 export const useCreateFoodEntries = () =>
 	useMutation({
@@ -18,7 +19,7 @@ export const useCreateFoodEntries = () =>
 		}: {
 			entries: FoodEntryFormSchema[];
 			userId: string;
-			recipeId: string;
+			recipeId?: string;
 		}) => {
 			const { orm } = await getDb();
 			return await orm.foodEntry.createAll(

@@ -118,6 +118,15 @@ export class ChatSession {
 		this.persist();
 	}
 
+	/** Answers several calls to one tool, then saves the answers together. */
+	async answerAll<K extends AppTool>(
+		tool: K,
+		answers: { toolCallId: string; output: MyUITools[K]['output'] }[]
+	) {
+		for (const answer of answers) await this.chat.addToolOutput({ tool, ...answer });
+		this.persist();
+	}
+
 	/**
 	 * Writes what the user confirmed on a card, then tells the model how it went. A failed write leaves
 	 * the card open for another try; the mutation already showed a toast.
@@ -128,14 +137,27 @@ export class ChatSession {
 		write: () => Promise<Written>;
 		output: (written: Written) => MyUITools[K]['output'];
 	}) {
+		const { tool, toolCallId, write, output } = change;
+		await this.confirmAll({
+			tool,
+			write,
+			answers: (written) => [{ toolCallId, output: output(written) }]
+		});
+	}
+
+	/** `confirm` for a card that answers several calls to one tool with one write. */
+	async confirmAll<K extends AppTool, Written>(change: {
+		tool: K;
+		write: () => Promise<Written>;
+		answers: (written: Written) => { toolCallId: string; output: MyUITools[K]['output'] }[];
+	}) {
 		let written;
 		try {
 			written = await change.write();
 		} catch {
 			return;
 		}
-		const { tool, toolCallId } = change;
-		await this.answer({ tool, toolCallId, output: change.output(written) });
+		await this.answerAll(change.tool, change.answers(written));
 	}
 
 	/**
