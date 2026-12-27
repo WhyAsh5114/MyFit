@@ -6,6 +6,7 @@ import type { FoodEntryChanges } from '#lib/features/food-diary/food-entry/mutat
 import { getFoodEntriesByIds } from '#lib/features/food-diary/food-entry/queries/get-by-ids.js';
 import { localDay } from '#lib/features/food-diary/_common/day-bounds.js';
 import type { AnswerTool } from '../_common/answer-tool.js';
+import { findMealByName } from '../_common/find-meal.js';
 import { localTime, parseLocalDateTime } from '../_common/local-time.js';
 
 type Edit = MyUITools['updateFoodEntries']['input']['edits'][number];
@@ -80,10 +81,7 @@ export async function planUpdates(
 
 		let mealName = entry.meal?.name ?? null;
 		if (edit.meal !== undefined) {
-			const meal =
-				edit.meal === null
-					? null
-					: meals.find((m) => m.name.toLowerCase() === edit.meal?.trim().toLowerCase());
+			const meal = edit.meal === null ? null : findMealByName(meals, edit.meal);
 			if (meal !== undefined && (meal?.id ?? null) !== entry.mealId) {
 				changes.mealId = meal?.id ?? null;
 				mealName = meal?.name ?? null;

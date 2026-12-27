@@ -5,25 +5,24 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import FoodCard from '#lib/components/food/food-card.svelte';
 	import { combinedPer100g, forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { useCreateFoodEntries } from '#lib/features/food-diary/food-entry/mutations/create-many.js';
 	import { recipeToFoodEntries } from '#lib/features/food-diary/recipe/model/mapper.js';
 	import type { findRecipeToLog } from '#lib/features/assistant/tools/recipe/log.js';
+	import { findMealByName } from '#lib/features/assistant/tools/_common/find-meal.js';
 	import {
 		parseLocalDateTime,
 		whenLabel
 	} from '#lib/features/assistant/tools/_common/local-time.js';
 	import { formatAmount, formatNumber } from '#lib/format.js';
-	import { resolve } from '$app/paths';
-	import GroupIcon from '@lucide/svelte/icons/group';
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { MyUITools } from '@myfit/api';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
+	import MealPicker from '../../_common/meal-picker.svelte';
 
 	type Recipe = NonNullable<Awaited<ReturnType<typeof findRecipeToLog>>>;
 	type Props = {
@@ -38,22 +37,14 @@
 	const PORTION_STEP = 0.5;
 
 	const context = getChatPageContext();
-	const meals = $derived(context.meals);
 	const createFoodEntries = useCreateFoodEntries();
 
 	let portions = $derived(input.portions ?? 1);
 
-	const proposedMealId = $derived.by(() => {
-		const name = input.meal?.trim().toLowerCase();
-		if (!name) return null;
-		return meals.find((meal) => meal.name.toLowerCase() === name)?.id ?? null;
-	});
-	let pickedMealId = $state<string | null | undefined>(undefined);
-	const mealId = $derived.by(() => {
-		if (pickedMealId === undefined) return proposedMealId;
-		return pickedMealId;
-	});
-	const mealName = $derived(meals.find((meal) => meal.id === mealId)?.name ?? null);
+	// Its own step, so a reload of the same meals doesn't undo the user's pick.
+	const proposedMealId = $derived(findMealByName(context.meals, input.meal)?.id ?? null);
+	let mealId = $derived(proposedMealId);
+	const mealName = $derived(context.meals.find((meal) => meal.id === mealId)?.name ?? null);
 	const eatenAt = $derived(parseLocalDateTime(input.eatenAt));
 	const mix = $derived(combinedPer100g(recipe.ingredients));
 	const scaledQuantityG = $derived(mix.quantityG * portions);
@@ -196,38 +187,7 @@
 				</InputGroup.Addon>
 			</InputGroup.Root>
 
-			{#if meals.length > 0}
-				<Select.Root
-					type="single"
-					value={mealId ?? undefined}
-					onValueChange={(value) => (pickedMealId = value === '' ? null : value)}
-					allowDeselect
-				>
-					<Select.Trigger class="min-h-11 w-full" aria-label={m['foodDiary.entryMeal']()}>
-						<GroupIcon class="size-4 text-muted-foreground" />
-						<span class="flex-1 text-start">{mealName ?? m['chat.noMeal']()}</span>
-					</Select.Trigger>
-					<Select.Content>
-						<Select.Group>
-							{#each meals as meal (meal.id)}
-								<Select.Item value={meal.id} label={meal.name}>{meal.name}</Select.Item>
-							{/each}
-						</Select.Group>
-					</Select.Content>
-				</Select.Root>
-			{:else}
-				<div class="flex items-center gap-2 text-muted-foreground">
-					<GroupIcon class="size-4 shrink-0" />
-					<span class="flex-1">{m['chat.noMealsYet']()}</span>
-					<Button
-						variant="link"
-						class="h-11 px-0"
-						href={resolve('/(app)/(protected)/food-diary/meals')}
-					>
-						{m['chat.setUpMeals']()}
-					</Button>
-				</div>
-			{/if}
+			<MealPicker bind:mealId />
 		{/if}
 	</Card.Content>
 	{#if !skipped}

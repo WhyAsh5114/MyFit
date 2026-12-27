@@ -162,7 +162,9 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 test('trying again after a confirmed entry keeps the entry, so it is not proposed twice', async ({
 	page
 }) => {
-	type Body = { messages: { parts: { type: string; output?: { logged?: boolean } }[] }[] };
+	type Body = {
+		messages: { parts: { type: string; output?: { logged?: boolean; meal?: string } }[] }[];
+	};
 	const bodies: Body[] = [];
 	const text = (delta: string) =>
 		stream(
@@ -182,6 +184,7 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 				toolName: 'createFoodEntry',
 				input: {
 					name: 'Greek yogurt',
+					meal: 'Breakfast',
 					quantityG: 150,
 					energyKcal_100g: 65,
 					carbohydratesG_100g: 4,
@@ -206,6 +209,11 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	await page.goto('/chat');
 	await page.getByPlaceholder('Tell me what you ate...').fill('I ate yogurt');
 	await page.getByRole('button', { name: 'Send' }).click();
+	// The card starts on the model's meal, and logs the one the user picks.
+	const meal = page.getByLabel('Meal', { exact: true });
+	await expect(meal).toHaveText('Breakfast');
+	await meal.click();
+	await page.getByRole('option', { name: 'Dinner' }).click();
 	await page.getByRole('button', { name: 'Log', exact: true }).click();
 	await page.getByRole('button', { name: 'Try again' }).click();
 
@@ -214,7 +222,7 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	expect(bodies[2].messages.flatMap((message) => message.parts)).toContainEqual(
 		expect.objectContaining({
 			type: 'tool-createFoodEntry',
-			output: expect.objectContaining({ logged: true })
+			output: expect.objectContaining({ logged: true, meal: 'Dinner' })
 		})
 	);
 });
