@@ -24,7 +24,7 @@
 	<!-- The sources stay one tap away, so the user can check where a number came from. -->
 	<Collapsible.Root class="max-w-full min-w-0">
 		<Collapsible.Trigger
-			class="-my-2.5 flex min-h-11 w-full min-w-0 items-center gap-2 text-start text-sm text-muted-foreground"
+			class="-my-3 flex min-h-11 w-full min-w-0 items-center gap-2 text-start text-sm text-muted-foreground"
 		>
 			<GlobeIcon class="size-4 shrink-0" />
 			<span class="min-w-0 truncate">
@@ -32,7 +32,7 @@
 			</span>
 		</Collapsible.Trigger>
 		<Collapsible.Content>
-			<ul class="flex flex-col gap-1 border-s ps-3 text-sm">
+			<ul class="mt-2 flex flex-col gap-1 border-s ps-3 text-sm">
 				{#each part.output.results as result (result.url)}
 					<li>
 						<!-- An external source, not an app route. -->
