@@ -9,9 +9,16 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { resolve } from '$app/paths';
 	import GroupIcon from '@lucide/svelte/icons/group';
+	import { cn } from '#lib/utils.js';
 	import { getChatPageContext } from '#routes/(app)/(protected)/chat/components/chat.svelte.js';
 
-	let { mealId = $bindable() }: { mealId: string | null } = $props();
+	type Props = {
+		mealId: string | null;
+		/** Draws the picker as the heading of a list, without a box. */
+		inline?: boolean;
+		disabled?: boolean;
+	};
+	let { mealId = $bindable(), inline = false, disabled = false }: Props = $props();
 
 	const context = getChatPageContext();
 	const mealName = $derived(context.meals.find((meal) => meal.id === mealId)?.name);
@@ -23,10 +30,19 @@
 		value={mealId ?? undefined}
 		onValueChange={(value) => (mealId = value || null)}
 		allowDeselect
+		{disabled}
 	>
-		<Select.Trigger class="min-h-11 w-full" aria-label={m['foodDiary.entryMeal']()}>
-			<GroupIcon class="size-4 text-muted-foreground" />
-			<span class="flex-1 text-start">{mealName ?? m['chat.noMeal']()}</span>
+		<Select.Trigger
+			class={cn(
+				'min-h-11',
+				inline
+					? 'min-w-0 border-transparent bg-transparent px-0 font-semibold dark:bg-transparent dark:hover:bg-transparent'
+					: 'w-full'
+			)}
+			aria-label={m['foodDiary.entryMeal']()}
+		>
+			{#if !inline}<GroupIcon class="size-4 text-muted-foreground" />{/if}
+			<span class="min-w-0 flex-1 truncate text-start">{mealName ?? m['chat.noMeal']()}</span>
 		</Select.Trigger>
 		<Select.Content>
 			<Select.Group>

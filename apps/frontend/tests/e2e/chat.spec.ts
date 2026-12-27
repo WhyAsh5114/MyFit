@@ -228,6 +228,79 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	);
 });
 
+test('foods proposed together are logged with one tap, without the one the user leaves out', async ({
+	page
+}) => {
+	type Output = { logged: boolean; meal: string | null };
+	type Body = { messages: { parts: { type: string; output?: Output }[] }[] };
+	const bodies: Body[] = [];
+	const food = (toolCallId: string, name: string) => ({
+		type: 'tool-input-available',
+		toolCallId,
+		toolName: 'createFoodEntry',
+		input: { ...yogurt, name, meal: 'Breakfast' }
+	});
+	const replies = [
+		stream(
+			{ type: 'start' },
+			{ type: 'start-step' },
+			food('call_1', 'Greek yogurt'),
+			food('call_2', 'Banana'),
+			food('call_3', 'Coffee'),
+			{ type: 'finish-step' },
+			{ type: 'finish' }
+		),
+		stream(
+			{ type: 'start' },
+			{ type: 'start-step' },
+			{ type: 'text-start', id: 't' },
+			{ type: 'text-delta', id: 't', delta: 'All set.' },
+			{ type: 'text-end', id: 't' },
+			{ type: 'finish-step' },
+			{ type: 'finish' }
+		)
+	];
+	await page.route(`${API}/api/chat`, async (route) => {
+		if (route.request().method() === 'OPTIONS')
+			return route.fulfill({ status: 204, headers: CORS });
+		bodies.push(route.request().postDataJSON());
+		await route.fulfill(replies[bodies.length - 1]);
+	});
+
+	await signUp(page);
+	await page.goto('/chat');
+	await page.getByPlaceholder('Tell me what you ate...').fill('yogurt, a banana and coffee');
+	await page.getByRole('button', { name: 'Send' }).click();
+
+	await expect(page.getByRole('button', { name: 'Log 3' })).toBeVisible();
+	await page.getByRole('checkbox', { name: 'Coffee' }).click();
+	const meal = page.getByLabel('Meal', { exact: true });
+	await expect(meal).toHaveText('Breakfast');
+	await meal.click();
+	await page.getByRole('option', { name: 'Dinner' }).click();
+	await page.getByRole('button', { name: 'Log 2' }).click();
+
+	await expect(page.getByText('All set.')).toBeVisible();
+	await expect(page.getByText('Left out: Coffee')).toBeVisible();
+	// The model hears about every food, in one request.
+	expect(bodies).toHaveLength(2);
+	expect(
+		bodies[1].messages
+			.flatMap(({ parts }) => parts)
+			.filter(({ type }) => type === 'tool-createFoodEntry')
+			.map(({ output }) => output)
+	).toEqual([
+		{ logged: true, meal: 'Dinner' },
+		{ logged: true, meal: 'Dinner' },
+		{ logged: false, meal: null }
+	]);
+
+	await page.goto(`/food-diary/${new Date().toLocaleDateString('en-CA')}`);
+	await expect(page.getByText('Greek yogurt')).toBeVisible();
+	await expect(page.getByText('Banana')).toBeVisible();
+	await expect(page.getByText('Coffee')).toHaveCount(0);
+});
+
 test('the chat saves a recipe, blocks a second one with the same name, and logs it', async ({
 	page
 }) => {

@@ -4,8 +4,10 @@
 	import FilePart from './parts/file.svelte';
 	import ReasoningPart from './parts/reasoning.svelte';
 	import TextPart from './parts/text.svelte';
+	import CreateFoodEntries from './parts/tools/food-entry/create-many.svelte';
 	import { cardFor } from './parts/tools/tool-cards.js';
 	import { isStaticToolUIPart } from 'ai';
+	import { groupParts } from '#lib/features/assistant/chat/group-parts.js';
 	import { reuseUnchanged } from '#lib/features/assistant/chat/stable-parts.js';
 
 	let { message, active }: { message: MyUIMessage; active: boolean } = $props();
@@ -29,14 +31,16 @@
 				{/each}
 			</div>
 		{/if}
-		{#each parts as part, index (index)}
-			{#if part.type === 'text'}
-				<TextPart {part} role={message.role} />
-			{:else if part.type === 'reasoning'}
-				<ReasoningPart {part} />
-			{:else if isStaticToolUIPart(part)}
-				{@const Card = cardFor(part)}
-				<Card {part} {active} />
+		{#each groupParts(parts) as group (group.key)}
+			{#if 'foods' in group}
+				<CreateFoodEntries parts={group.foods} {active} />
+			{:else if group.part.type === 'text'}
+				<TextPart part={group.part} role={message.role} />
+			{:else if group.part.type === 'reasoning'}
+				<ReasoningPart part={group.part} />
+			{:else if isStaticToolUIPart(group.part)}
+				{@const Card = cardFor(group.part)}
+				<Card part={group.part} {active} />
 			{/if}
 		{/each}
 	</Message.Content>

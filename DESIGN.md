@@ -286,6 +286,7 @@ How it is built: the mutation's `onSuccess` records the changed id in one small 
 - A message carries up to four photos, from the camera, the file picker (several at once) or a paste. Above the message box they sit in one row that scrolls sideways; once sent, they wrap two to a row above the text.
 - A tool action needing a decision (confirm a food entry, answer a clarification) is a card inside the conversation, not a modal.
 - Tool card actions are one row of two buttons: `Cancel` beside the action, both `min-h-11` with text only — icons live in rows and badges, not on actions. Deletes take `destructive`, everything else the default button; a `Spinner` replaces the label while the mutation runs.
+- **Foods proposed together share one card** (decided 2026-12-27), shaped like the recipe card: the macro chart of the ticked foods, then a row per food with a checkbox and its share ring, and one button that logs them (`Log 4`). Unticking a food strikes it through and takes it off the totals. Tapping its row shows its macros. Foods for one meal have one meal picker above the buttons; with several meals or times, each group's heading is its own picker with its calories. Once logged, the card lists what was logged and names the foods left out. One food alone keeps its own card.
 - A stale pending card becomes `Skipped` when the user moves on.
 - While a card streams in, show a spinner and a short label, not a skeleton.
 
