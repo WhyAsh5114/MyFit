@@ -40,3 +40,14 @@ test('every signed-in page opens without an error', async ({ page }) => {
 	}
 	expect(errors).toEqual([]);
 });
+
+// Health Connect opens this copy in a web view that runs no scripts.
+test('the plain privacy policy reads without JavaScript', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto('/privacy-policy/plain.html');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy');
+	await expect(page.getByRole('heading', { name: 'Steps from your health app' })).toBeVisible();
+	await expect(page.getByRole('link')).toHaveCount(0);
+	await context.close();
+});

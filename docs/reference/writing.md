@@ -42,6 +42,8 @@ The in-app pages at `/docs` follow the same four types. They live in `apps/front
 
 `/privacy-policy` is written like the user docs: `routes/(app)/privacy-policy/content/en.md`. The app stores hold us to it, so it must match the code. Update it, and its date, in the same change that collects new data, sends data to another company, reads a new Health data type, or changes how something is deleted.
 
+`/privacy-policy/plain.html` is the same text without scripts or links. Android bundles it for Health Connect, whose web view runs no JavaScript, so that copy changes only with a store release, not over the air.
+
 ### Terms of service
 
 `/terms-of-service` is written the same way: `routes/(app)/terms-of-service/content/en.md`. Update it, and its date, in the same change that adds a price, a new food data source or a limit on the chat. The login page asks people to agree to it, so tell users before a change that affects their rights ships.
