@@ -36,7 +36,7 @@
 		{#if files.length > 0}
 			<div data-slot="message-files" class="flex max-w-76 flex-wrap justify-end gap-2">
 				{#each files as part, index (index)}
-					<FilePart {part} />
+					<FilePart {part} id={`${message.id}-${index}`} />
 				{/each}
 			</div>
 		{/if}

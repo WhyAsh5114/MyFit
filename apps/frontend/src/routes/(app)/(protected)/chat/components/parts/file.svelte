@@ -6,10 +6,16 @@
 	import type { MyUIMessage } from '@myfit/api';
 	import { CHAT_IMAGE_URL_PREFIX } from '@myfit/shared/constants';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import PhotoViewer from '../photo-viewer.svelte';
 	import { useChatImageById } from '#lib/features/assistant/chat-image/queries/get-by-id.js';
 
 	type FilePart = Extract<MyUIMessage['parts'][number], { type: 'file' }>;
-	const { part }: { part: FilePart } = $props();
+	type Props = {
+		part: FilePart;
+		/** Tells this file from the others in the conversation. */
+		id: string;
+	};
+	const { part, id }: Props = $props();
 
 	/** A photo in object storage is read through the API; an older inline photo is shown as it is. */
 	const storedId = $derived.by(() => {
@@ -38,6 +44,9 @@
 				/>
 			{/if}
 		</Attachment.Media>
+		{#if src}
+			<PhotoViewer {id} {src} />
+		{/if}
 	{:else}
 		<Attachment.Media>
 			<FileIcon />

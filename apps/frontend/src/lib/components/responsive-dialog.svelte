@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Drawer from '#lib/components/ui/drawer/index.js';
+	import { cn } from '#lib/utils.js';
 	import type { Snippet } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -12,6 +13,7 @@
 		description,
 		dismissible = true,
 		closeLabel,
+		fitContent = false,
 		onclose,
 		children,
 		footer
@@ -29,6 +31,8 @@
 		/** Whether Escape, an outside click, a swipe or the close button may close it. */
 		dismissible?: boolean;
 		closeLabel?: string;
+		/** From 768px, makes the dialog as wide as its content, for a picture, instead of a fixed width. */
+		fitContent?: boolean;
 		/** Called when the user dismisses it. */
 		onclose?: () => void;
 		children?: Snippet;
@@ -81,7 +85,12 @@
 
 {#if isDesktop.current}
 	<Dialog.Root bind:open={() => open, changeOpen}>
-		<Dialog.Content showCloseButton={dismissible} {closeLabel} onanimationend={handleAnimationEnd}>
+		<Dialog.Content
+			showCloseButton={dismissible}
+			{closeLabel}
+			onanimationend={handleAnimationEnd}
+			class={cn({ 'w-max sm:max-w-[min(100%-2rem,56rem)] sm:min-w-md': fitContent })}
+		>
 			<Dialog.Header>
 				<Dialog.Title>{title}</Dialog.Title>
 				<Dialog.Description>{@render text()}</Dialog.Description>

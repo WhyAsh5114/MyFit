@@ -838,6 +838,11 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 		'Reading the diary',
 		'The app reads the entries on the device and the reply uses them'
 	);
+	await page.getByRole('button', { name: 'View photo' }).first().click();
+	await settle(page);
+	await shot('chat-photo-open', 'Chat', 'A photo opened', 'The whole photo, whatever its shape');
+	await page.getByRole('button', { name: 'Done' }).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
 	await newChat();
 	await send('Quick question: how much protein per meal?');
 	await page.getByText('Your protein target').waitFor();

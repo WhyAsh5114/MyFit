@@ -738,3 +738,58 @@ test('a message carries the photos picked together and pasted, up to four', asyn
 	expect(new Set(urls).size).toBe(4);
 	expect(urls[0]).toMatch(/^chat-image:/);
 });
+
+test('a photo opens whole, before and after it is sent, and Back closes it', async ({ page }) => {
+	await page.route(`${API}/api/chat`, (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill(
+					stream(
+						{ type: 'start' },
+						{ type: 'text-start', id: 't' },
+						{ type: 'text-delta', id: 't', delta: 'Nice lunch.' },
+						{ type: 'text-end', id: 't' },
+						{ type: 'finish' }
+					)
+				)
+	);
+	await page.route(`${API}/api/chat/images`, (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill({ status: 201, headers: CORS, json: { id: crypto.randomUUID() } })
+	);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await signUp(page);
+	await openChat(page);
+
+	// A long screenshot, far taller than the screen's own shape.
+	const tall = await page.evaluate(() => {
+		const canvas = document.createElement('canvas');
+		canvas.width = 200;
+		canvas.height = 1000;
+		canvas.getContext('2d')?.fillRect(0, 0, 200, 1000);
+		return canvas.toDataURL('image/png').split(',')[1];
+	});
+	await page.locator('input[type=file][multiple]').setInputFiles({
+		name: 'tall.png',
+		mimeType: 'image/png',
+		buffer: Buffer.from(tall, 'base64')
+	});
+	const view = page.getByRole('button', { name: 'View photo' });
+	const viewer = page.getByRole('dialog', { name: 'Photo' });
+	await view.click();
+	await expect(viewer.getByRole('img')).toBeInViewport({ ratio: 1 });
+	const url = page.url();
+	await page.evaluate(() => history.back());
+	await expect(viewer).toBeHidden();
+	await expect(page).toHaveURL(url);
+
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByText('Nice lunch.')).toBeVisible();
+	await view.click();
+	await expect(viewer.getByRole('img')).toBeInViewport({ ratio: 1 });
+	await expect(viewer.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
+	await viewer.getByRole('button', { name: 'Done' }).click();
+	await expect(viewer).toBeHidden();
+	await expect(page).toHaveURL(url);
+});

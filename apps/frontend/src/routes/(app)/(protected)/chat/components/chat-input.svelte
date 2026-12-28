@@ -18,6 +18,7 @@
 	import { toast } from 'svelte-sonner';
 	import { CHAT_IMAGE_URL_PREFIX, CHAT_IMAGES_PER_MESSAGE } from '@myfit/shared/constants';
 	import { useUploadChatImage } from '#lib/features/assistant/chat-image/mutations/upload.js';
+	import PhotoViewer from './photo-viewer.svelte';
 	import { getChatPageContext } from './chat.svelte';
 
 	/** A photo being attached. `id` is set once object storage has it; the message refers to it by id. */
@@ -171,6 +172,9 @@
 						<Attachment.Content>
 							<Attachment.Title class="max-w-40 truncate">{image.name}</Attachment.Title>
 						</Attachment.Content>
+						{#if image.previewUrl}
+							<PhotoViewer id={image.key} src={image.previewUrl} />
+						{/if}
 						<Attachment.Actions>
 							<Attachment.Action
 								aria-label={m['chat.removeImage']({ name: image.name })}

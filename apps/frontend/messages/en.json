@@ -420,6 +420,8 @@
 	"chat.noMealsYet": "No meals set up",
 	"chat.setUpMeals": "Set up meals",
 	"chat.imageUnavailable": "Photo unavailable",
+	"chat.photo": "Photo",
+	"chat.viewPhoto": "View photo",
 	"chat.searchingFoods": "Searching foods for “{query}”...",
 	"chat.searchedFoods": "Searched foods for “{query}”: {count} found",
 	"chat.searchFoodsFailed": "Couldn't search foods",
