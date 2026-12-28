@@ -687,6 +687,8 @@
 	"foodDiary.amountUnder": "{amount} कम",
 	"foodDiary.average.title": "7 दिन का औसत",
 	"foodDiary.average.daysLogged": "{total} में से {days} दिन लॉग किए",
+	"foodDiary.average.empty": "अभी 7 दिन का औसत नहीं है",
+	"foodDiary.average.emptyDescription": "इसके लिए एक पूरा हो चुका दिन चाहिए, जिसमें खाना लॉग हो।",
 	"foodDiary.trend.range": "कितने दिन दिखें",
 	"foodDiary.trend.days": "{days} दिन",
 	"foodDiary.trend.averageDay": "रोज़ का औसत",

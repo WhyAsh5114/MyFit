@@ -38,6 +38,7 @@
 			macroMetrics={data.macroMetrics}
 			macroTargets={data.macroTargets}
 			activityPreferences={data.activityPreferences}
+			week={data.week}
 		/>
 		<div class="flex flex-col gap-2">
 			<FoodEntries foodEntries={data.foodEntries} meals={data.meals} />

@@ -19,6 +19,10 @@ Your own weight is the better judge. Watch the trend over two or three weeks, si
 
 Being under your goal at lunch says nothing about the day, so MyFit doesn't mention it. While a day is running, it only points out what can't change, such as going over. The verdict waits until the day is finished.
 
+## Why one day over may not matter
+
+Weight follows what you eat over weeks, not on one day. A day over your goal can sit in a 7-day average that is still on target, so the diary shows both. Forgotten meals lower the average, so trust it more when your days are complete.
+
 ## Why changing your goal leaves past days alone
 
 You ate those days with a different goal in mind. Judging them against today's would turn good days into bad ones, so each day keeps the metrics, activity setting and targets it had.

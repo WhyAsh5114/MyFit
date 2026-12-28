@@ -11,6 +11,9 @@ The record of what you ate and did, one day at a time. An entry belongs to the d
 **Finished day**\
 Any day before today. Only a finished day can be on target.
 
+**7-day average**\
+What you ate on an average day of the last 7 finished days, against the average goal of those days. Days with nothing logged are left out, and it takes at least 4 logged days to say whether you were on target.
+
 **Meal**\
 A group in the diary that food sits in, such as Breakfast. You name and order your own.
 

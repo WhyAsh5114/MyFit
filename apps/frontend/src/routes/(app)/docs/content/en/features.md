@@ -7,6 +7,7 @@ summary: What MyFit does, area by area, and what it can't do yet.
 
 - Shows one day at a time, with food grouped into meals that you name and order.
 - Opens a calendar from the date, with how each day and week went.
+- Shows your 7-day average against your goal when you swipe the summary, and the trend over 7, 30 or 90 days.
 - Shows the calories you have left, and your carbs, fat and protein against their targets.
 - Compares 12 micronutrients with reference amounts for your age and sex. Swipe the summary to see them.
 - Turns a day into an image to share. You can hide the calories, targets or date.

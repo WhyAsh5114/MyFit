@@ -687,6 +687,8 @@
 	"foodDiary.amountUnder": "{amount} under",
 	"foodDiary.average.title": "7-day average",
 	"foodDiary.average.daysLogged": "{days} of {total} days logged",
+	"foodDiary.average.empty": "No 7-day average yet",
+	"foodDiary.average.emptyDescription": "It needs a finished day with food logged.",
 	"foodDiary.trend.range": "Days shown",
 	"foodDiary.trend.days": "{days} days",
 	"foodDiary.trend.averageDay": "Average a day",

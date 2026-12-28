@@ -8,6 +8,8 @@ const dateStyles = {
 	short: { month: 'short', day: 'numeric' },
 	/** Sat */
 	weekday: { weekday: 'short' },
+	/** S */
+	weekdayLetter: { weekday: 'narrow' },
 	/** Sat, 14 Nov */
 	day: { weekday: 'short', month: 'short', day: 'numeric' },
 	/** 4:05 pm */
