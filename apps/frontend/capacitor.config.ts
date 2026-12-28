@@ -20,7 +20,9 @@ const config: CapacitorConfig = {
 	webDir: 'build',
 	plugins: {
 		CapacitorUpdater: {
-			autoUpdate: false
+			autoUpdate: false,
+			// The default sends device and update details to Capgo's servers. We host updates ourselves.
+			statsUrl: ''
 		}
 	},
 	server
