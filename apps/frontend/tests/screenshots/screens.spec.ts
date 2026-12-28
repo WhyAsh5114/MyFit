@@ -1123,7 +1123,9 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await page.getByRole('button', { name: 'Update entry' }).waitFor();
 	await settle(page);
 	await shot('edit-activity', 'Add food', 'Edit activity', 'The first bar is the day without it');
-	await page.clock.setFixedTime(new Date(Date.now() + 3 * 86_400_000));
+	// Not `setFixedTime`: SvelteKit names history entries by the time, so with a stopped clock every
+	// page loaded after this would open at the last one's scroll position.
+	await page.clock.setSystemTime(new Date(Date.now() + 3 * 86_400_000));
 	await go(diary);
 	await shot(
 		'diary-finished',
