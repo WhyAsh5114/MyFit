@@ -4,6 +4,7 @@
 	import * as Item from '#lib/components/ui/item/index.js';
 	import { cn } from '#lib/utils.js';
 	import { formatNumber } from '#lib/format.js';
+	import { HistoryOverlay } from '#lib/hooks/history-overlay.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import FlameIcon from '@lucide/svelte/icons/flame';
 	import type { Row } from '@myfit/shared/client';
@@ -12,21 +13,27 @@
 		revealIfRecent
 	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import { activityAmount, activityName } from './activity-labels.js';
+	import FixedActivityDialog from './fixed-activity-dialog.svelte';
 	import EntryGroup from './entry-group.svelte';
 
 	type Props = {
-		activityEntries?: Row<'ActivityEntry'>[];
+		activityEntries: Row<'ActivityEntry'>[];
+		macroMetrics: Row<'MacroMetrics'> | null;
+		macroTargets: Row<'MacroTargets'> | null;
 	};
-	let { activityEntries }: Props = $props();
+	let { activityEntries, macroMetrics, macroTargets }: Props = $props();
 
-	let burned = $derived((activityEntries ?? []).reduce((sum, entry) => sum + entry.calories, 0));
+	const fixedDialog = new HistoryOverlay('fixed-activity');
+	let fixed = $derived(activityEntries.find((e) => e.systemGenerated && e.quantityUnit === 'day'));
+
+	let burned = $derived(activityEntries.reduce((sum, entry) => sum + entry.calories, 0));
 </script>
 
 <EntryGroup
 	id="activity"
 	title={m['foodDiary.activityTitle']()}
 	kcal={burned}
-	entryIds={(activityEntries ?? []).map((entry) => entry.id)}
+	entryIds={activityEntries.map((entry) => entry.id)}
 	addHref={resolve(`food-diary/${page.params.date}/add-activity`)}
 	addLabel={m['foodDiary.logActivity']()}
 >
@@ -35,9 +42,24 @@
 	{/snippet}
 	{#each activityEntries as entry (entry.id)}
 		{#if entry.systemGenerated}
-			<!-- Comes from the activity preferences, so it is changed in Goals and not here. -->
-			<Item.Root class="rounded-none border-0 border-t border-border py-3">
-				{@render content(entry)}
+			<!-- Comes from the activity preferences, so it opens what it adds, not a form. -->
+			<Item.Root class="rounded-none border-0 border-t border-border py-3 last:rounded-b-lg">
+				{#snippet child({ props })}
+					{#if entry.quantityUnit === 'steps'}
+						<div {...props}>
+							{@render content(entry)}
+						</div>
+					{:else}
+						<button
+							type="button"
+							{...props}
+							class={cn(props.class as string, 'text-start hover:bg-muted')}
+							onclick={() => (fixedDialog.open = true)}
+						>
+							{@render content(entry)}
+						</button>
+					{/if}
+				{/snippet}
 			</Item.Root>
 		{:else}
 			<Item.Root
@@ -58,6 +80,16 @@
 		{/if}
 	{/each}
 </EntryGroup>
+
+{#if fixed}
+	<FixedActivityDialog
+		bind:open={() => fixedDialog.open, (open) => (fixedDialog.open = open)}
+		entry={fixed}
+		{activityEntries}
+		{macroMetrics}
+		{macroTargets}
+	/>
+{/if}
 
 {#snippet content(entry: Row<'ActivityEntry'>)}
 	{@const amount = activityAmount(entry)}

@@ -634,6 +634,15 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await past.getByRole('radio', { name: '90 days' }).click();
 	await past.getByText('of 90 days logged').waitFor();
 	await pastShot('trend-90', 'Trend, 90 days', '');
+	// ---- activity the app adds by itself
+	await past.goto('/food-diary/goal/activity');
+	await past.getByRole('radio', { name: 'A fixed amount' }).click();
+	await past.getByRole('button', { name: 'Save' }).click();
+	await past.waitForURL(/food-diary\/goal$/);
+	await past.goto(`/food-diary/${day()}`);
+	await openGroup(past, 'Activity');
+	await past.getByRole('button', { name: /^Daily fixed activity/ }).click();
+	await pastShot('fixed-activity', 'Daily fixed activity', 'Tap the entry under Activity');
 	await past.context().close();
 
 	// ---- diary and goals, before and after setup

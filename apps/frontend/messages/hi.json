@@ -703,5 +703,11 @@
 	"foodDiary.trend.daysHeading": "दिन",
 	"foodDiary.trend.weeksHeading": "7-7 दिन",
 	"foodDiary.trend.nothingLogged": "कुछ लॉग नहीं किया",
-	"breadcrumb.trend": "रुझान"
+	"breadcrumb.trend": "रुझान",
+	"foodDiary.fixedActivity.description": "हर दिन आपके लक्ष्य में जुड़ती है।",
+	"foodDiary.fixedActivity.perDay": "kcal हर दिन",
+	"foodDiary.fixedActivity.label": "तय गतिविधि",
+	"foodDiary.fixedActivity.logged": "लॉग की गई गतिविधि",
+	"foodDiary.fixedActivity.total": "खाने से पहले का लक्ष्य",
+	"foodDiary.fixedActivity.change": "मात्रा बदलें"
 }

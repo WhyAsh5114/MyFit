@@ -69,7 +69,9 @@ test('an activity is logged on the open day, edited, deleted and put back', asyn
 	await expect(entry).toHaveCount(0);
 });
 
-test('a logged activity adds to the fixed one, which has no page of its own', async ({ page }) => {
+test('a logged activity adds to the fixed one, which opens what it adds to the goal', async ({
+	page
+}) => {
 	await signUp(page);
 	await setGoal(page);
 	await page.goto(`${GOAL}/activity`);
@@ -85,7 +87,16 @@ test('a logged activity adds to the fixed one, which has no page of its own', as
 	await expect(page.getByRole('button', { name: /^Activity/ })).toContainText('350 kcal');
 	await expect(page.getByRole('link', { name: 'Swim' })).toBeVisible();
 	await expect(page.getByText('Daily fixed activity')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Daily fixed activity' })).toHaveCount(0);
+
+	await page.getByRole('button', { name: /^Daily fixed activity/ }).click();
+	const dialog = page.getByRole('dialog', { name: 'Daily fixed activity' });
+	await expect(dialog).toContainText('Fixed activity +200 kcal');
+	await expect(dialog).toContainText('Logged activity +150 kcal');
+	await page.goBack();
+	await expect(dialog).toHaveCount(0);
+	await page.getByRole('button', { name: /^Daily fixed activity/ }).click();
+	await dialog.getByRole('link', { name: 'Change amount' }).click();
+	await expect(page).toHaveURL(/goal\/activity$/);
 });
 
 test('without a goal an activity is compared with nothing, and one that is gone says so', async ({

@@ -45,7 +45,11 @@
 		/>
 		<div class="flex flex-col gap-2">
 			<FoodEntries foodEntries={data.foodEntries} meals={data.meals} />
-			<ActivityEntries activityEntries={data.activityEntries} />
+			<ActivityEntries
+				activityEntries={data.activityEntries}
+				macroMetrics={data.macroMetrics}
+				macroTargets={data.macroTargets}
+			/>
 			<!-- The list's last row: its shape, without a card's fill, because it holds no food. -->
 			<Item.Root variant="outline" class="min-h-12 rounded-lg px-4 py-0">
 				{#snippet child({ props })}

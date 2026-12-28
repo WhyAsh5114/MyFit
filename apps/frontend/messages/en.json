@@ -703,5 +703,11 @@
 	"foodDiary.trend.daysHeading": "Days",
 	"foodDiary.trend.weeksHeading": "7 days at a time",
 	"foodDiary.trend.nothingLogged": "Nothing logged",
-	"breadcrumb.trend": "Trend"
+	"breadcrumb.trend": "Trend",
+	"foodDiary.fixedActivity.description": "Added to your goal every day.",
+	"foodDiary.fixedActivity.perDay": "kcal a day",
+	"foodDiary.fixedActivity.label": "Fixed activity",
+	"foodDiary.fixedActivity.logged": "Logged activity",
+	"foodDiary.fixedActivity.total": "Goal before food",
+	"foodDiary.fixedActivity.change": "Change amount"
 }
