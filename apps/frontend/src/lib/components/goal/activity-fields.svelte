@@ -2,6 +2,7 @@
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as RadioGroup from '#lib/components/ui/radio-group/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { calculateActivityCalories } from '#lib/domain/nutrition/activity-calories.js';
 	import { ACTIVITY_LABELS } from '#lib/features/food-diary/goal/labels.js';
@@ -120,7 +121,7 @@
 					</Form.Description>
 				</Form.Field>
 			{:else if option.type === 'Dynamic' && $formData.adjustmentType === 'Dynamic'}
-				<div class="flex flex-col gap-2 px-3 pb-3">
+				<div class="flex flex-col gap-3 px-3 pb-3">
 					<p class="mb-0! text-xs text-muted-foreground">
 						{exampleKcal === null
 							? m['foodDiary.activityGoal.dynamicNote']()
@@ -129,7 +130,8 @@
 									kcal: formatNumber(exampleKcal)
 								})}
 					</p>
-					<HealthAccess bind:status={activity.health} />
+					<Separator />
+					<HealthAccess status={activity.health} />
 					{#if $errors.adjustmentType}
 						<p class="text-sm font-medium text-destructive" role="alert">
 							{$errors.adjustmentType[0]}

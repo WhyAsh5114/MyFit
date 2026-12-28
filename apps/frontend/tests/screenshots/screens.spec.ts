@@ -644,12 +644,18 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await openGroup(past, 'Activity');
 	await past.getByRole('button', { name: /^Daily fixed activity/ }).click();
 	await pastShot('fixed-activity', 'Daily fixed activity', 'Tap the entry under Activity');
-	await fakeHealth(past, 7842);
+	await fakeHealth(past, 7842, { allowed: false });
 	await past.goto('/food-diary/goal/activity');
 	await past.getByRole('radio', { name: 'Steps from my phone' }).click();
-	await past.getByText('Health access granted').waitFor();
+	await past.getByRole('button', { name: 'Allow access' }).waitFor();
+	await pastShot('goal-steps-denied', 'Goal, steps without access', 'Asks to read steps');
+	await past.getByRole('button', { name: 'Allow access' }).click();
+	await past.getByText('Updated from Health Connect').waitFor();
+	await pastShot('goal-steps', 'Goal, steps from the phone', "Today's count, once allowed");
 	await past.getByRole('button', { name: 'Save' }).click();
 	await past.waitForURL(/food-diary\/goal$/);
+	// A new page load starts the fake again.
+	await fakeHealth(past, 7842);
 	await past.goto(`/food-diary/${day()}/steps`);
 	await past.getByText('Updated from Health Connect').waitFor();
 	await pastShot('steps', 'Daily steps', '/food-diary/:date/steps');

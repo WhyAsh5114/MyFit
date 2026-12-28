@@ -13,5 +13,7 @@ export const useStepsAccess = () =>
 		},
 		// It can be changed in the health app at any time, so each visit checks again.
 		staleTime: 0,
+		// It fails when the phone has no health app, which asking again doesn't change.
+		retry: false,
 		enabled: hasHealth()
 	}));

@@ -8,7 +8,7 @@ import { fakeHealth, setSteps } from './support/health.js';
 async function countSteps(page: Page) {
 	await page.goto(`${GOAL}/activity`);
 	await page.getByRole('radio', { name: 'Steps from my phone' }).click();
-	await expect(page.getByText('Health access granted')).toBeVisible();
+	await expect(page.getByText(/^Updated from Health Connect at/)).toBeVisible();
 	await savePart(page);
 }
 
@@ -150,4 +150,20 @@ test('without access to Health the steps page asks for it, then counts', async (
 
 	await expect(page.getByText('5,000', { exact: true }).first()).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Refresh steps' })).toBeVisible();
+});
+
+test('steps can be chosen for the goal once access is allowed there', async ({ page }) => {
+	await fakeHealth(page, 5000, { allowed: false });
+	await signUp(page);
+	await setGoal(page);
+	await page.goto(`${GOAL}/activity`);
+	await page.getByRole('radio', { name: 'Steps from my phone' }).click();
+	await expect(page.getByText('Let MyFit read your steps from Health Connect.')).toBeVisible();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('alert')).toContainText('To use this, allow MyFit');
+
+	await page.getByRole('button', { name: 'Allow access' }).click();
+	await expect(page.getByText('5,000', { exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Allow access' })).toHaveCount(0);
+	await savePart(page);
 });

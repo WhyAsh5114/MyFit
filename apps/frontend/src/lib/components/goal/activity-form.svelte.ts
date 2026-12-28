@@ -2,7 +2,10 @@ import { spaForm } from '#lib/hooks/spa-form.js';
 import { setError } from 'sveltekit-superforms';
 import { activitySchema, type Goal } from '#lib/features/food-diary/goal/schema.js';
 import { m } from '#lib/paraglide/messages.js';
-import type { HealthStatus } from './health-access.svelte';
+import { hasHealth } from '#lib/features/capacitor-health/has-health.js';
+import { useStepsAccess } from '#lib/features/capacitor-health/queries/get-steps-access.js';
+
+export type HealthStatus = 'unavailable' | 'granted' | 'denied';
 
 /**
  * The Activity part of the goal as a form, for `ActivityFields`. `onRejected` runs instead of `save`
@@ -13,8 +16,14 @@ export function useActivityForm(
 	save: (activity: Goal['activity']) => Promise<void>,
 	onRejected?: () => void
 ) {
-	/** Whether the phone's Health data can be read. Unknown until that option is chosen. */
-	let health = $state<HealthStatus>();
+	const access = useStepsAccess();
+	/** Whether the phone's steps can be read. Undefined while it is checked. */
+	const health = $derived.by((): HealthStatus | undefined => {
+		// The check fails on a phone without Health Connect.
+		if (!hasHealth() || access.isError) return 'unavailable';
+		if (access.data === undefined) return undefined;
+		return access.data ? 'granted' : 'denied';
+	});
 
 	const form = spaForm(activitySchema, {
 		initial: saved,
@@ -42,9 +51,6 @@ export function useActivityForm(
 		form,
 		get health() {
 			return health;
-		},
-		set health(status) {
-			health = status;
 		}
 	};
 }

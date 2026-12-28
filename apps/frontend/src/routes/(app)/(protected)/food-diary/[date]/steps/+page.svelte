@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { getLocalTimeZone, parseDate } from '@internationalized/date';
-	import { Capacitor } from '@capacitor/core';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import FootprintsIcon from '@lucide/svelte/icons/footprints';
@@ -12,6 +11,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { hasHealth } from '#lib/features/capacitor-health/has-health.js';
+	import { healthAppName } from '#lib/features/capacitor-health/health-app-name.js';
 	import { useRequestStepsAccess } from '#lib/features/capacitor-health/mutations/request-steps-access.js';
 	import { useStepsAccess } from '#lib/features/capacitor-health/queries/get-steps-access.js';
 	import { useStepsByDate } from '#lib/features/capacitor-health/queries/get-steps-by-date.js';
@@ -34,8 +34,7 @@
 		data.activityEntries.find((e) => e.systemGenerated && e.quantityUnit === 'steps')
 	);
 	const activityType = $derived(data.activityPreferences?.adjustmentType ?? 'Manual');
-	/** A brand name, so it isn't translated. */
-	const source = Capacitor.getPlatform() === 'ios' ? 'Apple Health' : 'Health Connect';
+	const source = healthAppName();
 
 	/** Whether this device can refresh the count, and if not, why. */
 	const reading = $derived.by(() => {
@@ -61,11 +60,6 @@
 
 	async function refresh() {
 		await Promise.all([access.refetch(), daySteps.refetch()]);
-	}
-
-	function allowAccess() {
-		// A refusal leaves the message and the button as they are.
-		requestAccess.mutate(undefined, { onSettled: () => void refresh() });
 	}
 </script>
 
@@ -133,7 +127,11 @@
 				{note}
 			</p>
 			{#if reading === 'denied'}
-				<Button class="h-11" disabled={requestAccess.isPending} onclick={allowAccess}>
+				<Button
+					class="h-11"
+					disabled={requestAccess.isPending}
+					onclick={() => requestAccess.mutate()}
+				>
 					{m['foodDiary.activityGoal.healthGrant']()}
 					{#if requestAccess.isPending}<Spinner />{:else}<HeartHandshakeIcon />{/if}
 				</Button>

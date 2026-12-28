@@ -38,16 +38,18 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
-        Health Connect: the app reads steps, weight and active calories only.
+        Health Connect: the app reads steps only.
         @capgo/capacitor-health declares read and write access to every data type it
         supports, and Google Play reviews each declared health permission. Remove the rest.
     -->
         <uses-permission android:name="android.permission.health.WRITE_STEPS" tools:node="remove" />
         <uses-permission android:name="android.permission.health.READ_DISTANCE" tools:node="remove" />
         <uses-permission android:name="android.permission.health.WRITE_DISTANCE" tools:node="remove" />
+        <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" tools:node="remove" />
         <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" tools:node="remove" />
         <uses-permission android:name="android.permission.health.READ_HEART_RATE" tools:node="remove" />
         <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" tools:node="remove" />
+        <uses-permission android:name="android.permission.health.READ_WEIGHT" tools:node="remove" />
         <uses-permission android:name="android.permission.health.WRITE_WEIGHT" tools:node="remove" />
         <uses-permission android:name="android.permission.health.READ_SLEEP" tools:node="remove" />
         <uses-permission android:name="android.permission.health.WRITE_SLEEP" tools:node="remove" />
