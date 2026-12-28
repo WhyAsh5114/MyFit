@@ -1,8 +1,11 @@
 <script lang="ts">
 	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import ListOrderedIcon from '@lucide/svelte/icons/list-ordered';
 	import ShareIcon from '@lucide/svelte/icons/share';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Item from '#lib/components/ui/item/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { parseSelectedDay } from '#lib/features/food-diary/_common/selected-day.js';
 	import HeaderCard from './components/entries-page/header-card.svelte';
@@ -43,14 +46,19 @@
 		<div class="flex flex-col gap-2">
 			<FoodEntries foodEntries={data.foodEntries} meals={data.meals} />
 			<ActivityEntries activityEntries={data.activityEntries} />
+			<!-- The list's last row: its shape, without a card's fill, because it holds no food. -->
+			<Item.Root variant="outline" class="min-h-12 rounded-lg px-4 py-0">
+				{#snippet child({ props })}
+					<a href={resolve(`food-diary/meals?date=${data.day}`)} {...props}>
+						<ListOrderedIcon class="size-4 text-muted-foreground" />
+						<Item.Title class="flex-1 text-muted-foreground">
+							{m['foodDiary.editMeals']()}
+						</Item.Title>
+						<ChevronRightIcon class="size-4 text-muted-foreground" />
+					</a>
+				{/snippet}
+			</Item.Root>
 		</div>
-		<Button
-			variant="ghost"
-			class="self-center text-muted-foreground"
-			href={resolve(`food-diary/meals?date=${data.day}`)}
-		>
-			{m['foodDiary.editMeals']()}
-		</Button>
 	</div>
 </ScrollArea>
 

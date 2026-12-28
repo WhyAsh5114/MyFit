@@ -237,7 +237,7 @@ Expressive, but purposeful. Motion explains cause and effect, rewards completion
 - A weight change faster than guidelines advise shows one note below the slider, for its most serious point only. It is a card with an amber info icon that slides in, links to `/docs/pace` and leaves when the pace is back in range. It never blocks Save. The limits are in `lib/domain/nutrition/pace-advice.ts`.
 - Body is required, because there is no calorie goal without it. Without one, Set goal on the diary opens Body straight away. The other parts have defaults, which the first save writes too.
 - Options that need settings are cards that open to hold them when chosen (Activity). A fixed amount has − and + beside its input, 50 kcal each.
-- Meals aren't part of the goal. Edit meals, at the bottom of the diary, opens them and returns to that day.
+- Meals aren't part of the goal. Edit meals, the last row of the diary's list, opens them and returns to that day. The row has a card's shape without its fill, because it holds no food.
 
 ## Onboarding
 
