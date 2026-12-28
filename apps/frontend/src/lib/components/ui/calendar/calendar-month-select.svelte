@@ -14,7 +14,7 @@
 
 <span
 	class={cn(
-		'relative flex rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50',
+		'relative flex rounded-md has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
 		className
 	)}
 >

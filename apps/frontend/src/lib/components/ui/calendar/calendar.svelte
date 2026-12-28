@@ -34,6 +34,8 @@
 		monthFormat: monthFormatProp,
 		yearFormat = 'numeric',
 		day,
+		weekSummary,
+		weekSummaryLabel,
 		disableDaysOutsideMonth = false,
 		...restProps
 	}: WithoutChildrenOrChild<CalendarPrimitive.RootProps> & {
@@ -44,6 +46,10 @@
 		monthFormat?: CalendarPrimitive.MonthSelectProps['monthFormat'];
 		yearFormat?: CalendarPrimitive.YearSelectProps['yearFormat'];
 		day?: Snippet<[{ day: DateValue; outsideMonth: boolean }]>;
+		/** An extra column at the end of each week. It takes the width the days leave,
+		    and is hidden on phones where they leave none. */
+		weekSummary?: Snippet<[DateValue[]]>;
+		weekSummaryLabel?: string;
 	} = $props();
 
 	const monthFormat = $derived.by(() => {
@@ -101,6 +107,13 @@ get along, so we shut typescript up by casting `value` to `never`.
 										{weekday.slice(0, 2)}
 									</CalendarHeadCell>
 								{/each}
+								{#if weekSummary}
+									<th
+										class="min-w-0 flex-1 text-center text-[0.8rem] font-normal text-muted-foreground max-[359px]:hidden"
+									>
+										{weekSummaryLabel}
+									</th>
+								{/if}
 							</CalendarGridRow>
 						</CalendarGridHead>
 						<CalendarGridBody>
@@ -118,6 +131,11 @@ get along, so we shut typescript up by casting `value` to `never`.
 											{/if}
 										</CalendarCell>
 									{/each}
+									{#if weekSummary}
+										<td class="min-w-0 flex-1 p-0 max-[359px]:hidden">
+											{@render weekSummary(weekDates)}
+										</td>
+									{/if}
 								</CalendarGridRow>
 							{/each}
 						</CalendarGridBody>
