@@ -195,6 +195,54 @@ test('keeps the whole account when the photos cannot be deleted', async () => {
 	expect((await rowsOf(user)).toSorted()).toEqual(EVERYTHING);
 });
 
+/** Waits until another connection waits for a lock that `pid` holds. */
+const waitUntilBlockedBy = (pid: number) =>
+	vi.waitFor(async () => {
+		const { rows } = await pool.query(
+			'SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))',
+			[pid]
+		);
+		expect(rows).not.toEqual([]);
+	});
+
+const addMeal = `INSERT INTO "Meal" (id, name, "sortOrder", active, "userId") VALUES ($1, 'late', 1, true, $2)`;
+
+test('deletes what a sync is still saving', async () => {
+	const sync = await pool.connect();
+	try {
+		await sync.query('BEGIN');
+		const { rows } = await sync.query('SELECT pg_backend_pid() AS pid');
+		await sync.query(addMeal, [randomUUID(), user.id]);
+		const deleting = post('/delete-user', {}, user.cookie);
+		await waitUntilBlockedBy(rows[0].pid);
+		await sync.query('COMMIT');
+
+		expect((await deleting).status).toBe(200);
+		expect(await rowsOf(user)).toEqual([]);
+	} finally {
+		sync.release(true);
+	}
+});
+
+test('finishes when a sync and the delete wait for each other', async () => {
+	const sync = await pool.connect();
+	try {
+		await sync.query('BEGIN');
+		const { rows } = await sync.query('SELECT pg_backend_pid() AS pid');
+		await sync.query(`UPDATE "Meal" SET name = 'renamed' WHERE "userId" = $1`, [user.id]);
+		const deleting = post('/delete-user', {}, user.cookie);
+		await waitUntilBlockedBy(rows[0].pid);
+		// Postgres ends the deadlock by failing one of the two. Either may lose.
+		await sync.query(addMeal, [randomUUID(), user.id]).catch(() => {});
+		await sync.query('COMMIT');
+
+		expect((await deleting).status).toBe(200);
+		expect(await rowsOf(user)).toEqual([]);
+	} finally {
+		sync.release(true);
+	}
+});
+
 test('refuses a request without a session', async () => {
 	expect((await post('/delete-user', {})).status).toBe(401);
 	expect((await rowsOf(user)).toSorted()).toEqual(EVERYTHING);
