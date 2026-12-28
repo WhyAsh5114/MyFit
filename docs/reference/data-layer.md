@@ -52,7 +52,7 @@ export const load: PageLoad = async ({ params, depends, parent }) => {
 ```
 
 - **Use the key factory the mutations use.** A key becomes a `depends` id (`dependencyId` in `#lib/data/dependencies.ts`), and `invalidateKeys(prefix)` reruns every active `load` that registered a key under that prefix. The page data updates in place, so the component keeps its state.
-- **A `+page.ts` calls its readers itself**, with `Promise.all` when there are several, and returns them under flat keys. There is no feature-level loader function. When several pages need the same values worked out from more than one reader, make that a reader too, with the keys of the ones it calls: `getGoal`, `getActivityDay`.
+- **A `+page.ts` calls its readers itself**, with `Promise.all` when there are several, and returns them under flat keys. There is no feature-level loader function. When several pages need the same values worked out from more than one reader, make that a reader too, with the keys of the ones it calls: `getGoal`, `getActivityDay`, `getCalorieBalanceByRange`.
 - **Pages under `(app)/(protected)/` get `ownerId: string` from `await parent()`.** A page's data never has a missing-account case (see [Accounts and sessions](../explanation/accounts.md)).
 - **Return `null` for a missing row.** A `load` never throws for missing data.
 - **Work out what the app would save from rows the `load` already read**, so the page shows it on the first frame; a component still saves it. The Diary's fixed activity calories come from the activity preferences this way (`getActivityDay`). Step-based calories wait for Health, which a `load` doesn't, so they show the last saved value until the steps arrive. A day that hasn't started gets neither: the preferences may change before it does.
