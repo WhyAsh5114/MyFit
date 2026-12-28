@@ -1,10 +1,6 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { resolve } from '$app/paths';
 	import { getLocalTimeZone, isToday, type CalendarDate } from '@internationalized/date';
 	import type { Row } from '@myfit/shared/client';
-	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
-	import ShareIcon from '@lucide/svelte/icons/share';
 	import { judgeDay } from '#lib/domain/nutrition/day-verdict.js';
 	import { totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { micronutrientSummary } from '#lib/domain/nutrition/micronutrients.js';
@@ -67,7 +63,7 @@
 	<MicronutrientSummary rows={micronutrients.slice(6)} />
 {/snippet}
 
-<div class="flex flex-col gap-4">
+<div>
 	<SummaryPages
 		label={m['foodDiary.summaryPages']()}
 		pages={[
@@ -82,22 +78,6 @@
 			}
 		]}
 	/>
-
-	<!-- The day's actions sit between its summary and its meals, like Add manually and Scan barcode on Add food. -->
-	<div class="grid grid-cols-[1fr_auto] gap-2">
-		<Button href={resolve('chat')} class="h-11">
-			{m['foodDiary.logWithChat']()}<BotMessageSquareIcon />
-		</Button>
-		<Button
-			variant="outline"
-			size="icon"
-			href={resolve(`food-diary/${selectedDay.toString()}/share`)}
-			aria-label={m['foodDiary.share.open']()}
-			class="size-11"
-		>
-			<ShareIcon />
-		</Button>
-	</div>
 </div>
 
 {#if stats && macroMetrics}
