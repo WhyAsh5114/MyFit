@@ -27,6 +27,9 @@ export const isRecentChange = (id: string) => recentChange.ids.includes(id);
 /** Scrolls the element into view when it is the first record that was just changed. */
 export function revealIfRecent(id: string): Attachment<HTMLElement> {
 	return (node) => {
-		if (recentChange.ids[0] === id) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		if (recentChange.ids[0] !== id) return;
+		// The height of `scroll-fade-y`, so the record doesn't stop inside the faded edge.
+		node.style.scrollMarginBlock = '2.5rem';
+		node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	};
 }

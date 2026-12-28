@@ -31,7 +31,7 @@
 
 <HeaderCard {selectedDay} {timezone} />
 
-<ScrollArea type="scroll" class="min-h-0 w-full grow basis-0">
+<ScrollArea type="scroll" class="min-h-0 w-full grow basis-0" viewportClass="scroll-fade-y">
 	<div class="flex flex-col gap-4">
 		<DaySummary
 			foodEntries={data.foodEntries}
