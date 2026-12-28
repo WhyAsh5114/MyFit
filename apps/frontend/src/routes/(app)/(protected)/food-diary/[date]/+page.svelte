@@ -12,7 +12,7 @@
 	import DaySummary from './components/entries-page/day-summary.svelte';
 	import FoodEntries from './components/entries-page/food-entries.svelte';
 	import ActivityEntries from './components/entries-page/activity-entries.svelte';
-	import SyncHealthData from './components/entries-page/sync-health-data.svelte';
+	import SyncHealthData from './components/sync-health-data.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 

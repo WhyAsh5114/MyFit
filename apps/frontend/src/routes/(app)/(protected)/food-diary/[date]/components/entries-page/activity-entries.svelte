@@ -46,9 +46,9 @@
 			<Item.Root class="rounded-none border-0 border-t border-border py-3 last:rounded-b-lg">
 				{#snippet child({ props })}
 					{#if entry.quantityUnit === 'steps'}
-						<div {...props}>
+						<a href={resolve(`food-diary/${page.params.date}/steps`)} {...props}>
 							{@render content(entry)}
-						</div>
+						</a>
 					{:else}
 						<button
 							type="button"

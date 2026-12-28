@@ -1,13 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import { signUp } from './support/auth.js';
+import { day, openGroup } from './support/diary.js';
 import { GOAL, savePart, setGoal } from './support/goal.js';
+import { fakeHealth, setSteps } from './support/health.js';
 
-/** The diary day `offset` days from today, as the route spells it. */
-const day = (offset = 0) => {
-	const date = new Date();
-	date.setDate(date.getDate() + offset);
-	return date.toLocaleDateString('en-CA');
-};
+/** Makes activity count the phone's steps, which `fakeHealth` has to allow. */
+async function countSteps(page: Page) {
+	await page.goto(`${GOAL}/activity`);
+	await page.getByRole('radio', { name: 'Steps from my phone' }).click();
+	await expect(page.getByText('Health access granted')).toBeVisible();
+	await savePart(page);
+}
 
 /** The kcal a bar's row reads, found by its label. */
 const kcalOf = async (page: Page, label: string) => {
@@ -111,4 +114,40 @@ test('without a goal an activity is compared with nothing, and one that is gone 
 	await expect(page.getByText('Activity not found')).toBeVisible();
 	await page.getByRole('link', { name: 'Back to diary' }).click();
 	await expect(page).toHaveURL(new RegExp(`/food-diary/${day()}$`));
+});
+
+test('daily steps open their page, where a refresh changes the count and the goal', async ({
+	page
+}) => {
+	await fakeHealth(page, 5000);
+	await signUp(page);
+	await setGoal(page);
+	await countSteps(page);
+	await page.goto(`/food-diary/${day()}`);
+	await openGroup(page, 'Activity');
+	await page.getByRole('link', { name: /^Daily steps/ }).click();
+	await expect(page).toHaveURL(new RegExp(`/food-diary/${day()}/steps$`));
+	await expect(page.getByText('5,000', { exact: true }).first()).toBeVisible();
+
+	await setSteps(page, 10_000);
+	await page.getByRole('button', { name: 'Refresh steps' }).click();
+	await expect(page.getByText('10,000', { exact: true }).first()).toBeVisible();
+	await expect(page.getByText(/^Updated from Health Connect at/)).toBeVisible();
+
+	await page.goBack();
+	await expect(page.getByRole('link', { name: /^Daily steps/ })).toContainText('10,000 steps');
+});
+
+test('without access to Health the steps page asks for it, then counts', async ({ page }) => {
+	await fakeHealth(page, 5000);
+	await signUp(page);
+	await setGoal(page);
+	await countSteps(page);
+	await fakeHealth(page, 5000, { allowed: false });
+	await page.goto(`/food-diary/${day()}/steps`);
+
+	await page.getByRole('button', { name: 'Allow access' }).click();
+
+	await expect(page.getByText('5,000', { exact: true }).first()).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Refresh steps' })).toBeVisible();
 });

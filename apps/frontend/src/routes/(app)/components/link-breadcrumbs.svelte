@@ -44,6 +44,7 @@
 		'add-activity': m['breadcrumb.addActivity'],
 		'edit-activity': m['breadcrumb.editActivity'],
 		share: m['breadcrumb.share'],
+		steps: m['foodDiary.activity.dailySteps'],
 		trend: m['breadcrumb.trend'],
 		account: m['breadcrumb.account'],
 		'privacy-policy': m['breadcrumb.privacyPolicy'],

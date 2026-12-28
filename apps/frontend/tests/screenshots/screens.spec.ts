@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { API, EXT, FORMAT, MAIL, OUT_DIR, WEB } from './support/env.js';
 import { findSmallTargets } from './support/tap-targets.js';
 import { day, openGroup, seedHistory } from '../e2e/support/diary.js';
+import { fakeHealth } from '../e2e/support/health.js';
 import { settle } from '../e2e/support/settle.js';
 
 /** One captured screen. The gallery groups by `group` and lists `note` under the title. */
@@ -643,6 +644,19 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await openGroup(past, 'Activity');
 	await past.getByRole('button', { name: /^Daily fixed activity/ }).click();
 	await pastShot('fixed-activity', 'Daily fixed activity', 'Tap the entry under Activity');
+	await fakeHealth(past, 7842);
+	await past.goto('/food-diary/goal/activity');
+	await past.getByRole('radio', { name: 'Steps from my phone' }).click();
+	await past.getByText('Health access granted').waitFor();
+	await past.getByRole('button', { name: 'Save' }).click();
+	await past.waitForURL(/food-diary\/goal$/);
+	await past.goto(`/food-diary/${day()}/steps`);
+	await past.getByText('Updated from Health Connect').waitFor();
+	await pastShot('steps', 'Daily steps', '/food-diary/:date/steps');
+	await fakeHealth(past, 7842, { allowed: false });
+	await past.reload();
+	await past.getByRole('button', { name: 'Allow access' }).waitFor();
+	await pastShot('steps-denied', 'Daily steps, no access', 'The last saved count stays');
 	await past.context().close();
 
 	// ---- diary and goals, before and after setup

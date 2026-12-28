@@ -17,7 +17,7 @@ Open {{activity}}, pick one and tap {{save}}.
 
 - {{manual}}: nothing is added for activity. This is the default.
 - {{static}}: the same number of calories is added every day. Pick this if your days are alike. If you copy the number from a watch or app, use its active calories, not the total.
-- {{dynamic}}: calories come from the steps your phone counts. This needs the phone app and permission to read your health data.
+- {{dynamic}}: calories come from the steps your phone counts. This needs the phone app and permission to read your health data. To update the count, tap {{dailySteps}} under {{activity}} in the diary, then {{refreshSteps}}.
 
 You can also log a single activity, such as a run, with any of these. In the diary, tap + beside {{activity}}, enter a name and the calories burned, then tap {{logActivity}}. You can also tell {{chat}} what you did and how much it burned. It is added on top, so with {{dynamic}} enter only what your steps don't include.
 
