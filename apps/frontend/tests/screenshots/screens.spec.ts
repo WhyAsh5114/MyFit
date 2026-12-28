@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { API, EXT, FORMAT, MAIL, OUT_DIR, WEB } from './support/env.js';
 import { findSmallTargets } from './support/tap-targets.js';
+import { day, seedHistory } from '../e2e/support/diary.js';
 import { settle } from '../e2e/support/settle.js';
 
 /** One captured screen. The gallery groups by `group` and lists `note` under the title. */
@@ -581,6 +582,60 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await step('done', 'Diary after onboarding', 'The gauge moves into the diary');
 	await other.context().close();
 
+	// ---- calendar and trend, as a third person with 14 weeks behind them
+	const past = await (await browser.newContext()).newPage();
+	const pastShot = async (id: string, title: string, note: string) => {
+		await settle(past);
+		await shot(id, 'Food diary', title, note, past);
+	};
+	const pastEmail = `shots-${crypto.randomUUID()}@example.test`;
+	await past.goto('/login');
+	await requestCode(past, pastEmail);
+	await enterCode(past, pastEmail);
+	await past.getByLabel('Name').fill('Kim Park');
+	await past.getByRole('button', { name: 'Set up later' }).click();
+	await past.waitForURL(/food-diary/);
+	await past.getByRole('button', { name: '7-day average' }).click();
+	await pastShot('diary-average-empty', 'Diary, before a finished day', '');
+	await past.getByRole('link', { name: 'Trend' }).click();
+	await past.getByText('Nothing logged in these days').waitFor();
+	await pastShot('trend-empty', 'Trend, nothing logged', '');
+	// A cut to about 1,450 kcal: most days under it, some over, a few not logged.
+	const pattern = [1380, 1320, 1700, 1290, 1400, 1350, 1640, 1310, 1250, 0, 1420, 1360, 1180];
+	const history = Array.from({ length: 98 }, (_, i) => ({
+		offset: -1 - i,
+		kcal: i === 0 ? 1800 : i === 1 ? 1650 : pattern[i % pattern.length]
+	}));
+	await seedHistory(
+		past,
+		history.filter(({ kcal }) => kcal > 0),
+		-3850
+	);
+	await past.goto(`/food-diary/${day(-1)}`);
+	await past.getByRole('button', { name: '7-day average' }).click();
+	await pastShot(
+		'diary-average',
+		'Diary, 7-day average page',
+		'Swipe the summary or tap the second dot'
+	);
+	await past.getByRole('button', { name: 'Choose a day' }).click();
+	await past.locator('[aria-description="On target"]').first().waitFor();
+	await pastShot('diary-calendar', 'Calendar', 'Tap the date');
+	await past.keyboard.press('Escape');
+	await past.getByRole('link', { name: 'Trend' }).click();
+	await past.getByRole('heading', { name: 'Days', exact: true }).waitFor();
+	await pastShot('trend', 'Trend, 7 days', '/food-diary/:date/trend');
+	await past.getByRole('img', { name: 'Calories over or under' }).click();
+	await past.getByRole('link', { name: 'Open day' }).waitFor();
+	await pastShot('trend-day', 'Trend, a day tapped', 'The number above changes to the day');
+	await past.getByRole('radio', { name: '30 days' }).click();
+	await past.getByRole('heading', { name: '7 days at a time' }).waitFor();
+	await pastShot('trend-30', 'Trend, 30 days', 'The line is the 7-day average');
+	await past.getByRole('radio', { name: '90 days' }).click();
+	await past.getByText('of 90 days logged').waitFor();
+	await pastShot('trend-90', 'Trend, 90 days', '');
+	await past.context().close();
+
 	// ---- diary and goals, before and after setup
 	await go(diary);
 	await shot(
@@ -931,7 +986,7 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 		'diary-micronutrients',
 		'Food diary',
 		'Diary, micronutrients page',
-		'Swipe the summary or tap the second dot'
+		'Swipe the summary or tap the third dot'
 	);
 	await page.getByRole('button', { name: 'Micronutrients, 2 of 2' }).click();
 	await settle(page);
