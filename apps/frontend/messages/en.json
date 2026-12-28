@@ -66,6 +66,7 @@
 	"login.emailLabel": "Email",
 	"login.emailPlaceholder": "m@example.com",
 	"login.continueButton": "Continue",
+	"login.agreement": "By continuing, you confirm that you are 18 or over and agree to the Terms of Service.",
 	"login.otpVerifyTitle": "Enter verification code",
 	"login.otpVerifyDescription": "We sent a 6-digit code to {email}",
 	"login.otpCodeLabel": "Verification code",

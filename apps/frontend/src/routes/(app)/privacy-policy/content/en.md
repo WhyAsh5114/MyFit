@@ -104,6 +104,10 @@ You can see and change most of your data in the app. Save backup in Settings giv
 
 MyFit is for people aged 18 and over. If you think someone younger has an account, email us and we will delete it.
 
+## If MyFit moves to a company
+
+A company may run MyFit later, in India or another country. Your data would then move to it, and this policy would still apply. We tell you who and where it is, in the app or by email, at least 30 days before. You can delete your account first.
+
 ## Changes
 
 If we change this policy, we update the date at the top. If a change affects how we use your health data, we tell you in the app or by email before it applies.

@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { FieldGroup, Field, FieldLabel } from '#lib/components/ui/field/index.js';
+	import {
+		FieldGroup,
+		Field,
+		FieldLabel,
+		FieldDescription
+	} from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { createMutation } from '@tanstack/svelte-query';
@@ -139,6 +144,19 @@
 					{/if}
 				</Button>
 			</Field>
+			<div class="flex flex-col items-center gap-2">
+				<FieldDescription class="text-center text-balance">
+					{m['login.agreement']()}
+				</FieldDescription>
+				<div class="flex gap-6">
+					<Button variant="link" size="sm" class="p-0 underline" href={resolve('terms-of-service')}>
+						{m['legal.termsOfService']()}
+					</Button>
+					<Button variant="link" size="sm" class="p-0 underline" href={resolve('privacy-policy')}>
+						{m['legal.privacyPolicy']()}
+					</Button>
+				</div>
+			</div>
 		</FieldGroup>
 	</form>
 {:else}

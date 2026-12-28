@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { m } from '#lib/paraglide/messages.js';
+	import MarkdownArticle from '#lib/components/markdown-article.svelte';
+
+	let { data } = $props();
 </script>
 
-<p class="text-muted-foreground">{m['inProgress']()}</p>
+<MarkdownArticle html={data.html}>
+	{#snippet header()}
+		<h1>{data.title}</h1>
+		<p>{data.summary}</p>
+	{/snippet}
+</MarkdownArticle>

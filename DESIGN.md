@@ -114,6 +114,7 @@ The landing page uses two examples in a continuous two-column grid that extends 
 
 - **A form sits directly on the page, never in a card** (decided 2026-12-26). `FormHeader` gives it a title, a line of description and an optional icon or action; its fields follow, and its Save button sits at the bottom. A card is for something the user reads, taps or moves: a goal part, a food, a meal, a chat proposal.
 - Exceptions: settings that apply at once (theme, language) and onboarding.
+- **The login page says what continuing agrees to** (decided 2026-12-28): 18 or over, and the Terms of Service. It is a line under Continue with links to the terms and the privacy policy, not a checkbox to tick.
 
 ### Panels and selection
 
