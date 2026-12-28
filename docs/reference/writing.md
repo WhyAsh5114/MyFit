@@ -38,6 +38,10 @@ The in-app pages at `/docs` follow the same four types. They live in `apps/front
 - Say only what the app does today. Things it can't do yet go under "Not available yet" on `/docs/features`.
 - `tests/e2e/docs.spec.ts` follows the tutorial step by step. Change both together.
 
+### Privacy policy
+
+`/privacy-policy` is written like the user docs: `routes/(app)/privacy-policy/content/en.md`. The app stores hold us to it, so it must match the code. Update it, and its date, in the same change that collects new data, sends data to another company, reads a new Health data type, or changes how something is deleted.
+
 ## Write it plainly
 
 - **Short sentences, one idea each.** Aim for under 25 words.

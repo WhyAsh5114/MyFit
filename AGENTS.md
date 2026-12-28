@@ -30,10 +30,11 @@ This file is a map. The rules live in `docs/` (index: [`docs/README.md`](docs/RE
 
 - **Follow the existing pattern.** Find the nearest example of what you are adding (a reader, a mutation, a route, a test) and match it, as long as it follows the docs. When a task seems to need a new pattern, say so and ask before inventing one.
 - **Local data flows one way.** A route's `load` reads IndexedDB through a `defineReader` reader; a component writes through a `use…` mutation hook from `lib/features`. TanStack Query is only for remote and device reads.
-- **Every user-visible string goes through Paraglide**, in `messages/en.json`. The user docs are the exception: Markdown files ([`writing.md`](docs/reference/writing.md#user-docs)).
+- **Every user-visible string goes through Paraglide**, in `messages/en.json`. The exceptions are the user docs and the privacy policy: Markdown files ([`writing.md`](docs/reference/writing.md#user-docs)).
 - **UI comes from `#lib/components/ui/`** and follows `DESIGN.md`. Look at the screens you changed with `pnpm --filter @myfit/frontend screenshots`.
 - **Test at the layer `docs/reference/testing.md` names**, through the public interface. A bug fix starts with a failing test.
 - **Update the doc in the same change as the code.** If you made a decision the docs don't cover, add it to the one doc where it belongs.
+- **Remind the user to tell people when the privacy policy changes.** When a change affects what [`/privacy-policy`](docs/reference/writing.md#privacy-policy) says, update the policy and end your summary with what changed and that users must be told, in the app or by email, before it ships.
 - **The docs are authoritative.** Code that breaks a rule in `docs/`, `DESIGN.md` or this file is a bug, not a precedent. Fix it when your change touches that code; when the fix is bigger than the task, ask, and name it in your summary. Don't copy it, even when it is listed under `DESIGN.md` → Known gaps. When two docs disagree, or a rule looks wrong for the task, ask before working around it.
 - **Commit only when the user asks.**
 
