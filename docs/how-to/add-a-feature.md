@@ -12,7 +12,7 @@ How to add a new kind of user data, from schema to screen. The folder layout is 
 5. **Add readers in `queries/`** with `defineReader`, one per file, named after the operation (`get.ts`, `get-by-date.ts`).
 6. **Add mutations in `mutations/`** with `useMutation`, invalidating the user's keys in `onSuccess`.
 7. **Add the model to `KEYS_BY_MODEL`** in `services/sync/sync-invalidation.ts`, so a sync pull reruns only the pages that read it. A unit test fails until the model is listed; map it to `[]` while no page reads it.
-8. **Add the model to the backup**: `readBackup` in `services/account/backup.ts`. A test fails until you do.
+8. **Add the model to the backup and to account deletion**: `readBackup` in `services/account/backup.ts`, and `USER_TABLES` in `apps/api/src/features/auth/delete-user-data.ts` unless its rows cascade from another table there. A test fails for each until you do.
 9. **Add the route** under `routes/(app)/(protected)/`. Its `+page.ts` takes `ownerId` from `await parent()` and calls the readers. Components only that route uses go in `components/` beside it.
 10. **Build the UI** following [`DESIGN.md`](../../DESIGN.md) and the steps in `apps/frontend/AGENTS.md`. Add every string to `messages/en.json` and `messages/hi.json`.
 11. **Test it** at the layers [Testing](../reference/testing.md) names for each part, and add the screen to the screenshot spec.

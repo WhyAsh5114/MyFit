@@ -33,3 +33,13 @@ After a sign-in or sign-out, wait for the session store with `settleSession()` b
 ## Backing up the data
 
 **Save backup** (`#lib/services/account/backup.ts`) writes every local table to one JSON file. The app can't read it back in. It has no chat photos, because those are only on the server.
+
+## Deleting the account
+
+**Delete account** in Settings deletes everything at once, on the server and then on the device. There is no waiting period: the dialog says it can't be undone, and **Save backup** above it gives the user a copy first.
+
+1. `deleteAccount()` in `#lib/services/account/delete-account.ts` checks that the session belongs to the account on screen, because the server deletes the account of the session. After an expired session, the user must log in first.
+2. Better Auth's `delete-user` endpoint calls `deleteUserData` (`apps/api/src/features/auth/delete-user-data.ts`). It deletes the chat photos, then the user's rows in one transaction. Better Auth then deletes the user, which ends every session. If the photos can't be deleted, nothing else is, so the user can try again.
+3. The app logs out without saving, which deletes the local database. Another device that was signed in keeps its local copy until its user logs out there; it can no longer sync.
+
+`session.freshAge` is `0` so that this works in an old session. PostHog keeps its events, under an account id that no longer leads to anyone.

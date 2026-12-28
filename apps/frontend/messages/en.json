@@ -716,8 +716,18 @@
 	"foodDiary.fixedActivity.logged": "Logged activity",
 	"foodDiary.fixedActivity.total": "Goal before food",
 	"foodDiary.fixedActivity.change": "Change amount",
+	"account.loggingOutClearing": "Removing your data from this device",
 	"backup.title": "Backup",
 	"backup.description": "Save a file with your diary, recipes, goals and chats. Chat photos aren't included.",
 	"backup.save": "Save backup",
-	"backup.failed": "Couldn't save the backup. Try again."
+	"backup.failed": "Couldn't save the backup. Try again.",
+	"deleteAccount.title": "Delete account",
+	"deleteAccount.description": "Delete your account and everything in it.",
+	"deleteAccount.open": "Delete",
+	"deleteAccount.confirmTitle": "Delete your account?",
+	"deleteAccount.confirmDescription": "This deletes your diary, recipes, goals, chats and photos from this device and our server right away. It can't be undone. To keep a copy, save a backup first.",
+	"deleteAccount.confirm": "Delete account",
+	"deleteAccount.deleted": "Your account was deleted.",
+	"deleteAccount.failed": "Couldn't delete your account. Check your connection and try again.",
+	"deleteAccount.signedOut": "Log in again to delete your account."
 }

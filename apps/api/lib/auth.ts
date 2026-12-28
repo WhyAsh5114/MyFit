@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { pool } from './pool.js';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { anonymous, emailOTP } from 'better-auth/plugins';
+import { deleteUserData } from '#src/features/auth/delete-user-data.js';
 import { sendOTPEmail } from '#src/mailer.js';
 import { env } from './env.js';
 
@@ -16,6 +17,10 @@ export const auth = betterAuth({
 	// packages/shared/src/schema.prisma with the exact names and columns it expects.
 	database: pool,
 	trustedOrigins: env.TRUSTED_ORIGINS,
+	user: { deleteUser: { enabled: true, beforeDelete: deleteUserData } },
+	// Deleting the account works however long ago the user signed in. By default Better Auth asks for
+	// a new sign-in after a day.
+	session: { freshAge: 0 },
 	plugins: [
 		anonymous(),
 		emailOTP({

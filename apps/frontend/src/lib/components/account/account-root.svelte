@@ -222,11 +222,15 @@ account, and a dialog can't live in a tree that doesn't render until they finish
 			<Button onclick={useThisTab}>{m['account.useHere']()}</Button>
 		{/snippet}
 	</ResponsiveDialog>
-{:else if accountSession.logout === 'busy'}
+{:else if accountSession.logout === 'saving' || accountSession.logout === 'discarding'}
 	<StateBackdrop scene="sunset" />
 	<ResponsiveDialog title={m['account.loggingOut']()} dismissible={false}>
 		{#snippet description()}
-			<span class="shimmer" role="status">{m['account.loggingOutSaving']()}</span>
+			<span class="shimmer" role="status">
+				{accountSession.logout === 'discarding'
+					? m['account.loggingOutClearing']()
+					: m['account.loggingOutSaving']()}
+			</span>
 		{/snippet}
 	</ResponsiveDialog>
 {:else if accountSession.logout === 'failed'}

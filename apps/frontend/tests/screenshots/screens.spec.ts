@@ -1132,6 +1132,9 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	// ---- settings and info pages
 	await go('/settings');
 	await shot('settings', 'Account', 'Settings', '/settings');
+	await page.getByRole('button', { name: 'Delete', exact: true }).click();
+	await settle(page);
+	await shot('delete-account', 'Account', 'Delete account', 'Settings, Delete');
 	await go('/account');
 	await shot('account', 'Account', 'Account', '/account');
 	await go('/docs');

@@ -6,7 +6,8 @@ export type TabStatus = 'pending' | 'active' | 'blocked';
 /** Gates account views while the tab lock and the logout flow settle. */
 export const accountSession = $state<{
 	tab: TabStatus;
-	logout: 'idle' | 'busy' | 'failed';
+	/** `saving` syncs the last edits before it signs out; `discarding` gives them up. */
+	logout: 'idle' | 'saving' | 'discarding' | 'failed';
 	ownerId: string | null | undefined;
 }>({
 	tab: 'pending',

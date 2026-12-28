@@ -59,8 +59,8 @@ async function startSyncIfStopped(db: DbClient) {
  * visible when any step fails. Unsynced edits are only deleted once sign-out has succeeded.
  */
 export async function logout(discard = false) {
-	if (accountSession.logout === 'busy') return false;
-	accountSession.logout = 'busy';
+	if (accountSession.logout === 'saving' || accountSession.logout === 'discarding') return false;
+	accountSession.logout = discard ? 'discarding' : 'saving';
 	try {
 		const db = await getDb();
 		// Retry delays are skipped so a retry from the logout dialog attempts every queued edit.

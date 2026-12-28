@@ -31,6 +31,10 @@ The fixture covers the labelled search intents: common foods, final-word prefixe
 
 `tests/features/sync/routes.test.ts` pushes a meal through the real `/api/sync` routes and pulls it back. It also checks that a client with a stale storage hash gets HTTP 409. The test replaces the sign-in check with a fixed test user, because sign-in is not under test. It creates that user in the migrated `public` schema and deletes it, and its rows, afterwards.
 
+## Account deletion
+
+`tests/features/auth/delete-account.test.ts` signs in two users with real codes, stores one of everything for each, and deletes one through Better Auth. It checks that nothing of that user is left and that the other user keeps everything. It also fails when a table references the user and account deletion doesn't know it. An in-memory stand-in replaces the photo store.
+
 ## Benchmark broad searches
 
 Use the same database setup and environment variable, then execute:
