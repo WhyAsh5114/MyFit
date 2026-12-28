@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { API, signUp } from './support/auth.js';
+import { API, clickLogout, signUp } from './support/auth.js';
+import { openChat } from './support/chat.js';
 import { openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
@@ -30,6 +31,28 @@ const stream = (...chunks: object[]) => ({
 	body: [...chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`), 'data: [DONE]\n\n'].join(
 		''
 	)
+});
+
+test('the chat says where messages go, and opens only once the user agrees', async ({ page }) => {
+	const email = await signUp(page);
+	const box = page.getByPlaceholder('Tell me what you ate...');
+	const agree = page.getByRole('button', { name: 'Agree and start chatting' });
+	await page.goto('/chat');
+	await expect(page.getByText('DeepSeek')).toBeVisible();
+	await expect(box).toHaveCount(0);
+
+	await agree.click();
+	await expect(box).toBeVisible();
+	await page.reload();
+	await expect(box).toBeVisible();
+
+	// Another account on this device has not agreed to anything.
+	await clickLogout(page, email);
+	await expect(page).toHaveURL(/\/login/);
+	await signUp(page);
+	await page.goto('/chat');
+	await expect(agree).toBeVisible();
+	await expect(box).toHaveCount(0);
 });
 
 test('the chat shows a streamed question and sends the chosen answer back', async ({ page }) => {
@@ -65,7 +88,7 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	// Enter adds a line instead of sending.
 	const box = page.getByPlaceholder('Tell me what you ate...');
 	await box.fill('I ate');
@@ -140,7 +163,7 @@ test('the chat reads the diary on the device and answers from it', async ({ page
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	const message = page.getByPlaceholder('Tell me what you ate...');
 	await message.fill('I ate yogurt');
 	await page.getByRole('button', { name: 'Send' }).click();
@@ -217,7 +240,7 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	await page.getByPlaceholder('Tell me what you ate...').fill('I ate yogurt');
 	await page.getByRole('button', { name: 'Send' }).click();
 	// The card starts on the model's meal, and logs the one the user picks.
@@ -278,7 +301,7 @@ test('foods proposed together are logged with one tap, without the one the user 
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	await page.getByPlaceholder('Tell me what you ate...').fill('yogurt, a banana and coffee');
 	await page.getByRole('button', { name: 'Send' }).click();
 
@@ -354,7 +377,7 @@ test('the chat saves a recipe, blocks a second one with the same name, and logs 
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	const ask = async (text = 'Save my yogurt bowl') => {
 		await page.getByPlaceholder('Tell me what you ate...').fill(text);
 		await page.getByRole('button', { name: 'Send' }).click();
@@ -431,7 +454,7 @@ test('the chat logs an activity, reads it back, changes it and deletes it', asyn
 	});
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	const send = async (text: string) => {
 		await page.getByPlaceholder('Tell me what you ate...').fill(text);
 		await page.getByRole('button', { name: 'Send' }).click();
@@ -524,7 +547,7 @@ test('the chat history picker stays below its trigger and avoids raising the key
 
 	try {
 		await signUp(page);
-		await page.goto('/chat');
+		await openChat(page);
 		// Top safe-area inset on phones pushes the header and trigger down.
 		await page.addStyleTag({ content: 'header { padding-top: 58px !important; }' });
 
@@ -587,7 +610,7 @@ test('a message carries the photos picked together and pasted, up to four', asyn
 	);
 
 	await signUp(page);
-	await page.goto('/chat');
+	await openChat(page);
 	const photo = (name: string) => ({
 		name,
 		mimeType: 'image/png',

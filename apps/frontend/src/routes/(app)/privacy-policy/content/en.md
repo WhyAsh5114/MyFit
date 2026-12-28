@@ -52,7 +52,7 @@ MyFit uses the camera to scan barcodes and to take photos for the chat. Barcodes
 
 To answer you, our server sends the AI provider your messages, the photos in them, your local date and time, and your meal names. When the answer needs it, the diary entries, activities or recipes you ask about are sent too. We don't send your name or email address, unless you write them in a message.
 
-The AI provider is DeepSeek, which processes data in China. When the chat searches the web, the search words go to Exa. Don't put anything in the chat that you wouldn't want these companies to handle.
+The AI provider is DeepSeek, which processes data in China. When the chat searches the web, the search words go to Exa. The app tells you this and asks you to agree before your first chat on each device. Don't put anything in the chat that you wouldn't want these companies to handle.
 
 AI replies can be wrong. Check them before you log or act on them.
 

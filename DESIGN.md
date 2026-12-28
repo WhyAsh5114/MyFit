@@ -290,6 +290,7 @@ How it is built: the mutation's `onSuccess` records the changed id in one small 
 
 - The chat is the same product, not a skin. It follows every rule above except voice (warmer).
 - The chat has one row under the app header: a picker showing the open chat's title (search and switch chats there) beside the new chat button. On touch, opening it leaves the search field unfocused so the keyboard doesn't cover the list, and it stays below the trigger, capped to the space above the keyboard. The breadcrumb stops at `Chat`.
+- **Before the first chat, a notice says where messages go** (decided 2026-12-28). It takes the place of the conversation instead of opening a dialog over it, and names the AI company, its country and what it gets. One button agrees and opens the chat; a quieter one opens the privacy policy. Leaving the page is how to decline.
 - Enter adds a line in the message box, on every device; only the Send button sends. Messages often run to several lines, and an early send can't be taken back.
 - A message carries up to four photos, from the camera, the file picker (several at once) or a paste. Above the message box they sit in one row that scrolls sideways; once sent, they wrap two to a row above the text.
 - A tool action needing a decision (confirm a food entry, answer a clarification) is a card inside the conversation, not a modal.

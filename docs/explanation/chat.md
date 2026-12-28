@@ -2,6 +2,12 @@
 
 The chat logs and edits food and activities in conversation. It follows one rule: **a tool runs where its data is.**
 
+## The user agrees before the first message
+
+Until the user agrees, the page shows `chat-notice.svelte` in place of the whole conversation, so nothing can be sent: not a message, a retry or a confirmed card. The notice names the AI provider, its country and what it gets. `lib/features/assistant/chat/notice.ts` remembers the answer in `localStorage`, for one account on one device, so a new device asks again. The API doesn't check it.
+
+When the provider changes, change its name in `notice.ts` so everyone is asked again, along with the notice's text and the [privacy policy](../reference/writing.md#privacy-policy).
+
 ## Tools over user data run in the app
 
 The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them. `lib/features/assistant/tools/app-tools.ts` lists every such tool with the function that answers it. The function returns the answer, or `null` to leave it to the user on the tool's card. If it throws, the model is told the call failed. The functions sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`, where `tool-cards.ts` lists the card for each tool:

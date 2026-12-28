@@ -9,6 +9,7 @@ import {
 	syncNow,
 	waitForNameSynced
 } from './support/auth.js';
+import { openChat } from './support/chat.js';
 import { day, openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
@@ -52,7 +53,7 @@ async function logYogurt(page: Page) {
 			].join('')
 		});
 	});
-	await page.goto('/chat');
+	await openChat(page);
 	await page.getByPlaceholder('Tell me what you ate...').fill('I ate yogurt');
 	await page.getByRole('button', { name: 'Send' }).click();
 	await page.getByRole('button', { name: 'Log', exact: true }).click();

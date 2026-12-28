@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { API, signIn, signUp, syncNow } from './support/auth.js';
+import { openChat } from './support/chat.js';
 import { openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
@@ -61,7 +62,7 @@ async function logFood(page: Page, food: typeof yogurt) {
 			].join('')
 		});
 	});
-	await page.goto('/chat');
+	await openChat(page);
 	await page.getByPlaceholder('Tell me what you ate...').fill(`I ate ${food.name}`);
 	await page.getByRole('button', { name: 'Send' }).click();
 	await page.getByRole('button', { name: 'Log', exact: true }).click();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { API, newEmail, setUpName, signIn } from './support/auth.js';
+import { openChat } from './support/chat.js';
 import { WEB } from './support/env.js';
 import { collectAnalytics, type AnalyticsEvent } from './support/posthog.js';
 
@@ -98,7 +99,7 @@ test('analytics follow a person by id and never see their food, words, photos or
 	await page.getByRole('button', { name: 'Menu' }).click();
 	await sent('$autocapture', clicksBefore + 1);
 
-	await page.goto('/chat');
+	await openChat(page);
 	await page.locator('input[type=file]').last().setInputFiles({
 		name: 'lunch.png',
 		mimeType: 'image/png',

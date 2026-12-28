@@ -743,6 +743,9 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 
 	// ---- chat
 	await mockChat(page);
+	await go('/chat');
+	await shot('chat-notice', 'Chat', 'Before the first chat', 'Opens the chat once agreed');
+	await page.getByRole('button', { name: 'Agree and start chatting' }).click();
 	for (const food of SAMPLE_FOODS) await logFromChat(`I ate ${food.name}`);
 	// The foods just logged are now the user's history.
 	await go(`${diary}/add-food`);
