@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { getLocalTimeZone } from '@internationalized/date';
 	import BotMessageSquareIcon from '@lucide/svelte/icons/bot-message-square';
 	import ShareIcon from '@lucide/svelte/icons/share';
 	import { resolve } from '$app/paths';
@@ -16,7 +15,6 @@
 
 	let { data }: PageProps = $props();
 
-	const timezone = getLocalTimeZone();
 	const selectedDay = $derived(parseSelectedDay(data.day));
 </script>
 
@@ -29,7 +27,7 @@
 	macroMetrics={data.macroMetrics}
 />
 
-<HeaderCard {selectedDay} {timezone} />
+<HeaderCard {selectedDay} calendarBalances={data.calendarBalances} />
 
 <ScrollArea type="scroll" class="min-h-0 w-full grow basis-0" viewportClass="scroll-fade-y">
 	<div class="flex flex-col gap-4">

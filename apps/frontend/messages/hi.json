@@ -675,5 +675,12 @@
 	"breadcrumb.terms": "शब्दावली",
 	"breadcrumb.calculations": "गणनाएँ",
 	"breadcrumb.aboutYourGoal": "लक्ष्य के बारे में",
-	"breadcrumb.pace": "रफ़्तार"
+	"breadcrumb.pace": "रफ़्तार",
+	"foodDiary.chooseDay": "दिन चुनें",
+	"foodDiary.calendar.average": "औसत",
+	"foodDiary.calendar.weekAverage": "सप्ताह का औसत: {average}",
+	"foodDiary.onTarget": "लक्ष्य पर",
+	"foodDiary.offTargetOver": "ज़्यादा",
+	"foodDiary.offTargetUnder": "कम",
+	"foodDiary.inProgress": "दिन जारी है"
 }

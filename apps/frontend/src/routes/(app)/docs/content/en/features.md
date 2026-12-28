@@ -6,6 +6,7 @@ summary: What MyFit does, area by area, and what it can't do yet.
 ## {{diary}}
 
 - Shows one day at a time, with food grouped into meals that you name and order.
+- Opens a calendar from the date, with how each day and week went.
 - Shows the calories you have left, and your carbs, fat and protein against their targets.
 - Compares 12 micronutrients with reference amounts for your age and sex. Swipe the summary to see them.
 - Turns a day into an image to share. You can hide the calories, targets or date.

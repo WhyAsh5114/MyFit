@@ -675,5 +675,12 @@
 	"breadcrumb.terms": "Terms",
 	"breadcrumb.calculations": "Calculations",
 	"breadcrumb.aboutYourGoal": "About your goal",
-	"breadcrumb.pace": "Pace"
+	"breadcrumb.pace": "Pace",
+	"foodDiary.chooseDay": "Choose a day",
+	"foodDiary.calendar.average": "Avg",
+	"foodDiary.calendar.weekAverage": "Average of the week: {average}",
+	"foodDiary.onTarget": "On target",
+	"foodDiary.offTargetOver": "Over",
+	"foodDiary.offTargetUnder": "Under",
+	"foodDiary.inProgress": "In progress"
 }

@@ -43,4 +43,4 @@ Tap the entry in the diary. Change it and tap {{updateEntry}}, or tap {{deleteEn
 
 ## Log for another day
 
-Use the arrows beside the date to move to that day, then log as usual.
+Tap the date and pick the day in the calendar, or use the arrows beside it to move one day. Then log as usual.
