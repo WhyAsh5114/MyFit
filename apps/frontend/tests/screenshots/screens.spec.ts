@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { API, EXT, FORMAT, MAIL, OUT_DIR, WEB } from './support/env.js';
 import { findSmallTargets } from './support/tap-targets.js';
-import { day, seedHistory } from '../e2e/support/diary.js';
+import { day, openGroup, seedHistory } from '../e2e/support/diary.js';
 import { settle } from '../e2e/support/settle.js';
 
 /** One captured screen. The gallery groups by `group` and lists `note` under the title. */
@@ -970,6 +970,14 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 		'Diary with entries',
 		'Today is in progress, so under target stays neutral'
 	);
+	await openGroup(page, 'No meal');
+	await settle(page);
+	await shot(
+		'diary-meal-open',
+		'Food diary',
+		'Diary, a meal open',
+		'Tap a meal to see its entries'
+	);
 	await page.getByRole('button', { name: 'Calorie goal breakdown' }).click();
 	await settle(page);
 	await shot(
@@ -1033,6 +1041,7 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await shot('sync-drawer', 'Food diary', 'Sync drawer', 'Tap the cloud in the header');
 	await page.keyboard.press('Escape');
 	await settle(page);
+	await openGroup(page, 'No meal');
 	await page.getByText('Greek yogurt').click();
 	await page.waitForURL(/edit-food\//);
 	await settle(page);

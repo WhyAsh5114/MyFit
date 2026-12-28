@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API, signUp } from './support/auth.js';
+import { openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
 const CORS = {
@@ -305,6 +306,7 @@ test('foods proposed together are logged with one tap, without the one the user 
 	]);
 
 	await page.goto(`/food-diary/${new Date().toLocaleDateString('en-CA')}`);
+	await openGroup(page, 'Dinner');
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 	await expect(page.getByText('Banana')).toBeVisible();
 	await expect(page.getByText('Coffee')).toHaveCount(0);
@@ -445,6 +447,7 @@ test('the chat logs an activity, reads it back, changes it and deletes it', asyn
 	await expect(page.getByText('All done.')).toHaveCount(2);
 
 	await page.goto(`/food-diary/${today}`);
+	await openGroup(page, 'Activity');
 	await expect(page.getByRole('link', { name: 'Run 350' })).toBeVisible();
 
 	await page.goto('/chat');
@@ -452,8 +455,9 @@ test('the chat logs an activity, reads it back, changes it and deletes it', asyn
 	await page.getByRole('button', { name: 'Delete 1' }).click();
 	await expect(page.getByText('All done.').last()).toBeVisible();
 	await page.goto(`/food-diary/${today}`);
-	await expect(page.getByRole('link', { name: /^Activity/ })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Run 350' })).toBeHidden();
+	// Without entries there is nothing to open, only the link that adds one.
+	await expect(page.getByRole('link', { name: 'Log activity' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Activity/ })).toHaveCount(0);
 
 	// The model saw what the device holds, not what it proposed.
 	expect(reads.map((read) => read.days[0].entries[0])).toMatchObject([

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signUp } from './support/auth.js';
-import { day, seedHistory } from './support/diary.js';
+import { day, openGroup, seedHistory } from './support/diary.js';
 
 /** The date a calendar cell is named by, such as `December 25, 2026`. */
 const longDate = (offset: number) => {
@@ -26,6 +26,7 @@ test('the calendar marks how days went and opens the one picked', async ({ page 
 	await cell.click();
 	await expect(page).toHaveURL(new RegExp(`${day(-31)}$`));
 	await expect(calendar).toHaveCount(0);
+	await openGroup(page, 'No meal');
 	await expect(page.getByText('Rice bowl')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Choose a day' }).click();

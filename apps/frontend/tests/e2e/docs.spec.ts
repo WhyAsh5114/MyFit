@@ -65,8 +65,9 @@ test('the first-day tutorial works as written', async ({ page }) => {
 	await expect(page.getByText('kcal left')).toBeVisible();
 
 	// Log a food.
-	const breakfast = page.getByRole('link', { name: /^Breakfast/ });
-	await breakfast.click();
+	const addToBreakfast = page.getByRole('link', { name: 'Add food to Breakfast' });
+	const breakfast = page.getByRole('button', { name: /^Breakfast/ });
+	await addToBreakfast.click();
 	await page.getByRole('link', { name: 'Add manually' }).click();
 	await page.getByLabel('Product name').fill('Rolled oats');
 	await page.getByLabel('Quantity').fill('60');
@@ -81,7 +82,7 @@ test('the first-day tutorial works as written', async ({ page }) => {
 	await expect(breakfast).toContainText('222 kcal');
 
 	// Log it again in one tap.
-	await breakfast.click();
+	await addToBreakfast.click();
 	await expect(page.getByRole('heading', { name: 'Your foods' })).toBeVisible();
 	await page.getByRole('button', { name: 'Log Rolled oats again' }).click();
 	await expect(breakfast).toContainText('444 kcal');

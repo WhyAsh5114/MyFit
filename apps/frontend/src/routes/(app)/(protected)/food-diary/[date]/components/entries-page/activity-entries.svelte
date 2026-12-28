@@ -6,13 +6,13 @@
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import FlameIcon from '@lucide/svelte/icons/flame';
-	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { Row } from '@myfit/shared/client';
 	import {
 		isRecentChange,
 		revealIfRecent
 	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
 	import { activityAmount, activityName } from './activity-labels.js';
+	import EntryGroup from './entry-group.svelte';
 
 	type Props = {
 		activityEntries?: Row<'ActivityEntry'>[];
@@ -22,30 +22,17 @@
 	let burned = $derived((activityEntries ?? []).reduce((sum, entry) => sum + entry.calories, 0));
 </script>
 
-<div class="flex flex-col rounded-lg border">
-	<Item.Root
-		class={cn('rounded-none rounded-t-lg bg-card py-3', {
-			'rounded-b-lg': activityEntries?.length === 0
-		})}
-	>
-		{#snippet child({ props })}
-			<a href={resolve(`food-diary/${page.params.date}/add-activity`)} {...props}>
-				<Item.Content>
-					<Item.Title class="flex w-full font-semibold">
-						{m['foodDiary.activityTitle']()}
-						<FlameIcon class="size-4" />
-						<PlusIcon class="ml-auto size-4" strokeWidth={2.5} />
-					</Item.Title>
-					{#if activityEntries?.length}
-						<!-- The day's total burned, where a meal shows what it adds up to. -->
-						<Item.Description class="flex w-full text-xs text-muted-foreground tabular-nums">
-							<p class="ml-auto">{formatNumber(burned)}{m['foodDiary.kcalUnit']()}</p>
-						</Item.Description>
-					{/if}
-				</Item.Content>
-			</a>
-		{/snippet}
-	</Item.Root>
+<EntryGroup
+	id="activity"
+	title={m['foodDiary.activityTitle']()}
+	kcal={burned}
+	entryIds={(activityEntries ?? []).map((entry) => entry.id)}
+	addHref={resolve(`food-diary/${page.params.date}/add-activity`)}
+	addLabel={m['foodDiary.logActivity']()}
+>
+	{#snippet icon()}
+		<FlameIcon class="size-4" />
+	{/snippet}
 	{#each activityEntries as entry (entry.id)}
 		{#if entry.systemGenerated}
 			<!-- Comes from the activity preferences, so it is changed in Goals and not here. -->
@@ -70,7 +57,7 @@
 			</Item.Root>
 		{/if}
 	{/each}
-</div>
+</EntryGroup>
 
 {#snippet content(entry: Row<'ActivityEntry'>)}
 	{@const amount = activityAmount(entry)}

@@ -165,6 +165,7 @@
 	"foodDiary.noFoodsFound": "कोई खाद्य पदार्थ नहीं मिला",
 	"foodDiary.noFoodsFoundDescription": "दूसरी खोज आज़माएँ या खाना हाथ से जोड़ें",
 	"foodDiary.addFood": "खाना जोड़ें",
+	"foodDiary.addFoodTo": "{meal} में खाना जोड़ें",
 	"foodDiary.logWithChat": "चैट से लॉग करें",
 	"foodDiary.noFoodFound": "खाना नहीं मिला",
 	"foodDiary.noItemFoundForCode": "इस कोड के लिए कोई आइटम नहीं मिला",

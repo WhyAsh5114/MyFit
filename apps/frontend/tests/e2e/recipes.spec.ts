@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { API, signIn, signUp, syncNow } from './support/auth.js';
+import { openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
 const CORS = {
@@ -225,6 +226,7 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 	await page.getByRole('button', { name: 'Save recipe' }).click();
 	await expect(page).toHaveURL(ON_RECIPES);
 	await page.goto(`/food-diary/${day(1)}`);
+	await openGroup(page, 'No meal');
 	await expect(page.getByText('100 g')).toBeVisible();
 
 	// ---- delete, undo, delete again
@@ -243,6 +245,7 @@ test('a recipe is created, edited, logged as plain entries, and deleted with und
 
 	// The entries logged from it stay in the diary.
 	await page.goto(`/food-diary/${day(1)}`);
+	await openGroup(page, 'No meal');
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 	await expect(page.getByText('Rolled oats')).toBeVisible();
 	await page.goto(`/food-diary/${day(1)}/add-food`);
@@ -256,7 +259,7 @@ test('a recipe logged from All recipes goes in the meal that was opened', async 
 	await signUp(page);
 	await logFood(page, yogurt);
 	await page.goto(`/food-diary/${day(1)}`);
-	await page.getByRole('link', { name: /Dinner/ }).click();
+	await page.getByRole('link', { name: 'Add food to Dinner' }).click();
 
 	// The meal is kept through creating the recipe and back to the list.
 	await page.getByRole('link', { name: 'Create' }).click();
@@ -273,7 +276,7 @@ test('a recipe logged from All recipes goes in the meal that was opened', async 
 
 	// The link from Add food keeps the day and meal, and so do the breadcrumbs.
 	await page.goto(`/food-diary/${day(1)}`);
-	await page.getByRole('link', { name: /^Dinner/ }).click();
+	await page.getByRole('link', { name: 'Add food to Dinner' }).click();
 	await page.getByRole('link', { name: 'All recipes' }).click();
 	await expect(page).toHaveURL(/food-diary\/recipes\?date=.+&meal-id=.+/);
 	await recipeRow(page, 'Yogurt bowl').click();
@@ -357,8 +360,10 @@ test('a recipe deleted after it was logged reaches another device, and its entri
 	await expect(async () => {
 		await syncNow(page);
 		await syncNow(other);
-		await expect(other.getByText('Greek yogurt')).toBeVisible({ timeout: 1000 });
+		await expect(other.getByRole('button', { name: /^No meal/ })).toBeVisible({ timeout: 1000 });
 	}).toPass({ timeout: 60_000 });
+	await openGroup(other, 'No meal');
+	await expect(other.getByText('Greek yogurt')).toBeVisible();
 	await other.goto(recipesPath);
 	// The entry can arrive a sync before the recipe's deletion does.
 	await expect(async () => {

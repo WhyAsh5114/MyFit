@@ -165,6 +165,7 @@
 	"foodDiary.noFoodsFound": "No foods found",
 	"foodDiary.noFoodsFoundDescription": "Try another search or add the food manually",
 	"foodDiary.addFood": "Add food",
+	"foodDiary.addFoodTo": "Add food to {meal}",
 	"foodDiary.logWithChat": "Log by chat",
 	"foodDiary.noFoodFound": "No food found",
 	"foodDiary.noItemFoundForCode": "No item found for this code",

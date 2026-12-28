@@ -82,7 +82,7 @@ test('a logged activity adds to the fixed one, which has no page of its own', as
 	await page.getByLabel('Calories burned').fill('150');
 	await page.getByRole('button', { name: 'Log activity' }).click();
 
-	await expect(page.getByRole('link', { name: 'Activity' })).toContainText('350 kcal');
+	await expect(page.getByRole('button', { name: /^Activity/ })).toContainText('350 kcal');
 	await expect(page.getByRole('link', { name: 'Swim' })).toBeVisible();
 	await expect(page.getByText('Daily fixed activity')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Daily fixed activity' })).toHaveCount(0);

@@ -9,6 +9,7 @@ import {
 	syncNow,
 	waitForNameSynced
 } from './support/auth.js';
+import { day, openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
 
 const CORS = {
@@ -24,13 +25,6 @@ const yogurt = {
 	carbohydratesG_100g: 4,
 	fatG_100g: 0.4,
 	proteinsG_100g: 10
-};
-
-/** The diary day `offset` days from today, as the route spells it. */
-const day = (offset = 0) => {
-	const date = new Date();
-	date.setDate(date.getDate() + offset);
-	return date.toLocaleDateString('en-CA');
 };
 
 /** Logs the yogurt through the chat, whose reply is a canned food card instead of the model. */
@@ -74,7 +68,7 @@ test('a pull from another device updates the open diary without a reload', async
 	await signUp(firstPage, email);
 	await firstPage.goto(`/food-diary/${day()}`);
 	await expect(firstPage.getByText('Today', { exact: true })).toBeVisible();
-	await expect(firstPage.getByText('Greek yogurt')).toHaveCount(0);
+	await expect(firstPage.getByRole('button', { name: /^No meal/ })).toHaveCount(0);
 
 	// Without the name, the second device would open onboarding.
 	await waitForNameSynced(firstPage);
@@ -88,8 +82,12 @@ test('a pull from another device updates the open diary without a reload', async
 	await expect(async () => {
 		await syncNow(secondPage);
 		await syncNow(firstPage);
-		await expect(firstPage.getByText('Greek yogurt')).toBeVisible({ timeout: 1000 });
+		await expect(firstPage.getByRole('button', { name: /^No meal/ })).toBeVisible({
+			timeout: 1000
+		});
 	}).toPass({ timeout: 60_000 });
+	await openGroup(firstPage, 'No meal');
+	await expect(firstPage.getByText('Greek yogurt')).toBeVisible();
 	await first.close();
 	await second.close();
 });
@@ -104,8 +102,10 @@ test('cold starts, day changes, deletes and account switches show the right data
 	await logYogurt(page);
 
 	await page.goto(`/food-diary/${day()}`);
+	await openGroup(page, 'No meal');
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 	await page.reload();
+	await openGroup(page, 'No meal');
 	await expect(page.getByText('Greek yogurt')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Next day' }).click();
@@ -129,7 +129,7 @@ test('cold starts, day changes, deletes and account switches show the right data
 	await setUpName(page);
 	await page.goto(`/food-diary/${day()}`);
 	await expect(page.getByText('Today', { exact: true })).toBeVisible();
-	await expect(page.getByText('Greek yogurt')).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^No meal/ })).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 

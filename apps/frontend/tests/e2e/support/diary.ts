@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** The diary day `offset` days from today, as the route spells it. */
 export const day = (offset = 0) => {
@@ -6,6 +6,13 @@ export const day = (offset = 0) => {
 	date.setDate(date.getDate() + offset);
 	return date.toLocaleDateString('en-CA');
 };
+
+/** Opens a meal, or Activity, in the open diary. It must have entries. */
+export async function openGroup(page: Page, name: string) {
+	const header = page.getByRole('button', { name: new RegExp(`^${name}`) });
+	if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click();
+	await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
 
 /**
  * Gives the account a past: food at noon on each day, by its offset from today, and the body its

@@ -4,7 +4,6 @@
 	import { forQuantity, totalMacros } from '#lib/domain/nutrition/portion.js';
 	import { servingName } from '#lib/components/food/food-detail.js';
 	import { amountOf, unitOf } from '#lib/domain/nutrition/serving.js';
-	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { FoodEntryWithMeal, Row } from '@myfit/shared/client';
 	import * as Item from '#lib/components/ui/item/index.js';
 	import { resolve } from '$app/paths';
@@ -14,6 +13,7 @@
 		isRecentChange,
 		revealIfRecent
 	} from '#lib/features/food-diary/_common/recent-change.svelte.js';
+	import EntryGroup from './entry-group.svelte';
 
 	let { foodEntries, meals = [] }: { foodEntries?: FoodEntryWithMeal[]; meals?: Row<'Meal'>[] } =
 		$props();
@@ -51,91 +51,68 @@
 
 <div class="flex flex-col gap-2">
 	{#each groupedFoodEntriesByMeal(foodEntries) as group (group.mealLabel)}
-		{@const groupSummary = totalMacros(group.entries)}
-		<div class="flex flex-col rounded-lg border shadow-sm">
-			<Item.Root
-				class={cn('rounded-none rounded-t-lg bg-card py-3', {
-					'rounded-b-lg': group.entries.length === 0
-				})}
-			>
-				{#snippet child({ props })}
-					<a
-						href={resolve(
-							`food-diary/${page.params.date}/add-food?meal-id=${group.meal?.id ?? ''}`
-						)}
-						{...props}
-					>
-						<Item.Content>
-							<Item.Title class="flex w-full font-semibold">
-								{group.mealLabel}
-								<PlusIcon class="ml-auto size-4" strokeWidth={2.5} />
-							</Item.Title>
-							{#if group.entries.length > 0}
-								<!-- Each letter sits close to its amount, with more room between macros. -->
-								<Item.Description
-									class="flex w-full gap-3 text-xs text-muted-foreground tabular-nums"
-								>
-									<p class="flex gap-1">
-										<span class="text-chart-carbs">C</span>
-										{formatNumber(groupSummary.carbsG)}g
+		{@const total = totalMacros(group.entries)}
+		<EntryGroup
+			id={group.mealLabel}
+			title={group.mealLabel}
+			kcal={total.kcal}
+			entryIds={group.entries.map((entry) => entry.id)}
+			addHref={resolve(`food-diary/${page.params.date}/add-food?meal-id=${group.meal?.id ?? ''}`)}
+			addLabel={
+				group.meal ? m['foodDiary.addFoodTo']({ meal: group.mealLabel }) : m['foodDiary.addFood']()
+			}
+		>
+			{#snippet details()}
+				<!-- Each letter sits close to its amount, with more room between macros. -->
+				{@render gram('C', 'text-chart-carbs', total.carbsG)}
+				{@render gram('F', 'text-chart-fat', total.fatG)}
+				{@render gram('P', 'text-chart-protein', total.proteinG)}
+			{/snippet}
+			{#each group.entries as foodEntry (foodEntry.id)}
+				<Item.Root
+					class={cn('rounded-none border-0 border-t border-border py-3 last:rounded-b-lg', {
+						'animate-highlight': isRecentChange(foodEntry.id)
+					})}
+				>
+					{#snippet child({ props })}
+						<a
+							href={resolve(`food-diary/${page.params.date}/edit-food/${foodEntry.id}`)}
+							{...props}
+							{@attach revealIfRecent(foodEntry.id)}
+						>
+							<Item.Content>
+								<Item.Title class="flex w-full">
+									{foodEntry.productName}
+									<p
+										class="ml-auto font-normal whitespace-nowrap text-muted-foreground tabular-nums"
+									>
+										<!-- The meal's total carries the unit. -->
+										{formatNumber(forQuantity(foodEntry.energyKcal_100g, foodEntry.quantityG))}
 									</p>
-									<p class="flex gap-1">
-										<span class="text-chart-fat">F</span>
-										{formatNumber(groupSummary.fatG)}g
-									</p>
-									<p class="flex gap-1">
-										<span class="text-chart-protein">P</span>
-										{formatNumber(groupSummary.proteinG)}g
-									</p>
-									<p class="ml-auto whitespace-nowrap">{formatNumber(groupSummary.kcal)} kcal</p>
-								</Item.Description>
-							{/if}
-						</Item.Content>
-					</a>
-				{/snippet}
-			</Item.Root>
-			<div class="flex w-full flex-col">
-				{#each group.entries as foodEntry, index (foodEntry.id)}
-					<Item.Root
-						class={cn('rounded-none border-0 border-border py-3', {
-							'rounded-b-lg': index === group.entries.length - 1,
-							'border-b': index < group.entries.length - 1,
-							'animate-highlight': isRecentChange(foodEntry.id)
-						})}
-					>
-						{#snippet child({ props })}
-							<a
-								href={resolve(`food-diary/${page.params.date}/edit-food/${foodEntry.id}`)}
-								{...props}
-								{@attach revealIfRecent(foodEntry.id)}
-							>
-								<Item.Content>
-									<Item.Title class="flex w-full">
-										{foodEntry.productName}
-										<p
-											class="ml-auto font-normal whitespace-nowrap text-muted-foreground tabular-nums"
-										>
-											<!-- The meal's total carries the unit. -->
-											{formatNumber(forQuantity(foodEntry.energyKcal_100g, foodEntry.quantityG))}
-										</p>
-									</Item.Title>
-									<Item.Description class="flex w-full text-xs tabular-nums">
-										{#if unitOf(foodEntry) === 'serving'}
-											{@const servings = round(amountOf(foodEntry))}
-											{#if servings !== 1}
-												{servings} •
-											{/if}
-											{servingName(foodEntry)}
-										{:else}
-											{formatAmount(foodEntry.quantityG)} g
+								</Item.Title>
+								<Item.Description class="flex w-full text-xs tabular-nums">
+									{#if unitOf(foodEntry) === 'serving'}
+										{@const servings = round(amountOf(foodEntry))}
+										{#if servings !== 1}
+											{servings} •
 										{/if}
-									</Item.Description>
-								</Item.Content>
-							</a>
-						{/snippet}
-					</Item.Root>
-				{/each}
-			</div>
-		</div>
+										{servingName(foodEntry)}
+									{:else}
+										{formatAmount(foodEntry.quantityG)} g
+									{/if}
+								</Item.Description>
+							</Item.Content>
+						</a>
+					{/snippet}
+				</Item.Root>
+			{/each}
+		</EntryGroup>
 	{/each}
 </div>
+
+{#snippet gram(letter: string, color: string, grams: number)}
+	<span class="flex gap-1">
+		<span class={color}>{letter}</span>
+		{formatNumber(grams)}g
+	</span>
+{/snippet}
