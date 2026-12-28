@@ -715,5 +715,9 @@
 	"foodDiary.fixedActivity.label": "Fixed activity",
 	"foodDiary.fixedActivity.logged": "Logged activity",
 	"foodDiary.fixedActivity.total": "Goal before food",
-	"foodDiary.fixedActivity.change": "Change amount"
+	"foodDiary.fixedActivity.change": "Change amount",
+	"backup.title": "Backup",
+	"backup.description": "Save a file with your diary, recipes, goals and chats. Chat photos aren't included.",
+	"backup.save": "Save backup",
+	"backup.failed": "Couldn't save the backup. Try again."
 }

@@ -47,6 +47,7 @@ summary: What MyFit does, area by area, and what it can't do yet.
 - On iPhone and iPad, the installed app keeps its own data. Before installing, wait for your changes to sync, then log in with the same account in the installed app.
 - Runs in one place at a time. If the installed app says MyFit is open in another tab, tap Use here.
 - Light and dark mode, in English and Hindi. Change both in Settings.
+- Save a backup of your data as a file in Settings. MyFit can't load a backup back in.
 
 ## Not available yet
 

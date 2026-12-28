@@ -29,3 +29,7 @@ The new tab must keep the lock once it has it. If it reloaded after taking the l
 `logout()` in `#lib/services/account/logout.ts` saves queued edits, signs out, and then deletes the local database. If nothing is syncing yet, because the session check hasn't answered, it waits for the session and starts the sync itself. If a step fails, it keeps the account and offers retry, cancel or discard.
 
 After a sign-in or sign-out, wait for the session store with `settleSession()` before navigating. The store lags behind the request, and the account is ready only once the store has caught up.
+
+## Backing up the data
+
+**Save backup** (`#lib/services/account/backup.ts`) writes every local table to one JSON file. The app can't read it back in. It has no chat photos, because those are only on the server.
