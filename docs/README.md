@@ -38,4 +38,5 @@ There are no tutorials yet. Add one when someone new needs a guided first change
 - [Change the database schema](how-to/change-the-schema.md)
 - [Run the tests and screenshots](how-to/run-tests.md)
 - [Release the app](how-to/release.md)
+- [Replace v3 with v4](how-to/replace-v3-with-v4.md): move `v4-turborepo` to `main` and the site to `myfit.fit`.
 - API: [run the API tests](../apps/api/docs/testing.md), [load nutrition data](../apps/api/docs/seeding-nutrition-data.md)

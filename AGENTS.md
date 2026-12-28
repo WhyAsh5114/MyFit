@@ -19,6 +19,7 @@ This file is a map. The rules live in `docs/` (index: [`docs/README.md`](docs/RE
 | Changing `schema.prisma`                                 | [`docs/how-to/change-the-schema.md`](docs/how-to/change-the-schema.md), then [`docs/explanation/updates.md`](docs/explanation/updates.md) |
 | Touching accounts, login, logout or the tab lock         | [`docs/explanation/accounts.md`](docs/explanation/accounts.md)                                                                            |
 | Touching sync, OTA, the service worker or versions       | [`docs/explanation/updates.md`](docs/explanation/updates.md)                                                                              |
+| Moving v4 to `main` or `myfit.fit`                       | [`docs/how-to/replace-v3-with-v4.md`](docs/how-to/replace-v3-with-v4.md)                                                                  |
 | Adding a health fact, limit, formula or advice           | [`docs/reference/evidence.md`](docs/reference/evidence.md)                                                                                |
 | Touching the chat or its tools                           | [`docs/explanation/chat.md`](docs/explanation/chat.md)                                                                                    |
 | Adding an analytics event or changing PostHog            | [`docs/explanation/analytics.md`](docs/explanation/analytics.md)                                                                          |
@@ -34,6 +35,7 @@ This file is a map. The rules live in `docs/` (index: [`docs/README.md`](docs/RE
 - **UI comes from `#lib/components/ui/`** and follows `DESIGN.md`. Look at the screens you changed with `pnpm --filter @myfit/frontend screenshots`.
 - **Test at the layer `docs/reference/testing.md` names**, through the public interface. A bug fix starts with a failing test.
 - **Update the doc in the same change as the code.** If you made a decision the docs don't cover, add it to the one doc where it belongs.
+- **Keep [Replace v3 with v4](docs/how-to/replace-v3-with-v4.md) current.** Update it when a change adds or alters a hard-coded `myfit.fit` host, a branch name, a GitHub link to a branch, or anything else tied to the `v4.myfit.fit` origin, such as data kept only in the browser.
 - **Remind the user to tell people when the privacy policy changes.** When a change affects what [`/privacy-policy`](docs/reference/writing.md#privacy-policy) says, update the policy and end your summary with what changed and that users must be told, in the app or by email, before it ships.
 - **The docs are authoritative.** Code that breaks a rule in `docs/`, `DESIGN.md` or this file is a bug, not a precedent. Fix it when your change touches that code; when the fix is bigger than the task, ask, and name it in your summary. Don't copy it, even when it is listed under `DESIGN.md` → Known gaps. When two docs disagree, or a rule looks wrong for the task, ask before working around it.
 - **Commit only when the user asks.**
