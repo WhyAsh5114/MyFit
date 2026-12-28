@@ -46,7 +46,7 @@ summary: What MyFit does, area by area, and what it can't do yet.
 - Installs from the browser and opens full screen. On iPhone or iPad, open MyFit in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Install app or Add to Home screen.
 - On iPhone and iPad, the installed app keeps its own data. Before installing, wait for your changes to sync, then log in with the same account in the installed app.
 - Runs in one place at a time. If the installed app says MyFit is open in another tab, tap Use here.
-- Light and dark mode, in English and Hindi. Change both in Settings.
+- Light and dark mode. Change it in Settings.
 - Save a backup of your data as a file, or delete your account and everything in it, in Settings. MyFit can't load a backup back in.
 
 ## Not available yet

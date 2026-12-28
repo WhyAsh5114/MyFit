@@ -98,7 +98,8 @@ const form = spaForm(foodEntryFormSchema, {
 <p>{m['foodDiary.noFoodFound']()}</p>
 ```
 
-- **Every user-visible string has a key in `messages/en.json` and `messages/hi.json`.** That includes `aria-label`, `placeholder`, `alt` and toast text. The user docs at `/docs` are the exception: their text is Markdown, one file per language ([writing.md → User docs](writing.md#user-docs)).
+- **Every user-visible string has a key in `messages/en.json`.** That includes `aria-label`, `placeholder`, `alt` and toast text. The user docs at `/docs` are the exception: their text is Markdown ([writing.md → User docs](writing.md#user-docs)).
+- **English is the only language for now.** Hindi was removed in December 2026 because nobody had checked the translation. To bring it back, restore the files that commit deleted, translate what changed since, and show the language card in Settings again.
 - Keys are namespaced `feature.camelCase`, such as `foodDiary.addManually`.
 - **Format dates and numbers with `#lib/format.ts`** (`formatDate(date, 'long' | 'short' | 'time')`, `formatNumber`), which use the app's language. Never pass `'en-US'` or call `toLocaleString()` without a locale.
 - **Show an enum value through a message**, not by reformatting its name: `Absolute` is `m['foodDiary.targets.absolute']()`.

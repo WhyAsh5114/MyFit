@@ -20,7 +20,7 @@ type DateStyle = keyof typeof dateStyles;
 
 const formatters = new Map<string, DateFormatter>();
 
-/** A date in the app's language, so Hindi users don't see English month names. */
+/** A date in the app's language. */
 export function formatDate(date: Date, style: DateStyle): string {
 	const locale = getLocale();
 	const key = `${locale}:${style}`;

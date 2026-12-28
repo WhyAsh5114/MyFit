@@ -1,7 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"language.en": "English",
-	"language.hi": "Hindi",
 	"inProgress": "In progress",
 	"unknownErrorOccurred": "An unknown error occurred",
 	"app.name": "MyFit",

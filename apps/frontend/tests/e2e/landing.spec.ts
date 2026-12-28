@@ -25,21 +25,6 @@ test('the chat example follows the theme displayed on the page', async ({ page }
 	await expect(preview).toHaveAttribute('src', /chat-en-light/);
 });
 
-test('a Hindi visitor sees the Hindi chat after the English landing page loads', async ({
-	page
-}) => {
-	await page.emulateMedia({ colorScheme: 'dark' });
-	await page.goto('/');
-	await page.getByRole('heading', { level: 1 }).waitFor();
-	await page.evaluate(() => {
-		document.cookie = 'PARAGLIDE_LOCALE=hi; path=/';
-	});
-	await page.reload();
-	await expect(page.getByRole('figure').getByRole('img')).toHaveAttribute('src', /chat-hi-dark/);
-	await page.emulateMedia({ colorScheme: 'light' });
-	await expect(page.getByRole('figure').getByRole('img')).toHaveAttribute('src', /chat-hi-light/);
-});
-
 test('the first paint uses the saved dark theme before the app starts', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.addInitScript(() => localStorage.setItem('mode-watcher-mode', 'dark'));

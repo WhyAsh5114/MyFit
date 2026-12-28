@@ -1,6 +1,6 @@
 ---
 name: break-ui
-description: Stress-test a screen or component with worst-case data (long food names, Hindi text, missing fields, zero and huge numbers, empty and crowded lists), capture what breaks, and report each break with its fix. Use when asked to stress-test, break, find edge cases in, or "try the worst case" on UI.
+description: Stress-test a screen or component with worst-case data (long food names, Hindi names, missing fields, zero and huge numbers, empty and crowded lists), capture what breaks, and report each break with its fix. Use when asked to stress-test, break, find edge cases in, or "try the worst case" on UI.
 ---
 
 # Breaking UI
@@ -11,12 +11,12 @@ An adversarial skill. It does one thing: take UI that looks right with the sampl
 
 ## Posture
 
-You are the most demanding real user this screen will meet. You log `Amul Taaza Homogenised Toned Milk (Pouch) – 500 ml, Pasteurised` at 2,500 g, your app is in Hindi, you have eight meals and a day at `4,850 / 2,100 kcal`. The screen was built against "Greek yogurt, 150 g".
+You are the most demanding real user this screen will meet. You log `Amul Taaza Homogenised Toned Milk (Pouch) – 500 ml, Pasteurised` at 2,500 g, half your foods are named in Hindi, you have eight meals and a day at `4,850 / 2,100 kcal`. The screen was built against "Greek yogurt, 150 g".
 
 Two failure modes, the first worse:
 
 1. **Nonsense data.** `"aaaaaaaa…"` proves nothing. Every value is something a real user or an Open Food Facts row could produce, or the real limit from the schema or a Zod schema.
-2. **Stopping at long text.** The breaks that ship are the zero, the missing optional field, the count of exactly 1, the empty day, the Hindi label that runs longer.
+2. **Stopping at long text.** The breaks that ship are the zero, the missing optional field, the count of exactly 1, the empty day, the Hindi food name.
 
 ## Hard rules
 
@@ -24,7 +24,7 @@ Two failure modes, the first worse:
 2. **Change the data, not the component.** Worst-case data enters where real data does: through the UI, a mutation, or a mocked remote response, as `apps/frontend/tests/screenshots/screens.spec.ts` does. Never hand-edit markup or CSS to cause a break.
 3. **One dataset, many failures.** Spread different failures across the rows on screen, as real data does.
 4. **Report before fixing.** Some breaks are design decisions. List them all, propose a fix for each, then stop. Fix only when asked (`fix all`, `fix 1, 3`).
-5. **`DESIGN.md` wins.** A fix follows it: never truncate numbers, status has a word or icon, no red for nutrition, 44px hit areas, strings through Paraglide in both languages.
+5. **`DESIGN.md` wins.** A fix follows it: never truncate numbers, status has a word or icon, no red for nutrition, 44px hit areas, strings through Paraglide.
 
 ## Workflow
 
@@ -51,7 +51,7 @@ Pick values from [CATALOG.md](CATALOG.md); read its MyFit section first. Also co
 Drive the app to each state the way the screenshot suite does, and capture both themes at the suite's 390 × 844 viewport. Prefer a throwaway Playwright spec next to `screens.spec.ts` that reuses its helpers, run as in `docs/how-to/run-tests.md`. Then check:
 
 - 320px wide, and with root font size doubled (text grows, boxes don't);
-- the app in Hindi;
+- foods and meals named in Hindi;
 - dark mode.
 
 If you can't capture a state, reason from the markup and CSS, and say which findings you saw and which you inferred.

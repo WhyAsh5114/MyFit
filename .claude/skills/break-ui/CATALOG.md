@@ -15,7 +15,7 @@ Start here for MyFit. Field names and optional fields are in `packages/shared/sr
 | `Amul Taaza Homogenised Toned Milk (Pouch) – 500 ml, Pasteurised` | Long product name with brand, pack size and punctuation; wraps in a diary row, squeezes the kcal column |
 | `brands`: `Nestlé, Nestlé India, Maggi, Nestlé Professional` | Comma list from Open Food Facts; long secondary line |
 | `brands` missing | Optional line; an orphaned separator or empty gap where it was |
-| `दाल मखनी` / `पनीर बटर मसाला (रेस्टोरेंट स्टाइल)` | Devanagari (the app ships Hindi); taller glyphs clipped by tight `line-height`, different line breaking |
+| `दाल मखनी` / `पनीर बटर मसाला (रेस्टोरेंट स्टाइल)` | Devanagari (users type and scan Hindi names); taller glyphs clipped by tight `line-height`, different line breaking |
 | `Water` at 0 kcal, 0 g of every macro | Zero values: empty pie or gauge, division by zero in percent of calories |
 | `quantityG`: `0.5`, `2500` | Tiny and huge amounts; `2,500 g` needs a separator and room |
 | `energyKcal_100g`: `884` (oil) and a food at `12.3456` kcal/100 g | Decimal noise rendered raw (`37.0368 kcal`); rounding that disagrees with the day total |

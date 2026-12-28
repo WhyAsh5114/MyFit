@@ -59,7 +59,7 @@ These are rejected in review.
 - Name things the way the user would: "calorie goal", not "macro target record".
 - Errors say what happened and what to do next. No apology, no blame.
 - Buttons say exactly what they do: `Log`, `Save`, `Cancel`, never `OK`.
-- Every string goes through Paraglide with keys in `messages/en.json` and `messages/hi.json`.
+- Every string goes through Paraglide with keys in `messages/en.json`.
 - Format: `kcal` and `g` after a space, thousands separators, `tabular-nums` wherever digits line up. kcal and gram values in lists are whole numbers, except amounts under 10, which keep one decimal so 0.5 g doesn't read as 1 g (`formatAmount` in `lib/format.ts`); editors may show one decimal. Build displayed numbers with `formatNumber` or `formatAmount`, never `toFixed` or `Math.round`, so separators follow the app language. In a Diary meal card, only the meal's total says `kcal`; the entries under it show the bare number. The Activity card works the same way, with the day's calories burned as its total.
 - Macro order and letters are **C F P** (carbs, fat, protein) in summaries, with the identity colors below.
 
@@ -108,7 +108,7 @@ All colors come from the tokens in `apps/frontend/src/routes/layout.css`. Don't 
 
 The landing page has one primary action. Open app leads directly to login. On wide screens, center the headline and action vertically in the hero, independently of the navigation. Group the MyFit logo and name with the headline. The copy and gauge segments appear once on entry. Each example fades in once, about a quarter of the way into the viewport (up to 220px). The text and chat slide up. The breakfast controls stay in place so a tap lands where it started. Keyboard focus reveals it immediately. Skip these entrances for reduced motion. Keep the photo bright in light mode. Shade the area behind the gauge so its labels stay readable in both themes.
 
-The landing page uses two examples in a continuous two-column grid that extends the hero's center divider on wide screens and stacks on phones, followed by a short closing band with the same Open app action, then the steps to install the web app on iPhone and Android, just before the footer. The installed app and the store apps hide those steps. Visitors can try adding foods to a sample breakfast without changing their diary. The chat example uses a screenshot of the app asking about preparation and portion size before showing an estimate. Capture both themes in each language when the chat changes.
+The landing page uses two examples in a continuous two-column grid that extends the hero's center divider on wide screens and stacks on phones, followed by a short closing band with the same Open app action, then the steps to install the web app on iPhone and Android, just before the footer. The installed app and the store apps hide those steps. Visitors can try adding foods to a sample breakfast without changing their diary. The chat example uses a screenshot of the app asking about preparation and portion size before showing an estimate. Capture both themes when the chat changes.
 
 ### Forms and cards
 
@@ -309,7 +309,7 @@ Run `pnpm --filter @myfit/frontend screenshots` to see every screen in light and
 - [ ] Status has an icon or word, uses ink for text, and never uses red for nutrition.
 - [ ] In-progress days are not judged.
 - [ ] Confirmation is inline; toasts only for errors, undo, system events and "Copied".
-- [ ] All strings come from Paraglide in both languages.
+- [ ] All strings come from Paraglide.
 - [ ] Reduced motion and dark mode both look right.
 - [ ] Works one-handed, offline, and with the keyboard open.
 

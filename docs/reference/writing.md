@@ -29,8 +29,8 @@ An ADR follows `.claude/skills/domain-modeling/ADR-FORMAT.md`: a few sentences o
 
 The in-app pages at `/docs` follow the same four types. They live in `apps/frontend/src/routes/(app)/docs/`.
 
-- Each page is a Markdown file per language: `content/en/<page>.md` and `content/hi/<page>.md`, starting with its `title` and `summary`. Change both together. `tests/routes/docs/content.test.ts` checks that they have the same structure.
-- To add a page, write both files, add it to `PAGES` in `docs.ts` with its type and related pages, and give its breadcrumb a label in `link-breadcrumbs.svelte`.
+- Each page is a Markdown file, `content/en/<page>.md`, starting with its `title` and `summary`.
+- To add a page, write the file, add it to `PAGES` in `docs.ts` with its type and related pages, and give its breadcrumb a label in `link-breadcrumbs.svelte`.
 - Write names on screen and numbers the app calculates with as placeholders, such as `{{logFood}}` or `{{kcalPerKg}}`, so the docs can't drift from the app. `placeholders.ts` lists them.
 - Put a formula in a code block. A list of links to other sites shows as cards; put a second line under a link with `\` at the end of the first.
 - When you change a formula in `lib/domain/nutrition/`, a default or a feature, update the page that describes it. `/docs/calculations` states the formulas in text; the numbers in its worked example come from the real functions.
