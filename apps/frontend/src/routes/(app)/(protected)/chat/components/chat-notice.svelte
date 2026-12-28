@@ -39,7 +39,7 @@
 		<Empty.Title>{m['chat.noticeTitle']()}</Empty.Title>
 		<Empty.Description>{m['chat.noticeDescription']()}</Empty.Description>
 	</Empty.Header>
-	<Empty.Content class="text-start">
+	<Empty.Content class="text-start text-pretty">
 		<div class="w-full rounded-lg border bg-card">
 			{#each facts as fact (fact.title)}
 				<Item.Root class="flex-nowrap rounded-none border-0 border-border not-last:border-b">
