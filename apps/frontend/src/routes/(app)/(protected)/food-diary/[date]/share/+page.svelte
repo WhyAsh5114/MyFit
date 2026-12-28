@@ -7,13 +7,12 @@
 		parseSelectedDay
 	} from '#lib/features/food-diary/_common/selected-day.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { downloadBlob, isShareCanceled } from '#lib/services/share-file.js';
 	import type { PageProps } from './$types';
 	import {
 		canSaveImage,
 		canShareImage,
-		downloadBlob,
 		exportCardToPng,
-		isShareCanceled,
 		shareImageBlob
 	} from './components/export-card-image.js';
 	import ShareCarousel from './components/share-carousel.svelte';

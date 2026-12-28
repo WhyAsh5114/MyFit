@@ -4,6 +4,7 @@ import { authClient } from '#lib/clients/auth-client.js';
 import { getDb, resetDb, type DbClient } from '#lib/clients/idb-client.js';
 import { queryClient } from '#lib/clients/query-client.js';
 import { accountSession } from '#lib/services/account/account-session.svelte.js';
+import { clearSharedFiles } from '#lib/services/share-file.js';
 import { syncWorkerState } from '#lib/services/sync/sync-worker.svelte.js';
 import posthog from 'posthog-js';
 
@@ -75,6 +76,7 @@ export async function logout(discard = false) {
 
 		await signOutAndRefreshSession();
 		await resetDb();
+		await clearSharedFiles();
 		queryClient.clear();
 		await goto(resolve('login'));
 		accountSession.logout = 'idle';
