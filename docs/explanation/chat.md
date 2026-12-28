@@ -8,6 +8,14 @@ Until the user agrees, the page shows `chat-notice.svelte` in place of the whole
 
 When the provider changes, change its name in `notice.ts` so everyone is asked again, along with the notice's text and the [privacy policy](../reference/writing.md#privacy-policy).
 
+## Rated and reported replies
+
+Disliking a reply (`reply-actions.svelte`) asks for a reason and reports it. It sends the PostHog event `chat_reply_reported` with the reason, the chat id and the message id, never the text ([Analytics](analytics.md#content-is-hidden-by-default)). To read a reported reply, look up the `ChatMessage` with that id in our database, where sync has put it. Google Play requires reporting inside the app, so don't replace it with a link to email. A like sends `chat_reply_liked` with the same ids. Neither is saved with the message, so a reload forgets the rating.
+
+## Regenerating a reply
+
+Regenerate drops the last reply, lookups included, and asks the question again. The next save deletes the old message. `canRegenerate` refuses a reply with a card: the user may have confirmed it, and a model that forgot it would propose the same change twice. Try again, after an error, keeps the answered cards instead (`messagesToRetry`).
+
 ## Tools over user data run in the app
 
 The user's diary lives on the device (see [Local-first data](local-first.md)), so the server declares these tools without an `execute` (under `apps/api/src/features/chat/tools/`, split by resource), and the app answers them. `lib/features/assistant/tools/app-tools.ts` lists every such tool with the function that answers it. The function returns the answer, or `null` to leave it to the user on the tool's card. If it throws, the model is told the call failed. The functions sit in `lib/features/assistant/tools/{resource}/` (with shared helpers in `_common/`), and the tool cards mirror that grouping under `chat/components/parts/tools/`, where `tool-cards.ts` lists the card for each tool:

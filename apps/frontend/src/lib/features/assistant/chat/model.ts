@@ -1,5 +1,6 @@
 import type { MyUIMessage } from '@myfit/api';
 import { isToolUIPart } from 'ai';
+import { isLookup } from './group-parts.js';
 
 /** The longest title a chat gets from its first message. */
 const TITLE_LENGTH = 60;
@@ -34,6 +35,14 @@ export function messagesToRetry(messages: MyUIMessage[]): MyUIMessage[] {
 	);
 	if (answered === -1) return earlier;
 	return [...earlier, { ...last, parts: last.parts.slice(0, answered + 1) }];
+}
+
+/**
+ * Whether a reply can be thrown away and asked for again. Not once it has a card: the user may have
+ * confirmed it, and a model that forgot it would propose the same change twice.
+ */
+export function canRegenerate(reply: MyUIMessage): boolean {
+	return !reply.parts.some((part) => isToolUIPart(part) && !isLookup(part));
 }
 
 /**

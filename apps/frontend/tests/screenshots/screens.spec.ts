@@ -843,6 +843,10 @@ test('capture every screen', async ({ page, browser }, testInfo) => {
 	await page.getByText('Your protein target').waitFor();
 	await settle(page);
 	await shot('chat-reasoning', 'Chat', 'A reply after thinking', 'The thinking is not shown');
+	await page.getByRole('button', { name: 'Report or dislike reply' }).click();
+	await settle(page);
+	await shot('chat-report', 'Chat', 'Report a reply', 'One tap on a reason sends it');
+	await page.keyboard.press('Escape');
 	await newChat();
 	await send('I had a chicken sandwich');
 	await page.getByText('How was the chicken cooked?').waitFor();

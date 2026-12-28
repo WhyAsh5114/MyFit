@@ -54,7 +54,7 @@ To answer you, our server sends the AI provider your messages, the photos in the
 
 The AI provider is DeepSeek, which processes data in China. When the chat searches the web, the search words go to Exa. The app tells you this and asks you to agree before your first chat on each device. Don't put anything in the chat that you wouldn't want these companies to handle.
 
-AI replies can be wrong. Check them before you log or act on them.
+AI replies can be wrong. Check them before you log or act on them. If you report a reply, we read it, and the messages around it, to see what went wrong.
 
 ## Analytics
 

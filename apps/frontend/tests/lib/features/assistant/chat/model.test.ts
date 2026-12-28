@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { chatTitle, messagesToRetry, messageVersion } from '#lib/features/assistant/chat/model.js';
+import {
+	canRegenerate,
+	chatTitle,
+	messagesToRetry,
+	messageVersion
+} from '#lib/features/assistant/chat/model.js';
 
 const user = (...parts: object[]) => ({ id: 'u', role: 'user', parts }) as never;
 
@@ -48,6 +53,27 @@ describe('messagesToRetry', () => {
 	it('keeps a tool call that failed, which the model has to hear about', () => {
 		const failed = card('output-error');
 		expect(messagesToRetry([question, reply(failed)])).toEqual([question, reply(failed)]);
+	});
+});
+
+describe('canRegenerate', () => {
+	const reply = (...parts: object[]) => ({ id: 'a', role: 'assistant', parts }) as never;
+	const text = { type: 'text', text: 'You ate 1,200 kcal.' };
+	const tool = (name: string) => ({
+		type: `tool-${name}`,
+		toolCallId: name,
+		state: 'output-available'
+	});
+
+	it('allows an answer, with or without lookups', () => {
+		expect(canRegenerate(reply(text))).toBe(true);
+		expect(canRegenerate(reply(tool('readFoodEntries'), tool('webSearch'), text))).toBe(true);
+	});
+
+	it('refuses a reply with a card, which could be confirmed twice', () => {
+		expect(canRegenerate(reply(tool('readFoodEntries'), tool('createFoodEntry'), text))).toBe(
+			false
+		);
 	});
 });
 

@@ -3,6 +3,7 @@ import { API, clickLogout, signUp } from './support/auth.js';
 import { openChat } from './support/chat.js';
 import { openGroup } from './support/diary.js';
 import { WEB } from './support/env.js';
+import { collectAnalytics } from './support/posthog.js';
 
 const CORS = {
 	'access-control-allow-origin': WEB,
@@ -110,6 +111,96 @@ test('the chat shows a streamed question and sends the chosen answer back', asyn
 	).toBe(true);
 });
 
+test('a reply can be copied, liked and reported, without sending what it says', async ({
+	page,
+	context
+}) => {
+	const events = await collectAnalytics(context);
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.route(`${API}/api/chat`, (route) =>
+		route.request().method() === 'OPTIONS'
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill(
+					stream(
+						{ type: 'start' },
+						{ type: 'start-step' },
+						{ type: 'text-start', id: 't1' },
+						{ type: 'text-delta', id: 't1', delta: 'Bananas are made of tungsten.' },
+						{ type: 'text-end', id: 't1' },
+						{ type: 'finish-step' },
+						{ type: 'finish' }
+					)
+				)
+	);
+	await signUp(page);
+	await openChat(page);
+	await page.getByPlaceholder('Tell me what you ate...').fill('What are bananas made of?');
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByText('Bananas are made of tungsten.')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Copy reply' }).click();
+	await expect(page.getByText('Copied', { exact: true })).toBeVisible();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+		'Bananas are made of tungsten.'
+	);
+
+	const like = page.getByRole('button', { name: 'Good reply' });
+	await like.click();
+	await expect(like).toBeDisabled();
+
+	const dislike = page.getByRole('button', { name: 'Report or dislike reply' });
+	await dislike.click();
+	await page.getByRole('menuitem', { name: 'Wrong or made up' }).click();
+	await expect(page.getByText('Reported. Thanks for telling us.')).toBeVisible();
+	await expect(dislike).toBeDisabled();
+	// The last answer stands.
+	await expect(like).toBeEnabled();
+
+	const reports = () => events.filter(({ event }) => event === 'chat_reply_reported');
+	await expect.poll(() => reports().length).toBe(1);
+	expect(reports()[0].properties).toMatchObject({
+		reason: 'wrong',
+		chat_id: page.url().split('/').at(-1),
+		message_id: expect.any(String)
+	});
+	expect(events.filter(({ event }) => event === 'chat_reply_liked')).toHaveLength(1);
+	expect(JSON.stringify(events)).not.toContain('tungsten');
+});
+
+test('regenerating replaces the reply, and the new one is saved', async ({ page }) => {
+	const bodies: { messages: { role: string }[] }[] = [];
+	await page.route(`${API}/api/chat`, (route) => {
+		if (route.request().method() === 'OPTIONS')
+			return route.fulfill({ status: 204, headers: CORS });
+		bodies.push(route.request().postDataJSON());
+		return route.fulfill(
+			stream(
+				{ type: 'start' },
+				{ type: 'text-start', id: 't' },
+				{ type: 'text-delta', id: 't', delta: `Answer number ${bodies.length}.` },
+				{ type: 'text-end', id: 't' },
+				{ type: 'finish' }
+			)
+		);
+	});
+	await signUp(page);
+	await openChat(page);
+	await page.getByPlaceholder('Tell me what you ate...').fill('How much protein do I need?');
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByText('Answer number 1.')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Regenerate reply' }).click();
+	await expect(page.getByText('Answer number 2.')).toBeVisible();
+	await expect(page.getByText('Answer number 1.')).toBeHidden();
+	expect(bodies[1].messages.map(({ role }) => role)).toEqual(['user']);
+
+	// The chat list shows the saved chat, so the reload finds it.
+	await expect(page.getByRole('button', { name: 'Chat history' })).toContainText('protein');
+	await page.reload();
+	await expect(page.getByText('Answer number 2.')).toBeVisible();
+	await expect(page.getByText('Answer number 1.')).toBeHidden();
+});
+
 test('the chat reads the diary on the device and answers from it', async ({ page }) => {
 	const today = new Date().toLocaleDateString('en-CA');
 	type Body = {
@@ -203,9 +294,11 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 	const text = (delta: string) =>
 		stream(
 			{ type: 'start' },
+			{ type: 'start-step' },
 			{ type: 'text-start', id: 't' },
 			{ type: 'text-delta', id: 't', delta },
 			{ type: 'text-end', id: 't' },
+			{ type: 'finish-step' },
 			{ type: 'finish' }
 		);
 	const replies = [
@@ -253,6 +346,9 @@ test('trying again after a confirmed entry keeps the entry, so it is not propose
 
 	await expect(page.getByText('All set.')).toBeVisible();
 	await expect(page.getByText('Logged', { exact: true })).toBeVisible();
+	// Asking again from scratch could log the food twice.
+	await expect(page.getByRole('button', { name: 'Copy reply' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Regenerate reply' })).toBeHidden();
 	expect(bodies[2].messages.flatMap((message) => message.parts)).toContainEqual(
 		expect.objectContaining({
 			type: 'tool-createFoodEntry',

@@ -3,6 +3,7 @@
 	import type { MyUIMessage } from '@myfit/api';
 	import FilePart from './parts/file.svelte';
 	import Steps from './parts/steps.svelte';
+	import ReplyActions from './reply-actions.svelte';
 	import TextPart from './parts/text.svelte';
 	import CreateFoodEntries from './parts/tools/food-entry/create-many.svelte';
 	import { cardFor } from './parts/tools/tool-cards.js';
@@ -51,5 +52,8 @@
 				<Card part={group.part} {active} />
 			{/if}
 		{/each}
+		{#if !isUser && !responding}
+			<ReplyActions {message} {active} />
+		{/if}
 	</Message.Content>
 </Message.Root>
