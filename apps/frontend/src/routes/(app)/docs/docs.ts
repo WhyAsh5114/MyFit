@@ -1,4 +1,4 @@
-import { marked } from 'marked';
+import { parseMarkdownPage, renderMarkdown } from '#lib/markdown.js';
 import { m } from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { PLACEHOLDERS, type Placeholder } from './placeholders.js';
@@ -38,9 +38,7 @@ export const isDocSlug = (slug: string): slug is DocSlug => Object.hasOwn(PAGES,
 /** A page's title, summary and Markdown body, in the app's language. */
 function read(slug: DocSlug) {
 	const file = FILES[`./content/${getLocale()}/${slug}.md`] ?? '';
-	const [, title = '', summary = '', body = ''] =
-		/^---\ntitle: (.*)\nsummary: (.*)\n---\n([\s\S]*)$/.exec(file) ?? [];
-	return { slug, title, summary, body };
+	return { slug, ...parseMarkdownPage(file) };
 }
 
 export const docSummary = (slug: DocSlug) => {
@@ -62,10 +60,7 @@ export function docPage(slug: DocSlug) {
 		title,
 		summary,
 		kind: KIND_LABELS[PAGES[slug].kind](),
-		// Our own files, so there is nothing to sanitize. Links to other sites open in a new tab.
-		html: marked
-			.parse(markdown, { async: false })
-			.replaceAll('<a href="http', '<a target="_blank" rel="noopener noreferrer" href="http'),
+		html: renderMarkdown(markdown),
 		related: PAGES[slug].related.map(docSummary)
 	};
 }
