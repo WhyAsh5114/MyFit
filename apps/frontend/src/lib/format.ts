@@ -6,6 +6,10 @@ const dateStyles = {
 	long: { year: 'numeric', month: 'long', day: 'numeric' },
 	/** 14 Nov */
 	short: { month: 'short', day: 'numeric' },
+	/** Sat */
+	weekday: { weekday: 'short' },
+	/** Sat, 14 Nov */
+	day: { weekday: 'short', month: 'short', day: 'numeric' },
 	/** 4:05 pm */
 	time: { hour: 'numeric', minute: 'numeric' }
 } satisfies Record<string, Intl.DateTimeFormatOptions>;

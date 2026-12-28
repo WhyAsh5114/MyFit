@@ -16,6 +16,14 @@ _Avoid_: date (alone), UTC day
 A diary day before today. Only a finished day is judged on or off target.
 _Avoid_: closed day, complete day
 
+**7-day average**:
+The average calories of the last 7 finished days, against the average of their calorie goals. Days without food are left out. A calendar week appears only in the diary's calendar.
+_Avoid_: weekly average, rolling average, week (for these 7 days)
+
+**Trend**:
+The page that shows how days and their average went against the calorie goal over 7, 30 or 90 days.
+_Avoid_: statistics, report, history
+
 **Meal**:
 A user-named group in the diary that food entries sit in, such as Breakfast. Meals have an order and can be hidden.
 _Avoid_: category, slot
