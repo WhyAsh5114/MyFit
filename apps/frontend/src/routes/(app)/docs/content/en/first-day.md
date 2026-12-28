@@ -18,7 +18,7 @@ The gauge now shows how many calories you have left today.
 
 ## Log a food
 
-1. In the diary, tap {{breakfast}}, then {{addManually}}.
+1. In the diary, tap + beside {{breakfast}}, then {{addManually}}.
 2. Enter Rolled oats as the product name and 60 as the quantity.
 3. Tap the pencil and enter the values per 100 g: 370 calories, 62 carbs, 7 fat, 13 protein. Then tap {{done}}.
 4. Tap {{logFood}}.
@@ -27,14 +27,14 @@ You land back on the diary. The oats sit under {{breakfast}} at 222 kcal: MyFit 
 
 ## Log it again in one tap
 
-1. Tap {{breakfast}} again. Rolled oats is now in {{yourFoods}}.
-2. Tap + beside it.
+1. Tap + beside {{breakfast}} again. Rolled oats is now in {{yourFoods}}.
+2. Tap + beside the food.
 
 A second 60 g is in the diary, and {{breakfast}} now adds up to 444 kcal.
 
 ## Remove an entry
 
-1. Tap one of the two entries.
+1. Under {{breakfast}}, tap one of the two entries. If they are hidden, tap {{breakfast}} first.
 2. Tap {{deleteEntry}}.
 
 {{breakfast}} is back to 222 kcal.

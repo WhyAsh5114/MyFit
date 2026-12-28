@@ -3,7 +3,7 @@ title: How to log food
 summary: Every way to get a food into your diary, fastest first.
 ---
 
-In the diary, tap the meal you want to add to. That opens {{addFood}}, where all of these start, except chat.
+In the diary, tap + beside the meal you want to add to. That opens {{addFood}}, where all of these start, except chat.
 
 ## Log a food you've had before
 
@@ -39,7 +39,7 @@ If the label only gives values per serving, divide each one by the serving's wei
 
 ## Change or delete an entry
 
-Tap the entry in the diary. Change it and tap {{updateEntry}}, or tap {{deleteEntry}}. After deleting, {{undo}} is on screen for a few seconds.
+In the diary, tap a meal to see its entries, then tap the entry. Change it and tap {{updateEntry}}, or tap {{deleteEntry}}. After deleting, {{undo}} is on screen for a few seconds.
 
 ## Log for another day
 
